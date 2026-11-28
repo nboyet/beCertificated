@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const publication = JSON.parse(await readFile(new URL('../../public/courses/ai-200.fr.json', import.meta.url)));
+const versionFive = JSON.parse(await readFile(new URL('../fixtures/ai-200.fr.v5.json', import.meta.url)));
 const download = page => page.getByRole('button', { name: /(?:Télécharger|Mettre à jour) le cours en français/ });
 const lesson = page => page.getByRole('button', { name: /^Images et étiquettes/ });
 const updated = page => page.getByRole('button', { name: 'Cours disponible hors ligne. Mettre à jour le cours en français' });
@@ -51,7 +52,11 @@ test('téléchargement et progression persistent après redémarrage sans conten
   let page = await session.context.newPage();
   await page.goto('/');
   await page.getByRole('button', { name: 'Voir les leçons du cours AI-200' }).click();
+  await session.context.route('**/courses/ai-200.fr.json', route => route.fulfill({ json: versionFive }));
   await download(page).click();
+  await expect(updated(page)).toBeEnabled();
+  await session.context.unroute('**/courses/ai-200.fr.json');
+  await updated(page).click();
   await expect(updated(page)).toBeEnabled();
   await expect(page.getByText('Progression : 0/1 leçon terminée', { exact: true })).toBeVisible();
   await session.context.route('**/courses/ai-200.fr.json', route => route.abort('internetdisconnected'));
@@ -66,10 +71,25 @@ test('téléchargement et progression persistent après redémarrage sans conten
   await session.context.route('**/courses/ai-200.fr.json', route => route.abort('internetdisconnected'));
   page = await session.context.newPage();
   await page.goto('/');
+  await expect(updated(page)).toBeEnabled();
   await page.getByRole('button', { name: 'Voir les leçons du cours AI-200' }).click();
   await expect(page.getByText('Progression : 1/1 leçon terminée', { exact: true })).toBeVisible();
+  await session.context.route('**/*', route => {
+    if (route.request().resourceType() === 'image' && new URL(route.request().url()).origin !== new URL(page.url()).origin) return route.abort('internetdisconnected');
+    return route.fallback();
+  });
   await lesson(page).click();
   await expect(page.getByText('Leçon terminée', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Repérer les étiquettes dans le portail Azure', exact: true, level: 2 })).toBeVisible();
+  const screenshot = page.getByRole('img', { name: 'Liste des dépôts dans Azure Container Registry, avec le dépôt hello-world', exact: true });
+  await screenshot.scrollIntoViewIfNeeded();
+  await expect(screenshot).toBeVisible();
+  await expect(screenshot).toHaveAttribute('src', /^data:image\/png;base64,/);
+  expect(await screenshot.evaluate(async image => {
+    await image.decode();
+    return image.naturalWidth > 1 && image.naturalHeight > 1;
+  })).toBe(true);
+  await expect(page.getByText('Dans Référentiels, ouvrez un dépôt pour afficher ses étiquettes. Capture : Microsoft Learn.', { exact: true })).toBeVisible();
   for (const language of ['bash', 'powershell']) {
     const expected = publication.lessons[0].content.match(new RegExp('```' + language + '\\n([\\s\\S]*?)\\n```'))[1];
     const block = page.getByLabel(`Commandes ${language}`, { exact: true });
@@ -83,10 +103,10 @@ test('téléchargement et progression persistent après redémarrage sans conten
     });
     await page.keyboard.press('ControlOrMeta+c');
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(expected);
-    await page.evaluate(() => {
+    await block.evaluate(element => {
       const textarea = document.createElement('textarea');
       textarea.id = 'browser-test-paste';
-      document.body.appendChild(textarea);
+      element.parentElement.appendChild(textarea);
       textarea.focus();
     });
     await page.keyboard.press('ControlOrMeta+v');

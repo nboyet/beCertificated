@@ -5,6 +5,7 @@ import {
   AccessibilityInfo,
   findNodeHandle,
   Modal,
+  Image,
   Platform,
   Pressable,
   ScrollView,
@@ -17,6 +18,7 @@ import type { LessonQuizAttemptStore } from "@/application/learning/lesson-quiz-
 import { LessonPractice } from "./lesson-practice";
 import { LessonQuiz } from "./lesson-quiz";
 import { LessonCompletion } from "./lesson-completion";
+import { lessonCodeBlocks } from "./lesson-content";
 import { previewLessons } from "./lesson-preview";
 
 export function LessonReaderModal({
@@ -102,7 +104,7 @@ export function LessonReaderModal({
                     )?.title
                   }
                 </Text>
-                {result.lesson.content.split(/(```(?:bash|powershell)\n[\s\S]*?\n```)/u).map((block, index) => {
+                {result.lesson.content.split(lessonCodeBlocks).map((block, index) => {
                   const code = /^```(bash|powershell)\n([\s\S]*?)\n```$/u.exec(block);
                   return code ? (
                     <View key={index} className="gap-[6px] bg-[#DFE8DA] rounded-[8px] p-[12px]">
@@ -112,13 +114,35 @@ export function LessonReaderModal({
                       </ScrollView>
                     </View>
                   ) : (
-                    <Text key={index} selectable className="text-[#243E37] leading-[27px] text-[16px]">
-                      {block.split(/(\*[^*\n]+\*)/u).map((part, partIndex) =>
-                        part.startsWith("*") && part.endsWith("*") ? (
-                          <Text key={partIndex} style={{ fontStyle: "italic" }}>{part.slice(1, -1)}</Text>
-                        ) : part,
-                      )}
-                    </Text>
+                    <View key={index} className="gap-[12px]">
+                      {block.split(/\n\n/u).filter(part => part.trim()).map((paragraph, paragraphIndex) => {
+                        if (paragraph === "[[screenshot]]") return result.lesson.screenshot ? (
+                          <View key={paragraphIndex} className="gap-[8px]">
+                            <Image
+                              accessible={Platform.OS !== "web"}
+                              source={{ uri: `data:image/png;base64,${result.lesson.screenshot.pngBase64}` }}
+                              accessibilityRole={Platform.OS === "web" ? undefined : "image"}
+                              accessibilityLabel={result.lesson.screenshot.alt}
+                              resizeMode="contain"
+                              style={{ width: "100%", aspectRatio: 1306 / 1076 }}
+                            />
+                            <Text className="text-muted-foreground text-[12px] leading-[19px]">{result.lesson.screenshot.caption}</Text>
+                          </View>
+                        ) : null;
+                        const section = /^## (.+)$/u.exec(paragraph);
+                        return (
+                          <Text key={paragraphIndex} selectable accessibilityRole={section ? "header" : undefined} aria-level={section ? "2" : undefined} className={section ? "text-[20px] font-bold text-foreground" : "text-[#243E37] leading-[27px] text-[16px]"}>
+                            {(section?.[1] ?? paragraph).split(/(\*\*[^*\n]+\*\*|\*[^*\n]+\*)/u).map((part, partIndex) =>
+                              part.startsWith("**") && part.endsWith("**") ? (
+                                <Text key={partIndex} style={{ fontWeight: "bold" }}>{part.slice(2, -2)}</Text>
+                              ) : part.startsWith("*") && part.endsWith("*") ? (
+                                <Text key={partIndex} style={{ fontStyle: "italic" }}>{part.slice(1, -1)}</Text>
+                              ) : part,
+                            )}
+                          </Text>
+                        );
+                      })}
+                    </View>
                   );
                 })}
                 {result.lesson.practice ? (

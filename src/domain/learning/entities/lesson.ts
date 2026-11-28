@@ -13,6 +13,11 @@ export const lessonSchema = z.object({
   verifiedOn: z.string(),
   quiz: lessonQuizSchema.optional(),
   practice: lessonPracticeSchema.optional(),
+  screenshot: z.object({
+    alt: z.string().trim().min(1),
+    caption: z.string().trim().min(1),
+    pngBase64: z.string().min(60).max(524_288).regex(/^iVBORw0KGgo[A-Za-z0-9+/]*={0,2}$/u),
+  }).readonly().optional(),
   sourceLinks: z.array(z.string()).readonly(),
 }).readonly();
 

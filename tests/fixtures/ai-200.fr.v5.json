@@ -1,0 +1,134 @@
+{
+  "lessons": [
+    {
+      "id": "acr-images-tags",
+      "locale": "fr",
+      "content": "monregistre.azurecr.io/api:v1 désigne une *container image* (image conteneur) de votre API. Ce paquet contient l’application et ses dépendances. Dans cet exemple, il est construit à partir d’un Dockerfile.\n\nLe *container registry* (registre de conteneurs), ici monregistre.azurecr.io, stocke et distribue ces images. Le *repository* (dépôt, ou référentiel), ici api, regroupe les versions d’une application. Le *tag* (étiquette), ici v1, est un nom lisible attaché à une image.\n\nAzure Container Registry (ACR) fournit ce stockage privé partagé. Vous publiez l’image une fois, puis les services d’exécution autorisés la récupèrent pour lancer des conteneurs. Vous déployez ainsi le même paquet sans reconstruire l’application sur chaque machine.\n\nPlusieurs étiquettes peuvent désigner la même image. Une étiquette peut aussi être réaffectée. latest ne garantit donc pas la version la plus récente. Le *digest* (empreinte) identifie le contenu. Utilisez-le pour retrouver exactement la même image.\n\nDans votre registre existant du portail Azure, suivez Services → Référentiels → api → Balises → v1. api et v1 apparaissent après publication.\n\nPour publier, installez Azure CLI et Docker avec son moteur démarré. Connectez-vous à Azure avec az login. Internet et les droits de lecture des métadonnées du registre, de consultation des dépôts et de publication d’images sont nécessaires. Placez-vous dans le dossier du Dockerfile existant. Remplacez monregistre par le nom court de votre registre. Son serveur réel, parfois suffixé, est récupéré automatiquement. api et v1 sont des exemples. Choisissez une étiquette libre si v1 existe, sauf remplacement voulu. Les blocs complets publient une image. Pour consulter seulement, définissez registre et image, puis exécutez uniquement les deux commandes repository finales. Ces commandes utilisent votre registre existant.\n\n```bash\nregistre=\"monregistre\"\n# Choisir le dépôt et une étiquette libre\nimage=\"api\"\netiquette=\"v1\"\n# Récupérer le serveur réel du registre existant\nserveur=$(az acr show --name \"$registre\" --query loginServer --output tsv) &&\n# Construire depuis le Dockerfile du dossier courant\ndocker build --tag \"$image:$etiquette\" . &&\n# Donner à l’image sa référence distante\ndocker tag \"$image:$etiquette\" \"$serveur/$image:$etiquette\" &&\n# Authentifier Docker puis publier l’image\naz acr login --name \"$registre\" &&\ndocker push \"$serveur/$image:$etiquette\" &&\n# Lister les référentiels du registre\naz acr repository list --name \"$registre\" --output table &&\n# Lister les étiquettes du référentiel api\naz acr repository show-tags --name \"$registre\" --repository \"$image\" --output table\n```\n\n```powershell\n$registre = \"monregistre\"\n# Choisir le dépôt et une étiquette libre\n$image = \"api\"\n$etiquette = \"v1\"\n& {\n  # Récupérer le serveur réel du registre existant\n  $serveur = az acr show --name \"$registre\" --query loginServer --output tsv\n  if ($LASTEXITCODE -ne 0) { throw \"Commande échouée : publication interrompue.\" }\n  # Construire depuis le Dockerfile du dossier courant\n  docker build --tag \"${image}:${etiquette}\" .\n  if ($LASTEXITCODE -ne 0) { throw \"Commande échouée : publication interrompue.\" }\n  # Donner à l’image sa référence distante\n  docker tag \"${image}:${etiquette}\" \"${serveur}/${image}:${etiquette}\"\n  if ($LASTEXITCODE -ne 0) { throw \"Commande échouée : publication interrompue.\" }\n  # Authentifier Docker puis publier l’image\n  az acr login --name \"$registre\"\n  if ($LASTEXITCODE -ne 0) { throw \"Commande échouée : publication interrompue.\" }\n  docker push \"${serveur}/${image}:${etiquette}\"\n  if ($LASTEXITCODE -ne 0) { throw \"Commande échouée : publication interrompue.\" }\n}\n# Lister les référentiels du registre\naz acr repository list --name \"$registre\" --output table\n# Lister les étiquettes du référentiel api\naz acr repository show-tags --name \"$registre\" --repository \"$image\" --output table\n```",
+      "version": "5",
+      "verifiedOn": "2026-11-28",
+      "sourceLinks": [
+        "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ai-200",
+        "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-concepts",
+        "https://learn.microsoft.com/en-us/cli/azure/acr/repository?view=azure-cli-latest#az-acr-repository-show-tags",
+        "https://learn.microsoft.com/fr-fr/azure/container-registry/container-registry-get-started-portal",
+        "https://learn.microsoft.com/fr-fr/azure/container-registry/container-registry-get-started-azure-cli"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "reference",
+            "prompt": "Dans monregistre.azurecr.io/api:v1, quels sont le registre, le dépôt et l’étiquette ?",
+            "options": [
+              {
+                "id": "correct",
+                "label": "Registre : monregistre.azurecr.io, dépôt : api, étiquette : v1"
+              },
+              {
+                "id": "swapped",
+                "label": "Registre : api, dépôt : monregistre.azurecr.io, étiquette : v1"
+              },
+              {
+                "id": "tag",
+                "label": "Registre : monregistre.azurecr.io, dépôt : v1, étiquette : api"
+              }
+            ],
+            "correctOptionId": "correct",
+            "explanation": "Le registre est monregistre.azurecr.io, le dépôt est api et l’étiquette est v1."
+          },
+          {
+            "id": "digest",
+            "prompt": "Quel identifiant permet de retrouver exactement le même contenu d’image ?",
+            "options": [
+              {
+                "id": "latest",
+                "label": "L’étiquette latest"
+              },
+              {
+                "id": "digest",
+                "label": "L’empreinte (digest)"
+              },
+              {
+                "id": "repository",
+                "label": "Le nom du dépôt"
+              }
+            ],
+            "correctOptionId": "digest",
+            "explanation": "Une étiquette peut être réaffectée ; l’empreinte identifie le contenu de l’image."
+          },
+          {
+            "id": "command",
+            "prompt": "Que fait az acr repository show-tags --name monregistre --repository api ?",
+            "options": [
+              {
+                "id": "build",
+                "label": "Construire une image du dépôt api"
+              },
+              {
+                "id": "deploy",
+                "label": "Déployer un conteneur du dépôt api"
+              },
+              {
+                "id": "list",
+                "label": "Lister les étiquettes du dépôt api"
+              }
+            ],
+            "correctOptionId": "list",
+            "explanation": "La commande affiche les étiquettes du dépôt api ; elle ne construit ni ne déploie une image."
+          }
+        ]
+      },
+      "practice": {
+        "instruction": "Simulation locale : le registre est monregistre.azurecr.io. Observez les étiquettes du dépôt api, puis saisissez la référence de l’image portant v2. Aucune commande n’est exécutée, aucune connexion Azure ni ressource payante n’est nécessaire.",
+        "tags": [
+          {
+            "tag": "v1",
+            "digest": "sha256:ebe6fceae8fdef90a7b67baab5ae48a91de8f603bb43f8e27de5ad8cee2c3bac"
+          },
+          {
+            "tag": "v2",
+            "digest": "sha256:bc8d1c7d8db93282c43d57c8117d0f822d8365fc82add43be0cc8d097e9ee99c"
+          }
+        ],
+        "reference": {
+          "expected": "monregistre.azurecr.io/api:v2",
+          "explanation": "La référence attendue est monregistre.azurecr.io/api:v2 : registre monregistre.azurecr.io, dépôt api, étiquette v2."
+        },
+        "questions": [
+          {
+            "id": "tag",
+            "prompt": "Que représente une étiquette ?",
+            "options": [
+              {
+                "id": "movable",
+                "label": "Une étiquette est un nom déplaçable"
+              },
+              {
+                "id": "fixed",
+                "label": "Une étiquette identifie toujours le même contenu"
+              }
+            ],
+            "correctOptionId": "movable",
+            "explanation": "Une étiquette peut être réaffectée à une autre empreinte ; elle ne garantit pas un contenu fixe."
+          },
+          {
+            "id": "repoint",
+            "prompt": "Que se passe-t-il si v1 pointe vers une autre empreinte ?",
+            "options": [
+              {
+                "id": "changed",
+                "label": "v1 désigne un autre contenu"
+              },
+              {
+                "id": "same",
+                "label": "v1 désigne toujours le même contenu"
+              }
+            ],
+            "correctOptionId": "changed",
+            "explanation": "Si v1 pointe vers une autre empreinte, cette étiquette désigne un autre contenu."
+          }
+        ]
+      }
+    }
+  ]
+}

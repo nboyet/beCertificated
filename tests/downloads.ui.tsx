@@ -9,6 +9,7 @@ let mockOnline = false;
 let mockInvalidContent = false;
 let mockWriteFails = false;
 let mockContentDamage = '';
+let mockVersionSix = false;
 let mockProgressWriteFails = false;
 let mockProgressReadFails = false;
 let mockQuizWriteFails = false;
@@ -41,11 +42,31 @@ beforeEach(() => {
   mockQuizWriteFails = false;
   mockProgressWritePending = undefined;
   mockContentDamage = '';
+  mockVersionSix = false;
   process.env.EXPO_PUBLIC_CONTENT_ORIGIN = "https://content.becertified.test";
   globalThis.fetch = async (url) => {
     if (url !== "https://content.becertified.test/courses/ai-200.fr.json") throw new Error("Unknown content URL");
     if (!mockOnline) throw new Error('Offline');
-    const publication = JSON.parse(JSON.stringify(require('../public/courses/ai-200.fr.json')));
+    const publication = JSON.parse(JSON.stringify(mockVersionSix ? require('./fixtures/ai-200.fr.v5.json') : require('../public/courses/ai-200.fr.json')));
+    if (mockVersionSix) {
+      publication.lessons[0].version = '6';
+      publication.lessons[0].content = '## Repérer les étiquettes dans le portail Azure\n\n**Une étiquette peut être réaffectée.**\n\n[[screenshot]]\n\n' + publication.lessons[0].content;
+      publication.lessons[0].screenshot = {
+        alt: 'Liste des dépôts dans Azure Container Registry, avec le dépôt hello-world',
+        caption: 'Dans Référentiels, ouvrez un dépôt pour afficher ses étiquettes. Capture : Microsoft Learn.',
+        pngBase64: require('../public/courses/ai-200.fr.json').lessons[0].screenshot.pngBase64,
+      };
+      if (mockContentDamage === 'repère dans code') publication.lessons[0].content = publication.lessons[0].content.replace('[[screenshot]]', '') + '\n\n```bash\n\n[[screenshot]]\n\n```';
+      if (mockContentDamage === 'repère absent') publication.lessons[0].content = publication.lessons[0].content.replace('[[screenshot]]', '');
+      if (mockContentDamage === 'repère dupliqué') publication.lessons[0].content += '\n\n[[screenshot]]';
+      if (mockContentDamage === 'capture absente') delete publication.lessons[0].screenshot;
+      if (mockContentDamage === 'capture corrompue') publication.lessons[0].screenshot.pngBase64 = 'invalid-png';
+      if (mockContentDamage === 'en-tête PNG invalide') publication.lessons[0].screenshot.pngBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABAwQAAADCzD0TAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+      if (mockContentDamage === 'PNG modifié') publication.lessons[0].screenshot.pngBase64 = publication.lessons[0].screenshot.pngBase64.slice(0, -5) + 'AAAA=';
+      if (mockContentDamage === 'PNG tronqué') publication.lessons[0].screenshot.pngBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8A';
+      if (mockContentDamage === 'alternative absente') publication.lessons[0].screenshot.alt = '';
+      if (mockContentDamage === 'légende absente') publication.lessons[0].screenshot.caption = '';
+    }
     if (mockContentDamage === 'exercice absent') delete publication.lessons[0].practice;
     if (mockContentDamage === 'quiz absent') delete publication.lessons[0].quiz;
     if (mockContentDamage === 'réponse correcte inconnue') {
@@ -88,7 +109,7 @@ test('téléchargement explicite puis redémarrage hors ligne conserve contenu f
   mockOnline = false;
   await openRoute('/explore');
   await press(saved);
-  expect(await screen.findByText(/monregistre.azurecr.io/)).toBeTruthy();
+  expect((await screen.findAllByText(/monregistre.azurecr.io/)).length).toBeGreaterThan(0);
   expect(screen.getByText(/Services → Référentiels → api → Balises → v1/)).toBeTruthy();
   const term = screen.getByText('container image');
   expect(StyleSheet.flatten(term.props.style)).toMatchObject({ fontStyle: 'italic' });
@@ -106,7 +127,7 @@ test('téléchargement explicite puis redémarrage hors ligne conserve contenu f
     expect(block.props.children.startsWith(language === 'bash' ? 'registre=' : '$registre =')).toBe(true);
   }
   expect(screen.getByText('Identifiant : acr-images-tags')).toBeTruthy();
-  expect(screen.getByText('Version 5 · Vérifié le 2026-11-28')).toBeTruthy();
+  expect(screen.getByText('Version 6 · Vérifié le 2026-11-28')).toBeTruthy();
   expect(screen.getAllByRole('link', { name: /Source Microsoft/ })).toHaveLength(5);
 });
 
@@ -158,12 +179,12 @@ test.each([
   mockContentDamage = '';
   await openRoute();
   await press('Cours disponible hors ligne. Mettre à jour le cours en français');
-  await waitFor(() => expect(JSON.parse([...mockRecords.values()][0]).version).toBe('5'));
+  await waitFor(() => expect(JSON.parse([...mockRecords.values()][0]).version).toBe('6'));
   await cleanup();
   mockOnline = false;
   await openRoute('/explore');
   await press(saved);
-  expect(await screen.findByText('Version 5 · Vérifié le 2026-11-28')).toBeTruthy();
+  expect(await screen.findByText('Version 6 · Vérifié le 2026-11-28')).toBeTruthy();
   expect(screen.getByText('Identifiant : acr-images-tags')).toBeTruthy();
   expect(screen.getAllByRole('link', { name: /Source Microsoft/ })).toHaveLength(5);
   expect(screen.getByLabelText('Commandes bash').props.children).toContain('registre=');
@@ -178,6 +199,43 @@ test.each([
       expect(block.props.children).toContain('docker push');
     }
   }
+});
+
+test.each(['réseau', 'stockage', 'capture absente', 'capture corrompue', 'PNG tronqué', 'PNG modifié', 'en-tête PNG invalide', 'repère absent', 'repère dupliqué', 'repère dans code', 'alternative absente', 'légende absente'])('mise à jour v6 après échec %s conserve v5 lisible hors ligne puis accepte nouvel essai', async (failure) => {
+  const previous = require('./fixtures/ai-200.fr.v5.json').lessons[0];
+  const key = '@beCertified/course-download/v1/acr-images-tags/fr';
+  mockRecords.set(key, JSON.stringify(previous));
+  mockVersionSix = true;
+  mockOnline = failure !== 'réseau';
+  mockWriteFails = failure === 'stockage';
+  mockContentDamage = failure;
+  await openRoute();
+  await press('Cours disponible hors ligne. Mettre à jour le cours en français');
+  await screen.findByText('Téléchargement interrompu. Les leçons enregistrées sont conservées. Réessayez pour terminer.');
+  await cleanup();
+  mockOnline = false;
+  await openRoute('/explore');
+  await press(saved);
+  expect(await screen.findByText(`Version 5 · Vérifié le ${previous.verifiedOn}`)).toBeTruthy();
+  expect(screen.getByLabelText('Commandes bash').props.children).toContain('docker push');
+  expect(JSON.parse(mockRecords.get(key)!)).toEqual(previous);
+  await cleanup();
+  mockOnline = true;
+  mockWriteFails = false;
+  mockContentDamage = '';
+  await openRoute();
+  await press('Cours disponible hors ligne. Mettre à jour le cours en français');
+  await waitFor(() => expect(JSON.parse(mockRecords.get(key)!).version).toBe('6'));
+  await cleanup();
+  mockOnline = false;
+  await openRoute('/explore');
+  await press(saved);
+  expect(await screen.findByText(`Version 6 · Vérifié le ${previous.verifiedOn}`)).toBeTruthy();
+  expect(screen.getByRole('header', { name: 'Repérer les étiquettes dans le portail Azure' })).toBeTruthy();
+  expect(StyleSheet.flatten(screen.getByText('Une étiquette peut être réaffectée.').props.style).fontWeight).toMatch(/bold|[6-9]00/);
+  expect(screen.getByRole('image', { name: 'Liste des dépôts dans Azure Container Registry, avec le dépôt hello-world' })).toBeTruthy();
+  expect(screen.getByText('Dans Référentiels, ouvrez un dépôt pour afficher ses étiquettes. Capture : Microsoft Learn.')).toBeTruthy();
+  for (const language of ['bash', 'powershell']) expect(screen.getByLabelText(`Commandes ${language}`).props.selectable).toBe(true);
 });
 
 const progressKey = '@beCertified/lesson-progress/v1/acr-images-tags';
@@ -241,7 +299,7 @@ test('échec de progression préserve la lecture puis la même action réessaie 
 });
 
 test('mise à jour de même identité conserve la progression sans terminer une autre identité', async () => {
-  const previous = { ...require('../public/courses/ai-200.fr.json').lessons[0], content: 'Ancienne leçon en texte brut.', version: '1' };
+  const previous = { ...mockVersionSix ? require('./fixtures/ai-200.fr.v5.json') : require('../public/courses/ai-200.fr.json').lessons[0], content: 'Ancienne leçon en texte brut.', version: '1' };
   delete previous.practice;
   mockRecords.set('@beCertified/course-download/v1/acr-images-tags/fr', JSON.stringify(previous));
   mockRecords.set('@beCertified/lesson-progress/v1/autre-lecon', 'completed');
@@ -254,12 +312,12 @@ test('mise à jour de même identité conserve la progression sans terminer une 
   await press('Fermer la leçon');
   mockOnline = true;
   await press('Cours disponible hors ligne. Mettre à jour le cours en français');
-  await waitFor(() => expect(JSON.parse(mockRecords.get('@beCertified/course-download/v1/acr-images-tags/fr')!).version).toBe('5'));
+  await waitFor(() => expect(JSON.parse(mockRecords.get('@beCertified/course-download/v1/acr-images-tags/fr')!).version).toBe('6'));
   await cleanup();
   mockOnline = false;
   await openRoute('/explore');
   await press(saved);
-  await screen.findByText('Version 5 · Vérifié le 2026-11-28');
+  await screen.findByText('Version 6 · Vérifié le 2026-11-28');
   expect(await screen.findByText(completed)).toBeTruthy();
   expect(mockRecords.get(progressKey)).toBe('completed');
   expect(mockRecords.get('@beCertified/lesson-progress/v1/autre-lecon')).toBe('completed');
@@ -431,7 +489,7 @@ test('échecs de confirmation puis nouvel essai conservent verrou et tentative a
 });
 
 test('ancienne version sans quiz reste lisible après mise à jour échouée puis obtient quiz par action explicite réussie', async () => {
-  const legacy = { ...require('../public/courses/ai-200.fr.json').lessons[0], version: '2' };
+  const legacy = { ...mockVersionSix ? require('./fixtures/ai-200.fr.v5.json') : require('../public/courses/ai-200.fr.json').lessons[0], version: '2' };
   delete legacy.quiz;
   delete legacy.practice;
   mockRecords.set('@beCertified/course-download/v1/acr-images-tags/fr', JSON.stringify(legacy));
@@ -453,7 +511,7 @@ test('ancienne version sans quiz reste lisible après mise à jour échouée pui
   mockOnline = true;
   await openRoute();
   await press('Cours disponible hors ligne. Mettre à jour le cours en français');
-  await waitFor(() => expect(JSON.parse(mockRecords.get('@beCertified/course-download/v1/acr-images-tags/fr')!).version).toBe('5'));
+  await waitFor(() => expect(JSON.parse(mockRecords.get('@beCertified/course-download/v1/acr-images-tags/fr')!).version).toBe('6'));
   mockOnline = false;
   await cleanup();
   await openRoute('/explore');
@@ -512,7 +570,7 @@ test('simulation ACR corrige référence et choix erronés puis réessai gratuit
 });
 
 test('ancienne version sans exercice reste lisible après mise à jour échouée puis obtient simulation hors ligne', async () => {
-  const legacy = { ...require('../public/courses/ai-200.fr.json').lessons[0], version: '3' };
+  const legacy = { ...mockVersionSix ? require('./fixtures/ai-200.fr.v5.json') : require('../public/courses/ai-200.fr.json').lessons[0], version: '3' };
   delete legacy.practice;
   mockRecords.set('@beCertified/course-download/v1/acr-images-tags/fr', JSON.stringify(legacy));
   await openRoute();
