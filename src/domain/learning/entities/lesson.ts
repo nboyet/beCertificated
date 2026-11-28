@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { lessonPracticeSchema } from './lesson-practice';
 import { lessonQuizSchema } from './lesson-quiz';
 
 export const lessonLocaleSchema = z.enum(['en', 'fr']);
@@ -11,6 +12,7 @@ export const lessonSchema = z.object({
   version: z.string(),
   verifiedOn: z.string(),
   quiz: lessonQuizSchema.optional(),
+  practice: lessonPracticeSchema.optional(),
   sourceLinks: z.array(z.string()).readonly(),
 }).readonly();
 

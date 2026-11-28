@@ -14,6 +14,7 @@ import {
 import type { OpenDownloadedLessonResult } from "@/application/learning/open-downloaded-lesson.use-case";
 import type { LessonProgressStore } from "@/application/learning/record-lesson-completion.use-case";
 import type { LessonQuizAttemptStore } from "@/application/learning/lesson-quiz-attempt";
+import { LessonPractice } from "./lesson-practice";
 import { LessonQuiz } from "./lesson-quiz";
 import { LessonCompletion } from "./lesson-completion";
 import { previewLessons } from "./lesson-preview";
@@ -36,6 +37,7 @@ export function LessonReaderModal({
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const heading = useRef<ComponentRef<typeof RNText>>(null);
   const [quizVisible, setQuizVisible] = useState(false);
+  const [practiceVisible, setPracticeVisible] = useState(false);
   useEffect(() => {
     scroll.current?.scrollTo({ y: 0, animated: false });
     if (Platform.OS === "web") heading.current?.focus();
@@ -43,7 +45,7 @@ export function LessonReaderModal({
       const node = findNodeHandle(heading.current);
       if (node) AccessibilityInfo.setAccessibilityFocus(node);
     }
-  }, [quizVisible]);
+  }, [quizVisible, practiceVisible]);
   return (
     <Modal
       transparent
@@ -64,7 +66,7 @@ export function LessonReaderModal({
               className="text-[10px] tracking-[1.8px] font-extrabold text-[#08766F] mb-[10px]"
             >
               {result.status === "opened"
-                ? quizVisible ? "QUIZ" : "LEÇON"
+                ? practiceVisible ? "EXERCICE" : quizVisible ? "QUIZ" : "LEÇON"
                 : "CONNEXION NÉCESSAIRE"}
             </Text>
             <Pressable
@@ -77,7 +79,12 @@ export function LessonReaderModal({
             </Pressable>
           </View>
           <ScrollView ref={scroll} contentContainerClassName="gap-[12px]">
-            {result.status === "opened" ? (
+            {result.status === "opened" && practiceVisible && result.lesson.practice ? (
+              <LessonPractice
+                practice={result.lesson.practice}
+                onReturn={() => setPracticeVisible(false)}
+              />
+            ) : result.status === "opened" ? (
               <LessonQuiz
                 key={`${result.lesson.id}:${result.lesson.quiz?.revision ?? "legacy"}`}
                 lessonId={result.lesson.id}
@@ -114,6 +121,23 @@ export function LessonReaderModal({
                     </Text>
                   );
                 })}
+                {result.lesson.practice ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="S’entraîner"
+                    onPress={() => setPracticeVisible(true)}
+                    className="min-h-[44px] justify-center"
+                  >
+                    <Text className="text-[#08766F] font-bold">
+                      S’entraîner
+                    </Text>
+                  </Pressable>
+                ) : (
+                  <Text>
+                    Mettez à jour le cours dans Leçons pour télécharger
+                    l’exercice.
+                  </Text>
+                )}
                 <LessonCompletion
                   key={result.lesson.id}
                   lessonId={result.lesson.id}

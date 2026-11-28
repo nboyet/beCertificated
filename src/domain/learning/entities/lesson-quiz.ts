@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 const identifier = z.string().trim().min(1);
 const optionSchema = z.object({ id: identifier, label: identifier }).readonly();
-const questionSchema = z.object({
+export const questionSchema = z.object({
   id: identifier,
   prompt: identifier,
   options: z.array(optionSchema).min(2).readonly(),

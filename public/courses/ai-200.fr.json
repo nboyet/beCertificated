@@ -4,7 +4,7 @@
       "id": "acr-images-tags",
       "locale": "fr",
       "content": "monregistre.azurecr.io/api:v1 désigne une *container image* (image conteneur) de votre API. Elle contient l’application et ses dépendances.\n\nLe *container registry* (registre de conteneurs), ici monregistre.azurecr.io, stocke et distribue les images. Le *repository* (dépôt, ou référentiel dans Microsoft Learn), ici api, regroupe les images d’une même application. Le *tag* (étiquette), ici v1, donne un nom lisible à une image du référentiel.\n\nAzure Container Registry (ACR) conserve l’image ; un service d’exécution la récupère pour lancer un conteneur.\n\nPlusieurs étiquettes peuvent désigner la même image. Une étiquette peut aussi être réaffectée : latest ne garantit pas la version la plus récente. Le *digest* (empreinte) identifie le contenu de l’image ; utilisez-le pour retrouver exactement le même contenu.\n\nPour consulter les étiquettes du référentiel api, utilisez Azure CLI avec un compte connecté et les droits de lecture sur votre registre existant. Remplacez monregistre par son nom court, sans .azurecr.io. Ces commandes consultent le registre sans créer de ressource.\n\n```bash\nregistre=\"monregistre\"\n# Lister les étiquettes du référentiel api\naz acr repository show-tags --name \"$registre\" --repository api --output table\n```\n\n```powershell\n$registre = \"monregistre\"\n# Lister les étiquettes du référentiel api\naz acr repository show-tags --name \"$registre\" --repository api --output table\n```\n\nExécuter ces commandes nécessite Internet.",
-      "version": "3",
+      "version": "4",
       "verifiedOn": "2026-11-28",
       "sourceLinks": [
         "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ai-200",
@@ -73,6 +73,57 @@
             ],
             "correctOptionId": "list",
             "explanation": "La commande affiche les étiquettes du dépôt api ; elle ne construit ni ne déploie une image."
+          }
+        ]
+      },
+      "practice": {
+        "instruction": "Simulation locale : le registre est monregistre.azurecr.io. Observez les étiquettes du dépôt api, puis saisissez la référence de l’image portant v2. Aucune commande n’est exécutée, aucune connexion Azure ni ressource payante n’est nécessaire.",
+        "tags": [
+          {
+            "tag": "v1",
+            "digest": "sha256:ebe6fceae8fdef90a7b67baab5ae48a91de8f603bb43f8e27de5ad8cee2c3bac"
+          },
+          {
+            "tag": "v2",
+            "digest": "sha256:bc8d1c7d8db93282c43d57c8117d0f822d8365fc82add43be0cc8d097e9ee99c"
+          }
+        ],
+        "reference": {
+          "expected": "monregistre.azurecr.io/api:v2",
+          "explanation": "La référence attendue est monregistre.azurecr.io/api:v2 : registre monregistre.azurecr.io, dépôt api, étiquette v2."
+        },
+        "questions": [
+          {
+            "id": "tag",
+            "prompt": "Que représente une étiquette ?",
+            "options": [
+              {
+                "id": "movable",
+                "label": "Une étiquette est un nom déplaçable"
+              },
+              {
+                "id": "fixed",
+                "label": "Une étiquette identifie toujours le même contenu"
+              }
+            ],
+            "correctOptionId": "movable",
+            "explanation": "Une étiquette peut être réaffectée à une autre empreinte ; elle ne garantit pas un contenu fixe."
+          },
+          {
+            "id": "repoint",
+            "prompt": "Que se passe-t-il si v1 pointe vers une autre empreinte ?",
+            "options": [
+              {
+                "id": "changed",
+                "label": "v1 désigne un autre contenu"
+              },
+              {
+                "id": "same",
+                "label": "v1 désigne toujours le même contenu"
+              }
+            ],
+            "correctOptionId": "changed",
+            "explanation": "Si v1 pointe vers une autre empreinte, cette étiquette désigne un autre contenu."
           }
         ]
       }

@@ -113,3 +113,35 @@ test('réponse au quiz téléchargé reprend après redémarrage hors ligne', as
   await page.getByRole('button', { name: 'Quiz de la leçon', exact: true }).click();
   await expect(page.getByText('Score : 1/3', { exact: true })).toBeVisible();
 });
+
+test('simulation téléchargée redémarre hors ligne avec mêmes données et réponses vierges', async ({ session }) => {
+  let page = await session.context.newPage();
+  await page.goto('/');
+  await download(page).click();
+  await expect(updated(page)).toBeEnabled();
+  await session.context.route('**/courses/ai-200.fr.json', route => route.abort('internetdisconnected'));
+  await lesson(page).click();
+  await expect(page.getByRole('button', { name: 'S’entraîner', exact: true })).toBeVisible({ timeout: 5000 });
+  await page.getByRole('button', { name: 'S’entraîner', exact: true }).click();
+  const data = await page.getByLabel('Étiquettes et empreintes simulées', { exact: true }).textContent();
+  expect(data).toContain('v1');
+  expect(data).toContain('v2');
+  expect(data).toContain('sha256:');
+  await page.getByLabel('Référence de l’image', { exact: true }).fill('monregistre.azurecr.io/api:v2');
+  await page.getByRole('radio', { name: 'Une étiquette est un nom déplaçable', exact: true }).check();
+  await page.getByRole('radio', { name: 'v1 désigne un autre contenu', exact: true }).check();
+  await page.getByRole('button', { name: 'Valider mes réponses', exact: true }).click();
+  await expect(page.getByText(/La référence.*monregistre\.azurecr\.io\/api:v2/)).toBeVisible();
+  await session.restart();
+  await session.context.route('**/courses/ai-200.fr.json', route => route.abort('internetdisconnected'));
+  page = await session.context.newPage();
+  await page.goto('/explore');
+  await lesson(page).click();
+  await expect(page.getByRole('button', { name: 'S’entraîner', exact: true })).toBeVisible({ timeout: 5000 });
+  await page.getByRole('button', { name: 'S’entraîner', exact: true }).click();
+  await expect(page.getByLabel('Étiquettes et empreintes simulées', { exact: true })).toHaveText(data);
+  await expect(page.getByLabel('Référence de l’image', { exact: true })).toHaveValue('');
+  await expect(page.getByRole('radio', { checked: true })).toHaveCount(0);
+  await expect(page.getByText(/La référence.*monregistre\.azurecr\.io\/api:v2/)).toHaveCount(0);
+  await expect(page.getByText(/Une étiquette peut être (déplacée|réaffectée)/)).toHaveCount(0);
+});

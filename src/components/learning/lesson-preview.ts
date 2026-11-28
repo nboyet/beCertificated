@@ -27,8 +27,9 @@ function validLesson(value: unknown): Lesson | undefined {
     return block !== undefined && block.trim().length > 0 && !block.includes('```');
   });
   return unlockedIds.includes(lesson.id) && lesson.locale === 'fr' &&
-    lesson.content.trim().length > 0 && (!['2', '3'].includes(lesson.version) || completeExamples) &&
-    (lesson.version !== '3' || (lesson.quiz !== undefined && lesson.quiz.questions.length === 3)) &&
+    lesson.content.trim().length > 0 && (!['2', '3', '4'].includes(lesson.version) || completeExamples) &&
+    (!['3', '4'].includes(lesson.version) || (lesson.quiz !== undefined && lesson.quiz.questions.length === 3)) &&
+    (lesson.version !== '4' || lesson.practice !== undefined) &&
     lesson.version.trim().length > 0 && /^\d{4}-\d{2}-\d{2}$/.test(lesson.verifiedOn) &&
     lesson.sourceLinks.length > 0 && lesson.sourceLinks.every(link => {
       try {

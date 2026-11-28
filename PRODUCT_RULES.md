@@ -18,7 +18,7 @@ This scope supersedes earlier launch sequencing and access assumptions below. Ea
 
 ### Approved preparation direction — contracts pending
 
-The first French local ACR quiz contract and observable examples below are approved for test-first implementation. A first simulated ACR practice without Azure provisioning, a timed mock, and a full official-objective editorial inventory remain approved directions only; their draft contracts, evaluation, blueprint, timing and publication remain pending agreement.
+The first French local ACR quiz contract and observable examples below are approved and implemented. The first French offline ACR simulation below is implemented with automated acceptance; physical device acceptance remains separate. A timed mock and a full official-objective editorial inventory remain approved directions only; their draft contracts, evaluation, blueprint, timing and publication remain pending agreement.
 
 ### First real French offline lesson — agreed use case and tests
 
@@ -44,7 +44,7 @@ The first French local ACR quiz contract and observable examples below are appro
 
 ### First local ACR quiz — agreed contract and examples
 
-User approved this first quiz contract and observable examples after recheck. Implementation and automated acceptance are complete; native device acceptance remains separate. Practice, mock and objective coverage drafts remain pending.
+User approved this first quiz contract and observable examples after recheck. Implementation and automated acceptance are complete; native device acceptance remains separate. Practice below is implemented with automated acceptance; mock and objective coverage drafts remain pending.
 
 - **Actor/trigger:** French local learner opens quiz from reader for downloaded `acr-images-tags` containing quiz revision, even when lesson is not marked complete.
 - **Three single-choice questions:** parse `monregistre.azurecr.io/api:v1` into registry `monregistre.azurecr.io`, repository `api`, tag `v1`; distinguish movable tag from content-identifying digest; identify `az acr repository show-tags` as listing tags rather than building/deploying. French wording, distractors and immediate explanations follow these three agreed topics.
@@ -62,6 +62,18 @@ Agreed observable examples, covered by automated checks:
 - Legacy download without quiz: readable offline with quiz update guidance. Failed explicit update preserves lesson; successful explicit update supplies quiz for offline opening. Version 3 without a valid quiz is rejected and preserves the previous lesson. Subsequent quiz revision migration examples await policy agreement.
 
 **Verified implementation status.** Implemented test-first. Initial quiz UI examples failed on missing quiz/guidance; the browser restart example failed on the missing entry. A keyboard regression failed on Space before its fix. Final checks passed: 11 application tests, 28 UI tests, 3 browser tests and TypeScript (`tsc`), including Space/arrow keyboard behavior and legacy downloads. Latest browser rerun against the modal rendered state: server setup approximately 5.2 seconds; test bodies approximately 4.7 seconds. Android, iOS and web Expo exports succeeded. The publication endpoint was blocked while answering and after Chrome restart. This publishes lesson version 3 with one initial quiz revision; future quiz revision migration remains open. No physical device was connected; native installed-device cold launch offline remains unverified.
+
+### First French offline ACR simulation — agreed scope and tests
+
+- **Actor, preconditions and trigger.** The French local learner opens « S’entraîner » from the downloaded ACR lesson offline.
+- **Exercise.** Read simulated tags and digests for repository `api`, type `monregistre.azurecr.io/api:v2`, and answer two single-choice questions about tags and what happens when `v1` points to a different digest.
+- **Submission and retry.** Submission gives immediate explanations and free retry.
+- **Offline restart and compatibility.** The exercise remains available after offline restart; answers reset on restart. Older downloads remain readable and show update guidance for the exercise.
+- **Boundaries.** Use local synthetic data, without credentials, provisioning, Azure costs or any claim of real execution. Leave lesson completion and quiz scores untouched.
+- **Agreed observable examples.** (1) Downloaded lesson with publication endpoint unavailable: open « S’entraîner », type `monregistre.azurecr.io/api:v2`, select that a tag is a movable name and repointing `v1` to another digest resolves other content; one « Valider mes réponses » submission gives immediate French explanations for all three answers. (2) `monregistre.azurecr.io/v2:api` and an incorrect choice show corrections; free retry clears all answers and feedback. Completion and quiz score remain unchanged. (3) Browser restart with publication endpoint blocked retains the same simulated tags/digests and opens blank inputs without previous feedback. (4) Older downloaded content stays readable with exercise update guidance; failed explicit update preserves it, successful explicit update supplies the exercise offline.
+- **Status.** Implemented; automated acceptance passed.
+
+**Verified implementation status.** Implemented test-first: correct-answer and incorrect-answer UI examples and the browser restart example failed on the missing « S’entraîner » entry; the legacy UI example failed on missing exercise update guidance before implementation. Final checks passed: 11 application tests, 31 UI tests, 4 browser tests, and TypeScript (`tsc`). Android, iOS and web Expo exports succeeded. Browser test bodies took approximately 6.9 seconds; setup plus runner overhead took approximately 6.9 seconds. The publication endpoint was blocked during practice and after browser restart. Lesson version 4 retains the stable lesson identity, provenance and quiz revision 1; validated practice is downloaded only by explicit course action. Legacy downloads remain readable, failed updates preserve their content, and practice leaves quiz/completion state unchanged. Physical installed-device offline cold launch remains unverified.
 
 ## Product and architecture
 
@@ -122,7 +134,7 @@ The soft 250-word prose target and shared content identity remain applicable. En
 
 ## Later practice and review
 
-The first local ACR quiz follows its agreed contract above. Further quizzes, hands-on practice and a timed mock covering official objectives require separate agreed contracts; commercial review limits below apply only to a later commercial release.
+The first local ACR quiz follows its agreed contract above. The first French offline ACR simulation above is implemented with automated acceptance; physical device acceptance remains separate. Further quizzes, further hands-on practice and a timed mock covering official objectives require separate agreed contracts; commercial review limits below apply only to a later commercial release.
 
 - Quizzes provide immediate explanations.
 - After three mistakes, require rereading the lesson before retrying. Retrying is free. The first local ACR quiz defines attempt-scoped mistakes and explicit same-lesson reread acknowledgement above; broader mistake-count and reread rules remain unresolved.
