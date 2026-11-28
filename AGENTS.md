@@ -28,6 +28,8 @@ Keep one primary responsibility per use case in a `.use-case.ts` file. Functiona
 
 Use ZOMBIES to guide observable examples as relevant to the agreed contract. Prioritize observable outputs with keyed in-memory fakes and returned outcomes. Never use interaction assertions such as `toHaveBeenCalledWith`.
 
+Keep end-to-end tests fast and organized around complete user flows. Use them for behavior requiring a real browser or device, such as navigation, persistence across restart, rendering, and clipboard interactions. Do not repeat cases already covered by application or component tests, including failure matrices, text, and metadata assertions. Report setup time separately from test execution time.
+
 ## Immediate next step
 
 The **Open a downloaded lesson** and **Save a course offline** contracts are implemented with bilingual synthetic regression examples. Preserve those contracts and existing persistent-download recovery behavior.

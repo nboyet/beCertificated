@@ -1,0 +1,77 @@
+import { test as base, expect, chromium } from '@playwright/test';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const publication = JSON.parse(await readFile(new URL('../../public/courses/ai-200.fr.json', import.meta.url)));
+const download = page => page.getByRole('button', { name: /(?:Télécharger|Mettre à jour) le cours en français/ });
+const lesson = page => page.getByRole('button', { name: /^Images et étiquettes/ });
+const updated = page => page.getByRole('button', { name: 'Cours disponible hors ligne. Mettre à jour le cours en français' });
+
+const test = base.extend({
+  session: async ({ baseURL }, use) => {
+    const profile = await mkdtemp(join(tmpdir(), 'becertified-browser-'));
+    const launch = () => chromium.launchPersistentContext(profile, {
+      channel: 'chrome', headless: true, baseURL,
+      viewport: { width: 390, height: 844 },
+      permissions: ['clipboard-read', 'clipboard-write'],
+    });
+    const session = { context: await launch(), async restart() {
+      await this.context.close();
+      this.context = await launch();
+    } };
+    try { await use(session); }
+    finally {
+      await session.context.close();
+      await rm(profile, { recursive: true, force: true });
+    }
+  },
+});
+
+test('carte ouvre liste visible dans même onglet', async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const url = page.url();
+  const pages = context.pages();
+  await page.getByRole('button', { name: 'Voir les leçons du cours AI-200' }).click();
+  const heading = page.getByRole('heading', { name: 'AI-200 · Azure', exact: true });
+  await expect(heading).toBeFocused();
+  await expect(heading).toBeInViewport({ ratio: 1 });
+  expect(page.url()).toBe(url);
+  expect(context.pages()).toEqual(pages);
+});
+
+test('téléchargement persiste après redémarrage sans contenu réseau et permet copier-coller intégral', async ({ session }) => {
+  let page = await session.context.newPage();
+  await page.goto('/');
+  await download(page).click();
+  await expect(updated(page)).toBeEnabled();
+  await session.restart();
+  await session.context.route('**/courses/ai-200.fr.json', route => route.abort('internetdisconnected'));
+  page = await session.context.newPage();
+  await page.goto('/explore');
+  await lesson(page).click();
+  for (const language of ['bash', 'powershell']) {
+    const expected = publication.lessons[0].content.match(new RegExp('```' + language + '\\n([\\s\\S]*?)\\n```'))[1];
+    const block = page.getByLabel(`Commandes ${language}`, { exact: true });
+    expect(await block.textContent()).toBe(expected);
+    await block.evaluate(element => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      const selection = getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+    });
+    await page.keyboard.press('ControlOrMeta+c');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(expected);
+    await page.evaluate(() => {
+      const textarea = document.createElement('textarea');
+      textarea.id = 'browser-test-paste';
+      document.body.appendChild(textarea);
+      textarea.focus();
+    });
+    await page.keyboard.press('ControlOrMeta+v');
+    await expect(page.locator('#browser-test-paste')).toHaveValue(expected);
+    await page.locator('#browser-test-paste').evaluate(element => element.remove());
+  }
+});

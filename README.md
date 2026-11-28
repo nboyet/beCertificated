@@ -21,6 +21,10 @@ Every behavior change starts with a collaboratively agreed use case, followed by
 
 Install dependencies with `npm ci`, then start the development server with `npm start`. Open the app through Expo, or run `npm run web` for the browser. Follow the [official Expo setup guide](https://docs.expo.dev/get-started/create-a-project/) for device and emulator setup.
 
+Run `npm test` for application tests, `npm run test:ui` for React Native UI tests, and `npm run test:browser` for the course navigation and download/restart/copy-paste flows at 390px. Browser tests require installed Google Chrome (`npx playwright install chrome` if needed); they export the web app once, start a temporary server on an available port, and close the server and isolated browser sessions afterward.
+
+For actual Android glyph rendering, start the app at the top of **Leçons** on a test emulator, then run `ANDROID_SERIAL=emulator-5554 node --test tests/native-cedilla.acceptance.mjs` (adjust the emulator serial). This test requires `adb`, rejects physical devices, checks 360dp and 390dp using raw screenshot pixels and the title’s native bounds, and restores display size and density afterward. It requires at least 4dp below the title’s lowest ink pixel; it does not compare the full glyph shape or verify iOS rendering.
+
 Expo serves the static French course from `public/courses/ai-200.fr.json` at `/courses/ai-200.fr.json`. Web uses the current origin; native development uses the Expo development server host and port. A physical device must reach that server over the local network. No separate content server is needed.
 
 For an installed native build, set `EXPO_PUBLIC_CONTENT_ORIGIN=https://your-host.example` before building. This HTTPS host must serve `/courses/ai-200.fr.json`, for example from a deployed Expo web export (`npx expo export --platform web`). The override requires HTTPS; local native development resolves its HTTP development origin automatically.
