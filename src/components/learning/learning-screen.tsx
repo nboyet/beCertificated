@@ -16,6 +16,7 @@ import { useLearningScreen } from "./use-learning-screen";
 import { CourseHero } from "./course-hero";
 import { CourseCard } from "./course-card";
 import { LessonReaderModal } from "./lesson-reader-modal";
+import { lessonProgressStore } from "@/infrastructure/learning/lesson-progress-store";
 
 const SafeAreaView = withUniwind(NativeSafeAreaView);
 
@@ -135,6 +136,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
               closeReader={closeReader}
               openSource={openSource}
               sourceError={sourceError}
+              progressStore={lessonProgressStore}
             />
           )}
           <View className="flex-row gap-[12px] items-center py-[24px]">
@@ -142,7 +144,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
               <Text className="text-[#71856C] text-[13px]">i</Text>
             </View>
             <Text className="flex-1 text-[#758071] text-[11px] leading-[18px]">
-              Téléchargez le cours avec une connexion Internet, puis lisez les leçons hors ligne. Aucune progression n’est enregistrée pour le moment.
+              Téléchargez le cours avec une connexion Internet, puis lisez les leçons hors ligne.
             </Text>
           </View>
         </View>

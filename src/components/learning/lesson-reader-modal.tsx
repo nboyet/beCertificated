@@ -2,6 +2,8 @@ import { Fonts } from "@/constants/theme";
 import { Text } from "@/components/ui/text";
 import { Modal, Pressable, ScrollView, View } from "react-native";
 import type { OpenDownloadedLessonResult } from "@/application/learning/open-downloaded-lesson.use-case";
+import type { LessonProgressStore } from "@/application/learning/record-lesson-completion.use-case";
+import { LessonCompletion } from "./lesson-completion";
 import { previewLessons } from "./lesson-preview";
 
 export function LessonReaderModal({
@@ -9,11 +11,13 @@ export function LessonReaderModal({
   closeReader,
   openSource,
   sourceError,
+  progressStore,
 }: {
   result: OpenDownloadedLessonResult;
   closeReader: () => void;
   openSource: (link: string) => Promise<void>;
   sourceError: string | null;
+  progressStore: LessonProgressStore;
 }) {
   return (
     <Modal
@@ -74,6 +78,11 @@ export function LessonReaderModal({
                     </Text>
                   );
                 })}
+                <LessonCompletion
+                  key={result.lesson.id}
+                  lessonId={result.lesson.id}
+                  progressStore={progressStore}
+                />
                 <View className="gap-[6px] border-t-[1px] border-[#D1DDC9] pt-[15px]">
                   <Text className="text-muted-foreground text-[12px] leading-[19px]">
                     Version {result.lesson.version} · Vérifié le{" "}

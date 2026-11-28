@@ -9,13 +9,17 @@ let mockOnline = false;
 let mockInvalidContent = false;
 let mockWriteFails = false;
 let mockContentDamage = '';
+let mockProgressWriteFails = false;
+let mockProgressWritePending: Promise<void> | undefined;
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
   default: {
     getItem: async (key: string) => mockRecords.get(key) ?? null,
     setItem: async (key: string, value: string) => {
+      if (mockProgressWriteFails && key.startsWith('@beCertified/lesson-progress/v1/')) throw new Error('Progress interrupted');
       if (mockWriteFails) throw new Error('Storage interrupted');
+      if (key.startsWith('@beCertified/lesson-progress/v1/')) await mockProgressWritePending;
       mockRecords.set(key, value);
     },
   },
@@ -26,6 +30,8 @@ beforeEach(() => {
   mockOnline = false;
   mockInvalidContent = false;
   mockWriteFails = false;
+  mockProgressWriteFails = false;
+  mockProgressWritePending = undefined;
   mockContentDamage = '';
   process.env.EXPO_PUBLIC_CONTENT_ORIGIN = "https://content.becertified.test";
   globalThis.fetch = async (url) => {
@@ -138,4 +144,109 @@ test.each(['réseau', 'contenu', 'stockage', 'code absent', 'code coupé', 'ferm
   expect(screen.getAllByRole('link', { name: /Source Microsoft/ })).toHaveLength(3);
   expect(screen.getByLabelText('Commandes bash').props.children).toContain('registre=');
   expect(screen.getByLabelText('Commandes powershell').props.children).toContain('$registre =');
+});
+
+const progressKey = '@beCertified/lesson-progress/v1/acr-images-tags';
+const complete = 'Marquer comme terminée';
+const completed = 'Leçon terminée';
+
+async function downloadAndOpen() {
+  mockOnline = true;
+  await openRoute();
+  await press(save);
+  await screen.findByRole('button', { name: 'Cours disponible hors ligne. Mettre à jour le cours en français' });
+  mockOnline = false;
+  await press(saved);
+  await screen.findByText('Identifiant : acr-images-tags');
+}
+
+test('ouvrir une leçon téléchargée ne la termine pas et seule une action explicite conserve une progression unique', async () => {
+  await downloadAndOpen();
+  expect(screen.queryByText(completed)).toBeNull();
+  expect(mockRecords.has(progressKey)).toBe(false);
+  expect(await screen.findByRole('button', { name: complete })).toBeTruthy();
+  await press('Fermer la leçon');
+  await press(saved);
+  expect(screen.queryByText(completed)).toBeNull();
+  await screen.findByRole('button', { name: complete });
+  await press(complete);
+  await screen.findByText(completed);
+  expect(mockRecords.get(progressKey)).toBe('completed');
+  await press('Fermer la leçon');
+  expect(screen.getByRole('button', { name: saved })).toBeTruthy();
+  await press(saved);
+  await screen.findByText(completed);
+  expect(screen.queryByRole('button', { name: complete })).toBeNull();
+  await cleanup();
+  await openRoute('/explore');
+  await press(saved);
+  await screen.findByText(completed);
+  expect([...mockRecords.entries()].filter(([key]) => key.startsWith('@beCertified/lesson-progress/v1/'))).toEqual([[progressKey, 'completed']]);
+});
+
+test('échec de progression préserve la lecture puis la même action réessaie et persiste sans doublon', async () => {
+  await downloadAndOpen();
+  mockProgressWriteFails = true;
+  await screen.findByRole('button', { name: complete });
+  await press(complete);
+  await screen.findByText('Impossible d’enregistrer la progression. Réessayez.');
+  expect(screen.queryByText(completed)).toBeNull();
+  expect(screen.getByText('Identifiant : acr-images-tags')).toBeTruthy();
+  expect(screen.getByLabelText('Commandes bash')).toBeTruthy();
+  expect(mockRecords.has(progressKey)).toBe(false);
+  mockProgressWriteFails = false;
+  await screen.findByRole('button', { name: complete });
+  await press(complete);
+  await screen.findByText(completed);
+  expect(screen.queryByText('Impossible d’enregistrer la progression. Réessayez.')).toBeNull();
+  await cleanup();
+  await openRoute('/explore');
+  await press(saved);
+  await screen.findByText(completed);
+  expect(mockRecords.get(progressKey)).toBe('completed');
+});
+
+test('mise à jour de même identité conserve la progression sans terminer une autre identité', async () => {
+  const previous = { ...require('../public/courses/ai-200.fr.json').lessons[0], content: 'Ancienne leçon en texte brut.', version: '1' };
+  mockRecords.set('@beCertified/course-download/v1/acr-images-tags/fr', JSON.stringify(previous));
+  mockRecords.set('@beCertified/lesson-progress/v1/autre-lecon', 'completed');
+  await openRoute();
+  await press(saved);
+  expect(screen.queryByText(completed)).toBeNull();
+  await screen.findByRole('button', { name: complete });
+  await press(complete);
+  await screen.findByText(completed);
+  await press('Fermer la leçon');
+  mockOnline = true;
+  await press('Cours disponible hors ligne. Mettre à jour le cours en français');
+  await waitFor(() => expect(JSON.parse(mockRecords.get('@beCertified/course-download/v1/acr-images-tags/fr')!).version).toBe('2'));
+  await cleanup();
+  mockOnline = false;
+  await openRoute('/explore');
+  await press(saved);
+  await screen.findByText('Version 2 · Vérifié le 2026-11-28');
+  expect(await screen.findByText(completed)).toBeTruthy();
+  expect(mockRecords.get(progressKey)).toBe('completed');
+  expect(mockRecords.get('@beCertified/lesson-progress/v1/autre-lecon')).toBe('completed');
+});
+
+test('progression en attente dans Leçons termine la leçon déjà ouverte dans Téléchargements après son enregistrement', async () => {
+  await downloadAndOpen();
+  let releaseWrite = () => {};
+  mockProgressWritePending = new Promise<void>(resolve => { releaseWrite = resolve; });
+  await screen.findByRole('button', { name: complete });
+  await press(complete);
+  await screen.findByText('Enregistrement de la progression…');
+  await press('Fermer la leçon');
+  await cleanup();
+  await openRoute('/explore');
+  await press(saved);
+  await screen.findByText('Identifiant : acr-images-tags');
+  expect(screen.getByLabelText('Commandes bash')).toBeTruthy();
+  expect(screen.queryByText(completed)).toBeNull();
+  releaseWrite();
+  await waitFor(() => expect(mockRecords.get(progressKey)).toBe('completed'));
+  expect(await screen.findByText(completed)).toBeTruthy();
+  expect(screen.queryByRole('button', { name: complete })).toBeNull();
+  expect([...mockRecords.entries()].filter(([key]) => key.startsWith('@beCertified/lesson-progress/v1/'))).toEqual([[progressKey, 'completed']]);
 });

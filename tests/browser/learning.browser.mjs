@@ -41,16 +41,23 @@ test('carte ouvre liste visible dans même onglet', async ({ page, context }) =>
   expect(context.pages()).toEqual(pages);
 });
 
-test('téléchargement persiste après redémarrage sans contenu réseau et permet copier-coller intégral', async ({ session }) => {
+test('téléchargement et progression persistent après redémarrage sans contenu réseau et permettent copier-coller intégral', async ({ session }) => {
   let page = await session.context.newPage();
   await page.goto('/');
   await download(page).click();
   await expect(updated(page)).toBeEnabled();
+  await session.context.route('**/courses/ai-200.fr.json', route => route.abort('internetdisconnected'));
+  await lesson(page).click();
+  const complete = page.getByRole('button', { name: 'Marquer comme terminée', exact: true });
+  await expect(complete).toBeVisible();
+  await complete.click();
+  await expect(page.getByText('Leçon terminée', { exact: true })).toBeVisible();
   await session.restart();
   await session.context.route('**/courses/ai-200.fr.json', route => route.abort('internetdisconnected'));
   page = await session.context.newPage();
   await page.goto('/explore');
   await lesson(page).click();
+  await expect(page.getByText('Leçon terminée', { exact: true })).toBeVisible();
   for (const language of ['bash', 'powershell']) {
     const expected = publication.lessons[0].content.match(new RegExp('```' + language + '\\n([\\s\\S]*?)\\n```'))[1];
     const block = page.getByLabel(`Commandes ${language}`, { exact: true });
