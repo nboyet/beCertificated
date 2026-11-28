@@ -10,13 +10,17 @@ let mockInvalidContent = false;
 let mockWriteFails = false;
 let mockContentDamage = '';
 let mockProgressWriteFails = false;
+let mockProgressReadFails = false;
 let mockQuizWriteFails = false;
 let mockProgressWritePending: Promise<void> | undefined;
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
   default: {
-    getItem: async (key: string) => mockRecords.get(key) ?? null,
+    getItem: async (key: string) => {
+      if (mockProgressReadFails && key.startsWith('@beCertified/lesson-progress/v1/')) throw new Error('Progress unavailable');
+      return mockRecords.get(key) ?? null;
+    },
     setItem: async (key: string, value: string) => {
       if (mockQuizWriteFails && key.startsWith('@beCertified/lesson-quiz/v1/')) throw new Error('Quiz interrupted');
       if (mockProgressWriteFails && key.startsWith('@beCertified/lesson-progress/v1/')) throw new Error('Progress interrupted');
@@ -33,6 +37,7 @@ beforeEach(() => {
   mockInvalidContent = false;
   mockWriteFails = false;
   mockProgressWriteFails = false;
+  mockProgressReadFails = false;
   mockQuizWriteFails = false;
   mockProgressWritePending = undefined;
   mockContentDamage = '';
@@ -518,4 +523,26 @@ test('ancienne version sans exercice reste lisible après mise à jour échouée
   await openRoute('/explore');
   await press(saved);
   await openPractice();
+});
+
+test('parcours garde les leçons accessibles quand la progression échoue puis réessaie sans faux compte', async () => {
+  mockProgressReadFails = true;
+  await openRoute();
+  await press('Voir les leçons du cours AI-200');
+  expect(await screen.findByText('Impossible de lire la progression. Réessayez.')).toBeTruthy();
+  expect(screen.getByRole('button', { name: unsaved })).toBeTruthy();
+  expect(screen.queryByText('Progression : 0/1 leçon terminée')).toBeNull();
+  mockProgressReadFails = false;
+  await press('Réessayer la lecture de la progression');
+  expect(await screen.findByText('Progression : 0/1 leçon terminée')).toBeTruthy();
+});
+
+test('parcours signale la leçon terminée avec bordure verte coche et statut accessible', async () => {
+  mockRecords.set('@beCertified/lesson-progress/v1/acr-images-tags', 'completed');
+  await openRoute();
+  await press('Voir les leçons du cours AI-200');
+  expect(await screen.findByText('Progression : 1/1 leçon terminée')).toBeTruthy();
+  const row = screen.getByRole('button', { name: `${unsaved}, terminée` });
+  expect(StyleSheet.flatten(row.props.style)).toMatchObject({ borderColor: '#087A61', borderWidth: 2 });
+  expect(screen.getByText('✓  Terminée')).toBeTruthy();
 });

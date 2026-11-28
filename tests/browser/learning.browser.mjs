@@ -28,15 +28,21 @@ const test = base.extend({
   },
 });
 
-test('carte ouvre liste visible dans même onglet', async ({ page, context }) => {
+test('carte ouvre page parcours et retour dans même onglet', async ({ page, context }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Leçons', exact: true })).not.toBeFocused();
   const url = page.url();
   const pages = context.pages();
   await page.getByRole('button', { name: 'Voir les leçons du cours AI-200' }).click();
-  const heading = page.getByRole('heading', { name: 'AI-200 · Azure', exact: true });
+  const heading = page.getByRole('heading', { name: 'Votre parcours AI-200', exact: true });
   await expect(heading).toBeFocused();
   await expect(heading).toBeInViewport({ ratio: 1 });
+  await expect(page.getByText('Progression : 0/1 leçon terminée', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Voir les leçons du cours AI-200' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Retour', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Voir les leçons du cours AI-200' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Leçons', exact: true })).toBeFocused();
   expect(page.url()).toBe(url);
   expect(context.pages()).toEqual(pages);
 });
@@ -44,18 +50,24 @@ test('carte ouvre liste visible dans même onglet', async ({ page, context }) =>
 test('téléchargement et progression persistent après redémarrage sans contenu réseau et permettent copier-coller intégral', async ({ session }) => {
   let page = await session.context.newPage();
   await page.goto('/');
+  await page.getByRole('button', { name: 'Voir les leçons du cours AI-200' }).click();
   await download(page).click();
   await expect(updated(page)).toBeEnabled();
+  await expect(page.getByText('Progression : 0/1 leçon terminée', { exact: true })).toBeVisible();
   await session.context.route('**/courses/ai-200.fr.json', route => route.abort('internetdisconnected'));
   await lesson(page).click();
   const complete = page.getByRole('button', { name: 'Marquer comme terminée', exact: true });
   await expect(complete).toBeVisible();
   await complete.click();
   await expect(page.getByText('Leçon terminée', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Fermer la leçon', exact: true }).click();
+  await expect(page.getByText('Progression : 1/1 leçon terminée', { exact: true })).toBeVisible();
   await session.restart();
   await session.context.route('**/courses/ai-200.fr.json', route => route.abort('internetdisconnected'));
   page = await session.context.newPage();
-  await page.goto('/explore');
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Voir les leçons du cours AI-200' }).click();
+  await expect(page.getByText('Progression : 1/1 leçon terminée', { exact: true })).toBeVisible();
   await lesson(page).click();
   await expect(page.getByText('Leçon terminée', { exact: true })).toBeVisible();
   for (const language of ['bash', 'powershell']) {

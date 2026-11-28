@@ -122,7 +122,7 @@ The soft 250-word prose target and shared content identity remain applicable. En
 - On first occurrence, italicize the English technical term and follow it with the Microsoft French term in parentheses. Preserve literal command and resource identifiers.
 - Include relevant, commented, copy-ready Bash and PowerShell examples in fenced blocks. Downloaded lessons must retain their formatting and permit offline consultation and copying; running Azure commands may still require connectivity and Azure access. Commands do not authorize resource provisioning.
 - Changes to lesson structure must account for already downloaded content and earlier stored formats. Agree update/recovery behavior and observable tests before implementation; do not silently discard downloads.
-- The course hero opens the lesson list in the same tab.
+- The course hero opens the dedicated course page in the same Leçons tab; « Retour » restores the Leçons landing page.
 
 ### Accepted formatted lesson and manual update journey
 
@@ -244,3 +244,13 @@ Storage uses namespaced per-lesson/per-locale records. Parsed records must satis
 The user selected React Native Reusables with Uniwind/Tailwind for shared styling of the existing Expo Lessons/Downloads preview across iOS, Android, and web. This styling migration preserves preview behavior, content, accessibility, native navigation, and splash; it does not authorize additional production behavior.
 
 The agreed personal-release static-content increment above extends this sample authorization. Earlier statements that production delivery/access require agreement do not reopen the explicitly agreed French single-learner scope; remaining production concerns stay open.
+
+## View the AI-200 course and progress — agreed increment
+
+- **Actor, preconditions and trigger.** The French local learner selects « Votre parcours AI-200 » from Leçons. Existing published lesson metadata and local completion storage remain authoritative.
+- **Expected outcome.** A dedicated page inside the Leçons tab shows completed/published lesson count at the top, then all published lessons. Completed lessons have a green border, checkmark and accessible completed status. « Retour » restores Leçons.
+- **Failure and recovery.** Progress read failure keeps the lesson list accessible, shows a French retry action, and never substitutes a false 0/1 count.
+- **Agreed observable examples.** Initial progress is 0/1; downloading alone retains 0/1. Existing explicit « Marquer comme terminée » produces 1/1 and the completed row; offline browser restart retains 1/1. Navigation and restart use browser tests; progress read failure and retry use UI tests.
+- **Boundaries.** Preserve existing explicit completion, quiz, downloads and offline recovery contracts. No quiz scoring, reader gates, lesson content or publication changes are included.
+
+**Verified implementation status.** Test-first RED: two UI examples and two browser flows failed on missing progress/status behavior. GREEN: 33 UI tests, 11 application tests, four browser flows and TypeScript passed. Web production export succeeded as browser setup; browser bodies took approximately 7.0 seconds, setup/runner overhead approximately 7.0 seconds. Offline browser restart retained 1/1; progress read retry, green border/checkmark and accessible status passed. Physical native acceptance remains unverified.

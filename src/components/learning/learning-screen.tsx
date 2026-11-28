@@ -5,6 +5,7 @@ import {
   AccessibilityInfo,
   findNodeHandle,
   Platform,
+  Pressable,
   Text as RNText,
   ScrollView,
   View,
@@ -17,14 +18,16 @@ import { CourseHero } from "./course-hero";
 import { CourseCard } from "./course-card";
 import { LessonReaderModal } from "./lesson-reader-modal";
 import { lessonQuizAttemptStore } from "@/infrastructure/learning/lesson-quiz-attempt-store";
+import { useCourseProgress } from "./use-course-progress";
 import { lessonProgressStore } from "@/infrastructure/learning/lesson-progress-store";
 
 const SafeAreaView = withUniwind(NativeSafeAreaView);
 
 export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  const courseHeading = useRef<ComponentRef<typeof RNText>>(null);
-  const courseY = useRef(0);
+  const focusPending = useRef(false);
+  const pageHeading = useRef<ComponentRef<typeof RNText>>(null);
+  const [coursePage, setCoursePage] = useState(false);
   const { width } = useWindowDimensions();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -44,6 +47,25 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
     rows,
     openSource,
   } = useLearningScreen(downloads);
+  const progress = useCourseProgress(coursePage && !downloads, result !== null, lessonProgressStore);
+  useEffect(() => {
+    if (!focusPending.current) return;
+    focusPending.current = false;
+    const frame = requestAnimationFrame(() => {
+      const target = pageHeading.current;
+      if (Platform.OS === "web") target?.focus();
+      else {
+        const heading = findNodeHandle(target);
+        if (heading) AccessibilityInfo.setAccessibilityFocus(heading);
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [coursePage]);
+  function showCourse(show: boolean) {
+    focusPending.current = true;
+    setCoursePage(show);
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  }
   return (
     <SafeAreaView
       className="flex-1 bg-background"
@@ -80,10 +102,12 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
           >
             <View className="flex-1 min-w-[230px]">
               <Text
+                ref={pageHeading}
+                tabIndex={-1}
                 accessibilityRole="header"
                 className="text-[43px] leading-[56px] pb-[4px] tracking-[-1.9px] font-extrabold text-[#183332]"
               >
-                {downloads ? "Téléchargements" : "Leçons"}
+                {downloads ? "Téléchargements" : coursePage ? "Votre parcours AI-200" : "Leçons"}
               </Text>
               {downloads && (
                 <Text className="text-[15px] leading-[23px] text-[#657270] mt-[14px]">
@@ -93,22 +117,30 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
             </View>
 
           </View>
-          {!downloads && <CourseHero compact={compact} open={() => {
-            scroll.current?.scrollTo({ y: courseY.current, animated: true });
-            if (Platform.OS === "web") courseHeading.current?.focus();
-            else {
-              const heading = findNodeHandle(courseHeading.current);
-              if (heading) AccessibilityInfo.setAccessibilityFocus(heading);
-            }
-          }} />}
-          <View onLayout={(event) => { courseY.current = event.nativeEvent.layout.y; }} className="flex-row items-center gap-[14px] mb-[20px]">
+          {!downloads && !coursePage && <CourseHero compact={compact} open={() => showCourse(true)} />}
+          {coursePage && !downloads && (
+            <View className="gap-[12px] mb-[20px]">
+              <Pressable accessibilityRole="button" accessibilityLabel="Retour" onPress={() => showCourse(false)} className="min-h-[44px] justify-center">
+                <Text>← Retour</Text>
+              </Pressable>
+              {progress.completed !== null ? (
+                <Text accessibilityLiveRegion="polite">{`Progression : ${progress.completed.length}/${rows.length} leçon${rows.length > 1 ? "s" : ""} terminée${rows.length > 1 ? "s" : ""}`}</Text>
+              ) : progress.error ? (
+                <View>
+                  <Text accessibilityRole="alert">Impossible de lire la progression. Réessayez.</Text>
+                  <Pressable accessibilityRole="button" accessibilityLabel="Réessayer la lecture de la progression" onPress={() => void progress.refresh()} className="min-h-[44px] justify-center">
+                    <Text>Réessayer la lecture de la progression</Text>
+                  </Pressable>
+                </View>
+              ) : <Text accessibilityLiveRegion="polite">Chargement de la progression…</Text>}
+            </View>
+          )}
+          <View className="flex-row items-center gap-[14px] mb-[20px]">
             <View className="flex-1">
               <Text className="text-[10px] tracking-[1.8px] font-extrabold text-[#08766F] mb-[10px]">
                 {downloads ? "HORS LIGNE" : "VOTRE COURS"}
               </Text>
               <Text
-                ref={courseHeading}
-                tabIndex={-1}
                 accessibilityRole="header"
                 className="text-[24px] tracking-[-0.6px] font-bold text-foreground"
               >
@@ -128,7 +160,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
             save={save}
             storageError={storageError}
             refresh={refresh}
-            rows={rows}
+            rows={rows.map((row) => ({ ...row, completed: coursePage && !downloads && progress.completed?.includes(row.id) === true }))}
             open={open}
           />
           {result && (

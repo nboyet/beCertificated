@@ -8,6 +8,7 @@ export type LessonRowData = {
   locale: LessonLocale;
   locked: boolean;
   downloaded: boolean;
+  completed?: boolean;
 };
 
 export function LessonRow({
@@ -23,10 +24,11 @@ export function LessonRow({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${lesson.title}, ${lesson.locale.toUpperCase()}, ${locked ? "locked sample" : downloaded ? "disponible hors ligne" : "non téléchargée"}`}
+      accessibilityLabel={`${lesson.title}, ${lesson.locale.toUpperCase()}, ${locked ? "locked sample" : downloaded ? "disponible hors ligne" : "non téléchargée"}${lesson.completed ? ", terminée" : ""}`}
       accessibilityState={{ disabled: locked }}
       disabled={locked}
       onPress={() => void open(lesson.id, lesson.locale)}
+      style={lesson.completed ? { borderColor: "#087A61", borderWidth: 2 } : undefined}
       className="flex-row items-center gap-[14px] py-[23px] border-b-[1px] border-[#EDF0E9] active:opacity-[0.65]"
     >
       <View className="w-[43px] h-[48px] rounded-[12px] bg-[#F0F1EA] items-center justify-center">
@@ -43,6 +45,7 @@ export function LessonRow({
             ? "Locked · sample access state"
             : `Leçon · ${lesson.locale.toUpperCase()}`}
         </Text>
+        {lesson.completed && <Text className="text-[#087A61] text-[11px] font-semibold">✓  Terminée</Text>}
         {!locked && (
           <Text
             className={
