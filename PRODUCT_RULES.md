@@ -16,6 +16,10 @@ This scope supersedes earlier launch sequencing and access assumptions below. Ea
 - Next collaborate on local progress, lesson quizzes, hands-on practice, and a timed mock exam covering the official AI-200 objectives. These are preparation goals, not authorization to invent completion rules, quiz formats, scoring, timing, or Azure provisioning behavior.
 - Accounts, synchronization, monetization, English UI/content, additional curricula, and other roadmap features below belong later. No account or synchronization dependency blocks this local personal release.
 
+### Approved preparation direction — contracts pending
+
+The first French local ACR quiz contract and observable examples below are approved for test-first implementation. A first simulated ACR practice without Azure provisioning, a timed mock, and a full official-objective editorial inventory remain approved directions only; their draft contracts, evaluation, blueprint, timing and publication remain pending agreement.
+
 ### First real French offline lesson — agreed use case and tests
 
 - **Actor and goal.** The single local learner studies a real French ACR lesson about images and tags offline, without signing in.
@@ -37,6 +41,27 @@ This scope supersedes earlier launch sequencing and access assumptions below. Ea
 - **Execution and boundaries.** Implement these agreed examples test-first using the existing Vitest application, Jest UI and Playwright browser tooling as applicable. Native installed-device restart acceptance remains a separate check; simulated or browser restart cannot establish it. No XP, synchronization, quiz gate, mastery or streak calculation. Preserve existing download/opening behavior. Implemented with automated acceptance below.
 - **Verified implementation status.** Test-first checks demonstrated three new UI examples and the browser flow failing on the missing completion action; a delayed cross-route example also failed on stale progress before its fix. Final checks passed: 11 application tests, 17 UI tests, 2 browser tests, and TypeScript (`tsc`). Browser server setup took approximately 6.2 seconds; test execution took approximately 2.4 seconds. The publication endpoint was blocked during browser completion/restart checks. No physical device was connected; installed-device offline restart acceptance remains unverified.
 
+
+### First local ACR quiz — agreed contract and examples
+
+User approved this first quiz contract and observable examples after recheck. Implementation and automated acceptance are complete; native device acceptance remains separate. Practice, mock and objective coverage drafts remain pending.
+
+- **Actor/trigger:** French local learner opens quiz from reader for downloaded `acr-images-tags` containing quiz revision, even when lesson is not marked complete.
+- **Three single-choice questions:** parse `monregistre.azurecr.io/api:v1` into registry `monregistre.azurecr.io`, repository `api`, tag `v1`; distinguish movable tag from content-identifying digest; identify `az acr repository show-tags` as listing tags rather than building/deploying. French wording, distractors and immediate explanations follow these three agreed topics.
+- **Result/retry:** each question accepts one submission with immediate feedback/explanation. Score correct/3; no pass gate, XP or dedicated review consumption. Zero–two mistakes in same attempt allow free fresh retry. Three mistakes require reopening or returning to content of same lesson and explicit « J’ai relu la leçon » before free fresh retry; opening alone cannot clear gate. New attempt resets answers/score/mistakes. Completion remains independent.
+- **Agreed persistence:** AsyncStorage via injected application-owned quiz persistence interface separate from completion. Persist each accepted answer and explicit reread acknowledgement before reporting success; derive score and gate from that persisted state. Restart offline resumes state. Rejected write retains prior state and recoverable French retry; retry never double-counts. Rejected reread/retry saves retain prior gate/attempt.
+- **Compatibility/revision boundary:** publish downloadable ACR version 3 with a valid quiz; quiz stays optional for stored version 1/2 lessons, preserving their lesson-only readability. Explicit course update from « Leçons » is required; failed update retains prior content. This increment includes one initial quiz revision only. Migration of answers/gates to a subsequent quiz revision remains open; no subsequent revision is included.
+
+Agreed observable examples, covered by automated checks:
+
+- Downloaded quiz + incomplete lesson + offline: reader opens three questions; completion remains incomplete. Correct reference submission gives explanation and persisted 1/3; repeat submission leaves 1/3.
+- Correct reference/digest answers, incorrect CLI answer: 2/3, one mistake, direct free retry. Fresh attempt has unanswered questions and 0/3. Two incorrect/one correct yields 1/3 and direct retry; three correct yields 3/3 and direct retry. Neither sets completion.
+- Three incorrect: 0/3, retry blocked. Opening another lesson or reopening same lesson alone leaves gate. Reopen or return to content of `acr-images-tags` and explicitly select « J’ai relu la leçon »: fresh retry available at 0/3.
+- Restart offline after two accepted answers, one correct: same answers/explanations, 1/3, one unanswered. Restart after third mistake retains 0/3 and gate; restart after persisted reread acknowledgement retains retry eligibility.
+- Answer save rejected: previous unanswered question/score remain, French retry error appears. Successful retry accepts once; restart retains one answer and score. Failed acknowledgement retains gate; failed new-attempt save retains preceding attempt.
+- Legacy download without quiz: readable offline with quiz update guidance. Failed explicit update preserves lesson; successful explicit update supplies quiz for offline opening. Version 3 without a valid quiz is rejected and preserves the previous lesson. Subsequent quiz revision migration examples await policy agreement.
+
+**Verified implementation status.** Implemented test-first. Initial quiz UI examples failed on missing quiz/guidance; the browser restart example failed on the missing entry. A keyboard regression failed on Space before its fix. Final checks passed: 11 application tests, 28 UI tests, 3 browser tests and TypeScript (`tsc`), including Space/arrow keyboard behavior and legacy downloads. Latest browser rerun against the modal rendered state: server setup approximately 5.2 seconds; test bodies approximately 4.7 seconds. Android, iOS and web Expo exports succeeded. The publication endpoint was blocked while answering and after Chrome restart. This publishes lesson version 3 with one initial quiz revision; future quiz revision migration remains open. No physical device was connected; native installed-device cold launch offline remains unverified.
 
 ## Product and architecture
 
@@ -97,10 +122,10 @@ The soft 250-word prose target and shared content identity remain applicable. En
 
 ## Later practice and review
 
-Local quizzes, hands-on practice, and a timed mock covering official objectives are next preparation goals. Detailed contracts remain open; commercial review limits below apply only to a later commercial release.
+The first local ACR quiz follows its agreed contract above. Further quizzes, hands-on practice and a timed mock covering official objectives require separate agreed contracts; commercial review limits below apply only to a later commercial release.
 
 - Quizzes provide immediate explanations.
-- After three mistakes, require rereading the lesson before retrying. Retrying is free. The mistake-count scope and how rereading is recognized remain unresolved.
+- After three mistakes, require rereading the lesson before retrying. Retrying is free. The first local ACR quiz defines attempt-scoped mistakes and explicit same-lesson reread acknowledgement above; broader mistake-count and reread rules remain unresolved.
 - Occasionally offer flashcards with four answer choices. They award XP and are exempt from the dedicated review limit. Timing, frequency, and XP amounts remain unresolved.
 - Free learners receive three dedicated review sessions per day. Define what counts as one dedicated review session and the daily reset before implementation.
 - Do not conflate free quiz retries or occasional flashcards with the limited dedicated review activity.
@@ -185,7 +210,7 @@ These questions are separate from the settled rules above. Resolve only what the
 - **Technology:** Expo is selected for the mobile scaffold. Mobile platforms, distribution, backend technology, persistence beyond the agreed content storage and local progress AsyncStorage boundary, sync transport, test tools beyond the selected Vitest application tests, hosting, and remaining stack choices are unresolved.
 - **Identity:** authentication provider/methods, account lifecycle, offline sign-in/session validity, and account-switch behavior.
 - **Commercial terms:** billing provider, price, purchase model, entitlement duration/scope, confirmation, restoration, refunds, and regional billing rules.
-- **Learning model:** exact mastery criteria and calculation/evidence, quiz structure, mistake-count scope, reread completion, review session definition and daily reset.
+- **Learning model:** exact mastery criteria and calculation/evidence, further quiz structures and mistake-count/reread rules beyond the agreed first ACR quiz, subsequent quiz revision migration, review session definition and daily reset.
 - **Rewards:** XP amounts and thresholds, cosmetic catalog, flashcard cadence, badge award and LinkedIn sharing mechanics.
 - **Habits:** goal completion measurement, time zone/day boundaries, streak interruption rules, remaining reminder scheduling details, and permission-denial experience.
 - **Content:** remaining first-slice contracts/tests, ACR lesson coverage, localization process/fallback, word counting, curriculum/theme taxonomy, and later curriculum sequencing.

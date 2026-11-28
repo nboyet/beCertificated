@@ -10,6 +10,7 @@ let mockInvalidContent = false;
 let mockWriteFails = false;
 let mockContentDamage = '';
 let mockProgressWriteFails = false;
+let mockQuizWriteFails = false;
 let mockProgressWritePending: Promise<void> | undefined;
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
@@ -17,6 +18,7 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   default: {
     getItem: async (key: string) => mockRecords.get(key) ?? null,
     setItem: async (key: string, value: string) => {
+      if (mockQuizWriteFails && key.startsWith('@beCertified/lesson-quiz/v1/')) throw new Error('Quiz interrupted');
       if (mockProgressWriteFails && key.startsWith('@beCertified/lesson-progress/v1/')) throw new Error('Progress interrupted');
       if (mockWriteFails) throw new Error('Storage interrupted');
       if (key.startsWith('@beCertified/lesson-progress/v1/')) await mockProgressWritePending;
@@ -31,6 +33,7 @@ beforeEach(() => {
   mockInvalidContent = false;
   mockWriteFails = false;
   mockProgressWriteFails = false;
+  mockQuizWriteFails = false;
   mockProgressWritePending = undefined;
   mockContentDamage = '';
   process.env.EXPO_PUBLIC_CONTENT_ORIGIN = "https://content.becertified.test";
@@ -38,6 +41,11 @@ beforeEach(() => {
     if (url !== "https://content.becertified.test/courses/ai-200.fr.json") throw new Error("Unknown content URL");
     if (!mockOnline) throw new Error('Offline');
     const publication = JSON.parse(JSON.stringify(require('../public/courses/ai-200.fr.json')));
+    if (mockContentDamage === 'quiz absent') { publication.lessons[0].version = '3'; delete publication.lessons[0].quiz; }
+    if (mockContentDamage === 'réponse correcte inconnue') {
+      publication.lessons[0].version = '3';
+      publication.lessons[0].quiz.questions[0].correctOptionId = 'absent';
+    }
     if (mockContentDamage === 'code absent') publication.lessons[0].content = 'Une publication incomplète.';
     if (mockContentDamage === 'fermeture bash absente') publication.lessons[0].content = publication.lessons[0].content.replace('\n```\n\n```powershell', '\n\n```powershell');
     if (mockContentDamage === 'code coupé') publication.lessons[0].content = publication.lessons[0].content.split('```powershell')[0] + '```powershell\n$registre =';
@@ -86,7 +94,7 @@ test('téléchargement explicite puis redémarrage hors ligne conserve contenu f
     expect(block.props.children.startsWith(language === 'bash' ? 'registre=' : '$registre =')).toBe(true);
   }
   expect(screen.getByText('Identifiant : acr-images-tags')).toBeTruthy();
-  expect(screen.getByText('Version 2 · Vérifié le 2026-11-28')).toBeTruthy();
+  expect(screen.getByText('Version 3 · Vérifié le 2026-11-28')).toBeTruthy();
   expect(screen.getAllByRole('link', { name: /Source Microsoft/ })).toHaveLength(3);
 });
 
@@ -109,7 +117,7 @@ test.each(['réseau', 'contenu', 'stockage'])('échec %s permet de réessayer sa
 });
 
 
-test.each(['réseau', 'contenu', 'stockage', 'code absent', 'code coupé', 'fermeture bash absente'])('mise à jour après échec %s conserve ancienne publication puis remplace au nouvel essai', async (failure) => {
+test.each(['réseau', 'contenu', 'stockage', 'code absent', 'code coupé', 'fermeture bash absente', 'quiz absent', 'réponse correcte inconnue'])('mise à jour après échec %s conserve ancienne publication puis remplace au nouvel essai', async (failure) => {
   const previous = { ...require('../public/courses/ai-200.fr.json').lessons[0], content: 'Ancienne leçon en texte brut.', version: '1', verifiedOn: '2026-11-22', sourceLinks: ['https://learn.microsoft.com/en-us/azure/container-registry/container-registry-concepts'] };
   mockRecords.set('@beCertified/course-download/v1/acr-images-tags/fr', JSON.stringify(previous));
   await openRoute();
@@ -134,12 +142,12 @@ test.each(['réseau', 'contenu', 'stockage', 'code absent', 'code coupé', 'ferm
   mockContentDamage = '';
   await openRoute();
   await press('Cours disponible hors ligne. Mettre à jour le cours en français');
-  await waitFor(() => expect(JSON.parse([...mockRecords.values()][0]).version).toBe('2'));
+  await waitFor(() => expect(JSON.parse([...mockRecords.values()][0]).version).toBe('3'));
   await cleanup();
   mockOnline = false;
   await openRoute('/explore');
   await press(saved);
-  expect(await screen.findByText('Version 2 · Vérifié le 2026-11-28')).toBeTruthy();
+  expect(await screen.findByText('Version 3 · Vérifié le 2026-11-28')).toBeTruthy();
   expect(screen.queryByText(previous.content)).toBeNull();
   expect(screen.getAllByRole('link', { name: /Source Microsoft/ })).toHaveLength(3);
   expect(screen.getByLabelText('Commandes bash').props.children).toContain('registre=');
@@ -219,12 +227,12 @@ test('mise à jour de même identité conserve la progression sans terminer une 
   await press('Fermer la leçon');
   mockOnline = true;
   await press('Cours disponible hors ligne. Mettre à jour le cours en français');
-  await waitFor(() => expect(JSON.parse(mockRecords.get('@beCertified/course-download/v1/acr-images-tags/fr')!).version).toBe('2'));
+  await waitFor(() => expect(JSON.parse(mockRecords.get('@beCertified/course-download/v1/acr-images-tags/fr')!).version).toBe('3'));
   await cleanup();
   mockOnline = false;
   await openRoute('/explore');
   await press(saved);
-  await screen.findByText('Version 2 · Vérifié le 2026-11-28');
+  await screen.findByText('Version 3 · Vérifié le 2026-11-28');
   expect(await screen.findByText(completed)).toBeTruthy();
   expect(mockRecords.get(progressKey)).toBe('completed');
   expect(mockRecords.get('@beCertified/lesson-progress/v1/autre-lecon')).toBe('completed');
@@ -249,4 +257,178 @@ test('progression en attente dans Leçons termine la leçon déjà ouverte dans 
   expect(await screen.findByText(completed)).toBeTruthy();
   expect(screen.queryByRole('button', { name: complete })).toBeNull();
   expect([...mockRecords.entries()].filter(([key]) => key.startsWith('@beCertified/lesson-progress/v1/'))).toEqual([[progressKey, 'completed']]);
+});
+
+const quizError = 'Impossible d’enregistrer le quiz. Réessayez.';
+const correctOptions = [
+  'Registre : monregistre.azurecr.io, dépôt : api, étiquette : v1',
+  'L’empreinte (digest)',
+  'Lister les étiquettes du dépôt api',
+];
+const incorrectOptions = [
+  'Registre : api, dépôt : monregistre.azurecr.io, étiquette : v1',
+  'L’étiquette latest',
+  'Construire une image du dépôt api',
+];
+
+async function openQuiz() {
+  await press('Quiz de la leçon');
+  await screen.findByText('Score : 0/3');
+}
+
+async function answer(question: number, correct = true) {
+  await fireEvent.press(screen.getByRole('radio', { name: (correct ? correctOptions : incorrectOptions)[question - 1] }));
+  await press(`Valider la réponse ${question}`);
+}
+
+async function restartQuiz() {
+  await cleanup();
+  await openRoute('/explore');
+  await press(saved);
+  await screen.findByText('Identifiant : acr-images-tags');
+  await press('Quiz de la leçon');
+}
+
+test('quiz hors ligne ouvre trois questions sans terminer la leçon et conserve une seule réponse avec explication', async () => {
+  await downloadAndOpen();
+  await openQuiz();
+  for (const name of correctOptions) expect(screen.getByRole('radio', { name })).toBeTruthy();
+  for (const question of [1, 2, 3]) expect(screen.getByRole('button', { name: `Valider la réponse ${question}` })).toBeTruthy();
+  await answer(1);
+  await screen.findByText('Score : 1/3');
+  expect(screen.getByText(/Le registre est monregistre\.azurecr\.io/)).toBeTruthy();
+  const submit = screen.queryByRole('button', { name: 'Valider la réponse 1' });
+  expect(submit === null || submit.props.accessibilityState?.disabled === true).toBe(true);
+  expect(screen.getByText('Score : 1/3')).toBeTruthy();
+  expect(mockRecords.has(progressKey)).toBe(false);
+  await restartQuiz();
+  await screen.findByText('Score : 1/3');
+  expect(screen.getByText(/Le registre est monregistre\.azurecr\.io/)).toBeTruthy();
+  expect(mockRecords.has(progressKey)).toBe(false);
+});
+
+test.each([
+  [true, true, false, 2],
+  [false, false, true, 1],
+  [true, true, true, 3],
+])('réponses %s %s %s donnent %s sur trois puis nouvel essai gratuit et indépendant', async (first, second, third, score) => {
+  await downloadAndOpen();
+  await openQuiz();
+  for (const [index, correct] of [first, second, third].entries()) await answer(index + 1, Boolean(correct));
+  await screen.findByText(`Score : ${score}/3`);
+  expect(screen.getByText(/Une étiquette peut être réaffectée/)).toBeTruthy();
+  expect(screen.getByText(/La commande affiche les étiquettes/)).toBeTruthy();
+  await press('Recommencer le quiz');
+  await screen.findByText('Score : 0/3');
+  expect(screen.queryByText(/Le registre est monregistre\.azurecr\.io/)).toBeNull();
+  for (const question of [1, 2, 3]) expect(screen.getByRole('button', { name: `Valider la réponse ${question}`, disabled: true })).toBeTruthy();
+  expect(mockRecords.has(progressKey)).toBe(false);
+});
+
+test('deux réponses dont une correcte reprennent hors ligne avec une question encore disponible', async () => {
+  await downloadAndOpen();
+  await openQuiz();
+  await answer(1);
+  await answer(2, false);
+  await restartQuiz();
+  await screen.findByText('Score : 1/3');
+  expect(screen.getByText(/Le registre est monregistre\.azurecr\.io/)).toBeTruthy();
+  expect(screen.getByText(/Une étiquette peut être réaffectée/)).toBeTruthy();
+  await answer(3);
+  await screen.findByText('Score : 2/3');
+});
+
+test('trois erreurs imposent même leçon et confirmation persistante avant nouvel essai', async () => {
+  await downloadAndOpen();
+  await openQuiz();
+  for (const question of [1, 2, 3]) await answer(question, false);
+  expect(screen.queryByRole('button', { name: 'Recommencer le quiz', disabled: false })).toBeNull();
+  await restartQuiz();
+  await screen.findByText('Score : 0/3');
+  expect(screen.queryByRole('button', { name: 'Recommencer le quiz', disabled: false })).toBeNull();
+  await press('Relire la leçon');
+  expect(await screen.findByText('Identifiant : acr-images-tags')).toBeTruthy();
+  expect(screen.getByLabelText('Commandes bash')).toBeTruthy();
+  await press('Quiz de la leçon');
+  expect(screen.queryByRole('button', { name: 'Recommencer le quiz', disabled: false })).toBeNull();
+  await press('Relire la leçon');
+  await press('J’ai relu la leçon');
+  await restartQuiz();
+  await press('Recommencer le quiz');
+  await screen.findByText('Score : 0/3');
+  await answer(1);
+  await screen.findByText('Score : 1/3');
+});
+
+test('échec de réponse conserve question et score puis réessai persiste une seule réponse', async () => {
+  await downloadAndOpen();
+  await openQuiz();
+  mockQuizWriteFails = true;
+  await answer(1);
+  await screen.findByText(quizError);
+  expect(screen.getByText('Score : 0/3')).toBeTruthy();
+  expect(screen.queryByText(/Le registre est monregistre\.azurecr\.io/)).toBeNull();
+  mockQuizWriteFails = false;
+  await press('Valider la réponse 1');
+  await screen.findByText('Score : 1/3');
+  expect(screen.queryByText(quizError)).toBeNull();
+  await restartQuiz();
+  await screen.findByText('Score : 1/3');
+  await answer(2);
+  await screen.findByText('Score : 2/3');
+});
+
+test('échecs de confirmation puis nouvel essai conservent verrou et tentative après redémarrage', async () => {
+  await downloadAndOpen();
+  await openQuiz();
+  for (const question of [1, 2, 3]) await answer(question, false);
+  await press('Relire la leçon');
+  mockQuizWriteFails = true;
+  await press('J’ai relu la leçon');
+  await screen.findByText(quizError);
+  await restartQuiz();
+  expect(screen.queryByRole('button', { name: 'Recommencer le quiz', disabled: false })).toBeNull();
+  mockQuizWriteFails = false;
+  await press('Relire la leçon');
+  await press('J’ai relu la leçon');
+  await restartQuiz();
+  mockQuizWriteFails = true;
+  await press('Recommencer le quiz');
+  await screen.findByText(quizError);
+  await restartQuiz();
+  expect(screen.getByText(/La commande affiche les étiquettes/)).toBeTruthy();
+  mockQuizWriteFails = false;
+  await press('Recommencer le quiz');
+  await screen.findByText('Score : 0/3');
+  expect(screen.queryByText(/La commande affiche les étiquettes/)).toBeNull();
+});
+
+test('ancienne version sans quiz reste lisible après mise à jour échouée puis obtient quiz par action explicite réussie', async () => {
+  const legacy = { ...require('../public/courses/ai-200.fr.json').lessons[0], version: '2' };
+  delete legacy.quiz;
+  mockRecords.set('@beCertified/course-download/v1/acr-images-tags/fr', JSON.stringify(legacy));
+  await openRoute();
+  await press(saved);
+  await screen.findByText('Version 2 · Vérifié le 2026-11-28');
+  expect(screen.getByLabelText('Commandes bash')).toBeTruthy();
+  expect(screen.getByText('Mettez à jour le cours dans Leçons pour télécharger le quiz.')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Quiz de la leçon' })).toBeNull();
+  await press('Fermer la leçon');
+  await press('Cours disponible hors ligne. Mettre à jour le cours en français');
+  await screen.findByText('Téléchargement interrompu. Les leçons enregistrées sont conservées. Réessayez pour terminer.');
+  await cleanup();
+  await openRoute('/explore');
+  await press(saved);
+  await screen.findByText('Version 2 · Vérifié le 2026-11-28');
+  expect(screen.getByText('Mettez à jour le cours dans Leçons pour télécharger le quiz.')).toBeTruthy();
+  await cleanup();
+  mockOnline = true;
+  await openRoute();
+  await press('Cours disponible hors ligne. Mettre à jour le cours en français');
+  await waitFor(() => expect(JSON.parse(mockRecords.get('@beCertified/course-download/v1/acr-images-tags/fr')!).version).toBe('3'));
+  mockOnline = false;
+  await cleanup();
+  await openRoute('/explore');
+  await press(saved);
+  await openQuiz();
 });

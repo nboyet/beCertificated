@@ -1,8 +1,20 @@
+import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { Fonts } from "@/constants/theme";
 import { Text } from "@/components/ui/text";
-import { Modal, Pressable, ScrollView, View } from "react-native";
+import {
+  AccessibilityInfo,
+  findNodeHandle,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text as RNText,
+  View,
+} from "react-native";
 import type { OpenDownloadedLessonResult } from "@/application/learning/open-downloaded-lesson.use-case";
 import type { LessonProgressStore } from "@/application/learning/record-lesson-completion.use-case";
+import type { LessonQuizAttemptStore } from "@/application/learning/lesson-quiz-attempt";
+import { LessonQuiz } from "./lesson-quiz";
 import { LessonCompletion } from "./lesson-completion";
 import { previewLessons } from "./lesson-preview";
 
@@ -12,13 +24,26 @@ export function LessonReaderModal({
   openSource,
   sourceError,
   progressStore,
+  quizAttemptStore,
 }: {
   result: OpenDownloadedLessonResult;
   closeReader: () => void;
   openSource: (link: string) => Promise<void>;
   sourceError: string | null;
   progressStore: LessonProgressStore;
+  quizAttemptStore: LessonQuizAttemptStore;
 }) {
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const heading = useRef<ComponentRef<typeof RNText>>(null);
+  const [quizVisible, setQuizVisible] = useState(false);
+  useEffect(() => {
+    scroll.current?.scrollTo({ y: 0, animated: false });
+    if (Platform.OS === "web") heading.current?.focus();
+    else {
+      const node = findNodeHandle(heading.current);
+      if (node) AccessibilityInfo.setAccessibilityFocus(node);
+    }
+  }, [quizVisible]);
   return (
     <Modal
       transparent
@@ -32,9 +57,14 @@ export function LessonReaderModal({
           accessibilityViewIsModal
         >
           <View className="flex-row items-center justify-between gap-[12px]">
-            <Text className="text-[10px] tracking-[1.8px] font-extrabold text-[#08766F] mb-[10px]">
+            <Text
+              ref={heading}
+              tabIndex={-1}
+              accessibilityRole="header"
+              className="text-[10px] tracking-[1.8px] font-extrabold text-[#08766F] mb-[10px]"
+            >
               {result.status === "opened"
-                ? "LEÇON"
+                ? quizVisible ? "QUIZ" : "LEÇON"
                 : "CONNEXION NÉCESSAIRE"}
             </Text>
             <Pressable
@@ -46,9 +76,15 @@ export function LessonReaderModal({
               <Text className="text-[#315D51] text-[12px]">Fermer ×</Text>
             </Pressable>
           </View>
-          <ScrollView contentContainerClassName="gap-[12px]">
+          <ScrollView ref={scroll} contentContainerClassName="gap-[12px]">
             {result.status === "opened" ? (
-              <>
+              <LessonQuiz
+                key={`${result.lesson.id}:${result.lesson.quiz?.revision ?? "legacy"}`}
+                lessonId={result.lesson.id}
+                quiz={result.lesson.quiz}
+                store={quizAttemptStore}
+                onViewChange={setQuizVisible}
+              >
                 <Text
                   accessibilityRole="header"
                   className="text-[24px] tracking-[-0.6px] font-bold text-foreground"
@@ -113,7 +149,7 @@ export function LessonReaderModal({
                     </Text>
                   )}
                 </View>
-              </>
+              </LessonQuiz>
             ) : (
               <Text className="text-[#243E37] leading-[27px] text-[16px]">
                 Connectez-vous à Internet puis téléchargez le cours depuis Leçons pour lire cette leçon hors ligne.

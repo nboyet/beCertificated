@@ -82,3 +82,34 @@ test('téléchargement et progression persistent après redémarrage sans conten
     await page.locator('#browser-test-paste').evaluate(element => element.remove());
   }
 });
+
+test('réponse au quiz téléchargé reprend après redémarrage hors ligne', async ({ session }) => {
+  let page = await session.context.newPage();
+  await page.goto('/');
+  await download(page).click();
+  await expect(updated(page)).toBeEnabled();
+  await session.context.route('**/courses/ai-200.fr.json', route => route.abort('internetdisconnected'));
+  await lesson(page).click();
+  await expect(page.getByRole('button', { name: 'Quiz de la leçon', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Quiz de la leçon', exact: true }).click();
+  const reference = page.getByRole('radio', { name: 'Registre : monregistre.azurecr.io, dépôt : api, étiquette : v1', exact: true });
+  await reference.focus();
+  await page.keyboard.press('Space');
+  await expect(reference).toBeChecked();
+  const swapped = page.getByRole('radio', { name: 'Registre : api, dépôt : monregistre.azurecr.io, étiquette : v1', exact: true });
+  await page.keyboard.press('ArrowRight');
+  await expect(swapped).toBeChecked();
+  await expect(reference).not.toBeChecked();
+  await page.keyboard.press('ArrowLeft');
+  await expect(reference).toBeChecked();
+  await expect(swapped).not.toBeChecked();
+  await page.getByRole('button', { name: 'Valider la réponse 1', exact: true }).click();
+  await expect(page.getByText('Score : 1/3', { exact: true })).toBeVisible();
+  await session.restart();
+  await session.context.route('**/courses/ai-200.fr.json', route => route.abort('internetdisconnected'));
+  page = await session.context.newPage();
+  await page.goto('/explore');
+  await lesson(page).click();
+  await page.getByRole('button', { name: 'Quiz de la leçon', exact: true }).click();
+  await expect(page.getByText('Score : 1/3', { exact: true })).toBeVisible();
+});

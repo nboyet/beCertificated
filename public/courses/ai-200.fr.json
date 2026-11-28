@@ -4,13 +4,78 @@
       "id": "acr-images-tags",
       "locale": "fr",
       "content": "monregistre.azurecr.io/api:v1 désigne une *container image* (image conteneur) de votre API. Elle contient l’application et ses dépendances.\n\nLe *container registry* (registre de conteneurs), ici monregistre.azurecr.io, stocke et distribue les images. Le *repository* (dépôt, ou référentiel dans Microsoft Learn), ici api, regroupe les images d’une même application. Le *tag* (étiquette), ici v1, donne un nom lisible à une image du référentiel.\n\nAzure Container Registry (ACR) conserve l’image ; un service d’exécution la récupère pour lancer un conteneur.\n\nPlusieurs étiquettes peuvent désigner la même image. Une étiquette peut aussi être réaffectée : latest ne garantit pas la version la plus récente. Le *digest* (empreinte) identifie le contenu de l’image ; utilisez-le pour retrouver exactement le même contenu.\n\nPour consulter les étiquettes du référentiel api, utilisez Azure CLI avec un compte connecté et les droits de lecture sur votre registre existant. Remplacez monregistre par son nom court, sans .azurecr.io. Ces commandes consultent le registre sans créer de ressource.\n\n```bash\nregistre=\"monregistre\"\n# Lister les étiquettes du référentiel api\naz acr repository show-tags --name \"$registre\" --repository api --output table\n```\n\n```powershell\n$registre = \"monregistre\"\n# Lister les étiquettes du référentiel api\naz acr repository show-tags --name \"$registre\" --repository api --output table\n```\n\nExécuter ces commandes nécessite Internet.",
-      "version": "2",
+      "version": "3",
       "verifiedOn": "2026-11-28",
       "sourceLinks": [
         "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ai-200",
         "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-concepts",
         "https://learn.microsoft.com/en-us/cli/azure/acr/repository?view=azure-cli-latest#az-acr-repository-show-tags"
-      ]
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "reference",
+            "prompt": "Dans monregistre.azurecr.io/api:v1, quels sont le registre, le dépôt et l’étiquette ?",
+            "options": [
+              {
+                "id": "correct",
+                "label": "Registre : monregistre.azurecr.io, dépôt : api, étiquette : v1"
+              },
+              {
+                "id": "swapped",
+                "label": "Registre : api, dépôt : monregistre.azurecr.io, étiquette : v1"
+              },
+              {
+                "id": "tag",
+                "label": "Registre : monregistre.azurecr.io, dépôt : v1, étiquette : api"
+              }
+            ],
+            "correctOptionId": "correct",
+            "explanation": "Le registre est monregistre.azurecr.io, le dépôt est api et l’étiquette est v1."
+          },
+          {
+            "id": "digest",
+            "prompt": "Quel identifiant permet de retrouver exactement le même contenu d’image ?",
+            "options": [
+              {
+                "id": "latest",
+                "label": "L’étiquette latest"
+              },
+              {
+                "id": "digest",
+                "label": "L’empreinte (digest)"
+              },
+              {
+                "id": "repository",
+                "label": "Le nom du dépôt"
+              }
+            ],
+            "correctOptionId": "digest",
+            "explanation": "Une étiquette peut être réaffectée ; l’empreinte identifie le contenu de l’image."
+          },
+          {
+            "id": "command",
+            "prompt": "Que fait az acr repository show-tags --name monregistre --repository api ?",
+            "options": [
+              {
+                "id": "build",
+                "label": "Construire une image du dépôt api"
+              },
+              {
+                "id": "deploy",
+                "label": "Déployer un conteneur du dépôt api"
+              },
+              {
+                "id": "list",
+                "label": "Lister les étiquettes du dépôt api"
+              }
+            ],
+            "correctOptionId": "list",
+            "explanation": "La commande affiche les étiquettes du dépôt api ; elle ne construit ni ne déploie une image."
+          }
+        ]
+      }
     }
   ]
 }
