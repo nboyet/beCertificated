@@ -111,7 +111,7 @@ function CourseSaveButton({
       disabled={saving || loading}
       onPress={() => void save()}
       accessibilityRole="button"
-      accessibilityLabel={`${courseSaved ? "Cours disponible hors ligne. " : ""}Télécharger le cours en français`}
+      accessibilityLabel={`${courseSaved ? "Cours disponible hors ligne. Mettre à jour" : "Télécharger"} le cours en français`}
       accessibilityState={{ disabled: saving || loading, busy: saving }}
       className="h-auto py-0 sm:h-auto bg-secondary px-[14px] min-h-[44px] justify-center rounded-[9px]"
     >
@@ -119,7 +119,7 @@ function CourseSaveButton({
         {saving
           ? "Téléchargement…"
           : courseSaved
-            ? "✓  Disponible hors ligne"
+            ? "✓  Mettre à jour"
             : "↓  Télécharger"}
       </Text>
     </Button>

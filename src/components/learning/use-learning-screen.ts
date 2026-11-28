@@ -73,6 +73,7 @@ export function useLearningScreen(downloads: boolean) {
     setStorageError(null);
     try {
       const outcome = await saveCourseOffline(previewCourseId, locale, {
+        refresh: courseSaved,
         access: previewAccess,
         source: previewSource,
         downloads: previewDownloads,
@@ -95,7 +96,6 @@ export function useLearningScreen(downloads: boolean) {
   }
   const courseSaved =
     !loading &&
-    !storageError &&
     unlockedIds.every((id) =>
       saved.some((item) => item.id === id && item.locale === locale),
     );

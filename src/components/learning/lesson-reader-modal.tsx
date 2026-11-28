@@ -1,3 +1,4 @@
+import { Fonts } from "@/constants/theme";
 import { Text } from "@/components/ui/text";
 import { Modal, Pressable, ScrollView, View } from "react-native";
 import type { OpenDownloadedLessonResult } from "@/application/learning/open-downloaded-lesson.use-case";
@@ -54,9 +55,25 @@ export function LessonReaderModal({
                     )?.title
                   }
                 </Text>
-                <Text className="text-[#243E37] leading-[27px] text-[16px]">
-                  {result.lesson.content}
-                </Text>
+                {result.lesson.content.split(/(```(?:bash|powershell)\n[\s\S]*?\n```)/u).map((block, index) => {
+                  const code = /^```(bash|powershell)\n([\s\S]*?)\n```$/u.exec(block);
+                  return code ? (
+                    <View key={index} className="gap-[6px] bg-[#DFE8DA] rounded-[8px] p-[12px]">
+                      <Text className="text-[12px] font-bold">{code[1] === "bash" ? "Bash" : "PowerShell"}</Text>
+                      <ScrollView horizontal>
+                        <Text selectable accessibilityLabel={`Commandes ${code[1]}`} style={{ fontFamily: Fonts.mono }} className="text-[#243E37] text-[13px] leading-[22px]">{code[2]}</Text>
+                      </ScrollView>
+                    </View>
+                  ) : (
+                    <Text key={index} selectable className="text-[#243E37] leading-[27px] text-[16px]">
+                      {block.split(/(\*[^*\n]+\*)/u).map((part, partIndex) =>
+                        part.startsWith("*") && part.endsWith("*") ? (
+                          <Text key={partIndex} style={{ fontStyle: "italic" }}>{part.slice(1, -1)}</Text>
+                        ) : part,
+                      )}
+                    </Text>
+                  );
+                })}
                 <View className="gap-[6px] border-t-[1px] border-[#D1DDC9] pt-[15px]">
                   <Text className="text-muted-foreground text-[12px] leading-[19px]">
                     Version {result.lesson.version} · Vérifié le{" "}

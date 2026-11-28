@@ -1,10 +1,13 @@
 import { Text } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 
-export function CourseHero({ compact }: { compact: boolean }) {
+export function CourseHero({ compact, open }: { compact: boolean; open: () => void }) {
   return (
-    <View
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Voir les leçons du cours AI-200"
+      onPress={open}
       className={cn(
         "flex-row flex-wrap bg-[#153E3B] rounded-[24px] overflow-hidden mb-[36px]",
         compact && "mb-[20px]",
@@ -21,9 +24,6 @@ export function CourseHero({ compact }: { compact: boolean }) {
         </Text>
         <Text className="text-[#FFFCEB] text-[36px] leading-[41px] font-bold tracking-[-1.1px] mt-[20px]">
           AI-200 · Azure
-        </Text>
-        <Text className="text-[#C4D8D2] text-[14px] leading-[22px] mt-[14px] max-w-[320px]">
-          Comprendre Azure AI, une idée à la fois.
         </Text>
         <View className="flex-row flex-wrap gap-[8px] mt-[25px]">
           <Text className="text-[9px] tracking-[1px] text-[#DDEDD9] border-[1px] border-[#5F8272] rounded-[6px] p-[8px]">
@@ -58,6 +58,6 @@ export function CourseHero({ compact }: { compact: boolean }) {
         </View>
         <View className="absolute w-[19px] h-[19px] rounded-[10px] bg-[#D3EFAC] top-[55px] right-[41px]" />
       </View>
-    </View>
+    </Pressable>
   );
 }

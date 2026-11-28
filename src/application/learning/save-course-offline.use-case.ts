@@ -15,6 +15,7 @@ export interface DownloadedLessonWriter {
 }
 
 export interface SaveCourseOfflineDependencies {
+  readonly refresh?: boolean;
   readonly access: CourseAccessReader;
   readonly source: LessonSource;
   readonly downloads: DownloadedLessonReader & DownloadedLessonWriter;
@@ -30,7 +31,7 @@ export async function saveCourseOffline(
   const lessonIds = await dependencies.access.listUnlockedLessonIds(courseId);
   for (const lessonId of lessonIds) {
     const download = await dependencies.downloads.read(lessonId, locale);
-    if (download.status === LessonDownloadStatus.Complete) continue;
+    if (!dependencies.refresh && download.status === LessonDownloadStatus.Complete) continue;
 
     const lesson = await dependencies.source.fetch(lessonId, locale);
     if (lesson?.id !== lessonId || lesson.locale !== locale) {

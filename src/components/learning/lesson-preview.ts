@@ -22,8 +22,12 @@ function validLesson(value: unknown): Lesson | undefined {
   const parsed = lessonSchema.safeParse(value);
   if (!parsed.success) return undefined;
   const lesson = parsed.data;
+  const completeExamples = ['bash', 'powershell'].every(language => {
+    const block = new RegExp('```' + language + '\\n([\\s\\S]*?)\\n```(?=\\n|$)', 'u').exec(lesson.content)?.[1];
+    return block !== undefined && block.trim().length > 0 && !block.includes('```');
+  });
   return unlockedIds.includes(lesson.id) && lesson.locale === 'fr' &&
-    lesson.content.trim().length > 0 && lesson.content.trim().split(/\s+/u).length < 250 &&
+    lesson.content.trim().length > 0 && (lesson.version !== '2' || completeExamples) &&
     lesson.version.trim().length > 0 && /^\d{4}-\d{2}-\d{2}$/.test(lesson.verifiedOn) &&
     lesson.sourceLinks.length > 0 && lesson.sourceLinks.every(link => {
       try {

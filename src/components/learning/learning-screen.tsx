@@ -1,7 +1,9 @@
 import { Text } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ComponentRef } from "react";
 import {
+  AccessibilityInfo,
+  findNodeHandle,
   Platform,
   Text as RNText,
   ScrollView,
@@ -18,6 +20,9 @@ import { LessonReaderModal } from "./lesson-reader-modal";
 const SafeAreaView = withUniwind(NativeSafeAreaView);
 
 export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const courseHeading = useRef<ComponentRef<typeof RNText>>(null);
+  const courseY = useRef(0);
   const { width } = useWindowDimensions();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -42,7 +47,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
       className="flex-1 bg-background"
       edges={["top", "left", "right"]}
     >
-      <ScrollView contentContainerClassName="items-center pb-[120px]">
+      <ScrollView ref={scroll} contentContainerClassName="items-center pb-[120px]">
         <View
           className={cn(
             "w-[100%] max-w-[1120px] px-[24px] pt-[92px]",
@@ -74,25 +79,34 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
             <View className="flex-1 min-w-[230px]">
               <Text
                 accessibilityRole="header"
-                className="text-[43px] leading-[48px] tracking-[-1.9px] font-extrabold text-[#183332]"
+                className="text-[43px] leading-[56px] pb-[4px] tracking-[-1.9px] font-extrabold text-[#183332]"
               >
                 {downloads ? "Téléchargements" : "Leçons"}
               </Text>
-              <Text className="text-[15px] leading-[23px] text-[#657270] mt-[14px]">
-                {downloads
-                  ? "Leçons disponibles hors ligne sur cet appareil."
-                  : "Préparez AI-200, une idée à la fois."}
-              </Text>
+              {downloads && (
+                <Text className="text-[15px] leading-[23px] text-[#657270] mt-[14px]">
+                  Leçons disponibles hors ligne sur cet appareil.
+                </Text>
+              )}
             </View>
 
           </View>
-          {!downloads && <CourseHero compact={compact} />}
-          <View className="flex-row items-center gap-[14px] mb-[20px]">
+          {!downloads && <CourseHero compact={compact} open={() => {
+            scroll.current?.scrollTo({ y: courseY.current, animated: true });
+            if (Platform.OS === "web") courseHeading.current?.focus();
+            else {
+              const heading = findNodeHandle(courseHeading.current);
+              if (heading) AccessibilityInfo.setAccessibilityFocus(heading);
+            }
+          }} />}
+          <View onLayout={(event) => { courseY.current = event.nativeEvent.layout.y; }} className="flex-row items-center gap-[14px] mb-[20px]">
             <View className="flex-1">
               <Text className="text-[10px] tracking-[1.8px] font-extrabold text-[#08766F] mb-[10px]">
                 {downloads ? "HORS LIGNE" : "VOTRE COURS"}
               </Text>
               <Text
+                ref={courseHeading}
+                tabIndex={-1}
                 accessibilityRole="header"
                 className="text-[24px] tracking-[-0.6px] font-bold text-foreground"
               >

@@ -59,9 +59,9 @@ These describe curriculum coverage, not an invented mastery scoring formula. The
 
 ## Lessons and languages
 
-The under-250-word limit and shared content identity remain applicable. English delivery is deferred beyond the personal release.
+The soft 250-word prose target and shared content identity remain applicable. English delivery is deferred beyond the personal release.
 
-- Every lesson is strictly under 250 words in each localization.
+- Aim for roughly 250 words of prose per localization; code blocks and their comments are excluded. This is an editorial target, not a storage rejection threshold.
 - English and French localizations share the same stable lesson/content identity, so changing language does not create a separate learning record.
 - Both eventual languages must be supported; precise translation, fallback, and word-count conventions remain unresolved.
 - Lessons must be reusable within curricula/themes while retaining their identity and source information.
@@ -73,9 +73,15 @@ The under-250-word limit and shared content identity remain applicable. English 
 - On first occurrence, italicize the English technical term and follow it with the Microsoft French term in parentheses. Preserve literal command and resource identifiers.
 - Include relevant, commented, copy-ready Bash and PowerShell examples in fenced blocks. Downloaded lessons must retain their formatting and permit offline consultation and copying; running Azure commands may still require connectivity and Azure access. Commands do not authorize resource provisioning.
 - Changes to lesson structure must account for already downloaded content and earlier stored formats. Agree update/recovery behavior and observable tests before implementation; do not silently discard downloads.
-- The course hero is currently static. Its destination and opening behavior remain undecided and need explicit agreement before navigation changes.
+- The course hero opens the lesson list in the same tab.
 
-**Pending proposal, not a rule change:** use 250 words as a soft prose target excluding code and comments. Explicit approval is required before changing the existing strict under-250-word rule or its validation; the counting convention remains unresolved. Agree use cases and observable tests before implementing these editorial or UI changes.
+### Accepted formatted lesson and manual update journey
+
+- **Actor, goal and trigger.** The local learner explicitly downloads the ACR course, restarts offline, and reads formatted French teaching content. Tapping the existing course download action again explicitly updates the saved publication; no automatic update occurs.
+- **Expected outcome.** The lesson begins with `monregistre.azurecr.io/api:v1`, explains English technical terms in italics followed by Microsoft French terminology, and includes commented Bash and PowerShell `az acr repository show-tags` examples using a short registry name in a shell variable. Code remains selectable for offline copying, including comments and line 1.
+- **Recovery and compatibility.** Existing plain-text downloaded lessons remain readable. An update retains the previous complete content and provenance until the replacement is fetched, validated and saved successfully. Failure leaves the previous copy available offline and keeps the explicit update action available; retry can replace content, version and provenance together. A version 2 replacement missing either closed, nonempty Bash or PowerShell block is rejected; legacy version 1 plain text remains readable.
+- **Agreed UI examples.** Explicit first download followed by offline route restart preserves italics, both selectable code blocks, comments and first lines. Starting with an earlier plain-text publication, network, invalid-content and storage update failures retain that publication after restart offline. Retrying successfully replaces its version, provenance and formatted content, available after another offline restart.
+- **Boundary.** Preserve identity, selected-language and interruption/retry application regressions. No automatic update, resource provisioning, progress or account behavior is introduced.
 
 ## Later practice and review
 
@@ -127,7 +133,7 @@ The bilingual English/French Azure Container Registry slice contains five distin
 - **Actor and goal.** A signed-in AI-200 learner eligible to access the lesson requests a downloaded Azure Container Registry lesson offline in English or French.
 - **Preconditions.** Identity and access eligibility are already established. The requested current lesson localization has been downloaded completely. Establishing identity/access and account/session validity are separate concerns whose rules remain open.
 - **Trigger.** The learner requests the downloaded lesson in English or French.
-- **Expected outcome.** Return the requested localized lesson with its stable lesson identity, content version, verification date, and official source links, available offline. English and French share the same lesson identity. Each localization is strictly under 250 words; the word-count convention remains open.
+- **Expected outcome.** Return the requested localized lesson with its stable lesson identity, content version, verification date, and official source links, available offline. English and French share the same lesson identity. Each localization aims for roughly 250 words of prose, excluding code blocks and comments.
 - **Alternate/error path.** A missing or incomplete download indicates that a connection is needed to download the lesson. Precise messages and download recovery behavior remain open.
 - **Boundaries.** This pure TypeScript application use case depends only on an application-owned read-only content reader and does not mutate progress. The separately authorized Expo sample integration below supplies its AsyncStorage reader and delegates lesson opening to this use case. Network, storage, authentication, and other infrastructure remain outside domain/application rules; their production contracts remain open. Exact ACR lesson coverage, locale fallback, and content-revision behavior remain open.
 
