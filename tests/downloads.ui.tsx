@@ -1,7 +1,8 @@
 import type { Lesson } from '../src/domain/learning/entities/lesson';
+import { router, Stack } from 'expo-router';
 import { Linking, StyleSheet } from 'react-native';
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
-import { cleanup, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import { act, cleanup, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import Lessons from '../src/app/index';
 import Downloads from '../src/app/explore';
 import { LessonReaderModal } from '../src/components/learning/lesson-reader-modal';
@@ -20,13 +21,19 @@ let mockVersionSix = false;
 let mockProgressWriteFails = false;
 let mockProgressReadFails = false;
 let mockProgressWritePending: Promise<void> | undefined;
+let mockDownloadReadPending: Promise<void> | undefined;
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
   default: {
     getItem: async (key: string) => {
+      if (key.startsWith('@beCertified/course-download/v1/')) await mockDownloadReadPending;
       if (mockProgressReadFails && key.startsWith('@beCertified/lesson-progress/v1/')) throw new Error('Progress unavailable');
       return mockRecords.get(key) ?? null;
+    },
+    removeItem: async (key: string) => {
+      if (mockWriteFails) throw new Error('Storage interrupted');
+      mockRecords.delete(key);
     },
     setItem: async (key: string, value: string) => {
       if (key.startsWith('@beCertified/course-download/v1/') && [...mockRecords.keys()].filter(item => item.startsWith('@beCertified/course-download/v1/')).length >= mockWriteLimit) throw new Error('Download interrupted');
@@ -52,6 +59,7 @@ beforeEach(() => {
   mockProgressWriteFails = false;
   mockProgressReadFails = false;
   mockProgressWritePending = undefined;
+  mockDownloadReadPending = undefined;
   mockContentDamage = '';
   mockVersionSix = false;
   process.env.EXPO_PUBLIC_CONTENT_ORIGIN = "https://content.becertified.test";
@@ -745,4 +753,111 @@ test.each(['source externe', 'identité dupliquée'])('publication invalide %s c
   await press(save);
   await screen.findByRole('button', { name: 'Cours disponible hors ligne. Mettre à jour le cours en français' });
   expect(mockRecords.get(progressKey)).toBe('completed');
+});
+
+const removeDownload = 'Supprimer le téléchargement : Images et étiquettes dans Azure Container Registry';
+const downloadKey = '@beCertified/course-download/v1/acr-images-tags/fr';
+
+function seedDownloadsForRemoval() {
+  seedRemainingDownloads();
+  mockRecords.set(downloadKey, JSON.stringify(require('../public/courses/ai-200.fr.json').lessons[0]));
+  mockRecords.set(progressKey, 'completed');
+  mockRecords.set('@beCertified/course-download/v1/acr-images-tags/en', 'other-language');
+}
+
+test('annuler la suppression conserve la copie téléchargée', async () => {
+  seedDownloadsForRemoval();
+  const before = new Map(mockRecords);
+  await openRoute('/explore');
+  await press(removeDownload);
+  await press('Annuler la suppression');
+  expect(mockRecords).toEqual(before);
+  await press(saved);
+  expect(await screen.findByText('Identifiant : acr-images-tags')).toBeTruthy();
+});
+
+test('supprimer hors ligne retire une seule copie après redémarrage et conserve la progression', async () => {
+  seedDownloadsForRemoval();
+  const remaining = new Map(mockRecords);
+  remaining.delete(downloadKey);
+  await openRoute('/explore');
+  await press(removeDownload);
+  await press('Confirmer la suppression');
+  await waitFor(() => expect(screen.queryByRole('button', { name: saved })).toBeNull());
+  expect(mockRecords).toEqual(remaining);
+  await cleanup();
+  await openRoute('/explore');
+  expect(screen.queryByRole('button', { name: saved })).toBeNull();
+  expect(screen.getAllByRole('button', { name: /disponible hors ligne/ }).length).toBeGreaterThan(0);
+});
+
+test('échec de suppression conserve la copie lisible et permet un nouvel essai', async () => {
+  seedDownloadsForRemoval();
+  const before = new Map(mockRecords);
+  mockWriteFails = true;
+  await openRoute('/explore');
+  await press(removeDownload);
+  await press('Confirmer la suppression');
+  expect(await screen.findByText('Impossible de supprimer cette leçon. Réessayez.')).toBeTruthy();
+  expect(mockRecords).toEqual(before);
+  await press(saved);
+  expect(await screen.findByText('Identifiant : acr-images-tags')).toBeTruthy();
+  await press('Fermer la leçon');
+  mockWriteFails = false;
+  await press(removeDownload);
+  await press('Confirmer la suppression');
+  await waitFor(() => expect(screen.queryByRole('button', { name: saved })).toBeNull());
+});
+
+test('retélécharger explicitement restaure la copie supprimée sans changer la progression', async () => {
+  seedDownloadsForRemoval();
+  await openRoute('/explore');
+  await press(removeDownload);
+  await press('Confirmer la suppression');
+  await waitFor(() => expect(screen.queryByRole('button', { name: saved })).toBeNull());
+  await cleanup();
+  mockOnline = true;
+  await openRoute();
+  await press(save);
+  await screen.findByRole('button', { name: 'Cours disponible hors ligne. Mettre à jour le cours en français' });
+  expect(await lessonProgressStore.read('acr-images-tags')).toBe(true);
+  await cleanup();
+  mockOnline = false;
+  await openRoute('/explore');
+  await press(saved);
+  expect(await screen.findByText('Identifiant : acr-images-tags')).toBeTruthy();
+});
+
+test('supprimer pendant une actualisation différée termine le chargement sans restaurer la copie', async () => {
+  seedDownloadsForRemoval();
+  await renderRouter({ _layout: () => <Stack />, index: Lessons, explore: Downloads }, { initialUrl: '/explore' });
+  await screen.findByRole('button', { name: removeDownload });
+  await act(() => router.push('/'));
+  let finishRead!: () => void;
+  mockDownloadReadPending = new Promise<void>(resolve => { finishRead = resolve; });
+  await act(() => router.back());
+  await screen.findByText('Chargement des leçons enregistrées…');
+  await press(removeDownload);
+  await press('Confirmer la suppression');
+  await act(async () => { mockDownloadReadPending = undefined; finishRead(); });
+  await waitFor(() => expect(screen.queryByText('Chargement des leçons enregistrées…')).toBeNull());
+  expect(screen.queryByRole('button', { name: saved })).toBeNull();
+});
+
+test('supprimer pendant une actualisation conserve les autres copies nouvellement enregistrées', async () => {
+  mockRecords.set(downloadKey, JSON.stringify(require('../public/courses/ai-200.fr.json').lessons[0]));
+  await renderRouter({ _layout: () => <Stack />, index: Lessons, explore: Downloads }, { initialUrl: '/explore' });
+  await screen.findByRole('button', { name: removeDownload });
+  await act(() => router.push('/'));
+  seedRemainingDownloads();
+  let finishRead!: () => void;
+  mockDownloadReadPending = new Promise<void>(resolve => { finishRead = resolve; });
+  await act(() => router.back());
+  await screen.findByText('Chargement des leçons enregistrées…');
+  await press(removeDownload);
+  await press('Confirmer la suppression');
+  await act(async () => { mockDownloadReadPending = undefined; finishRead(); });
+  await waitFor(() => expect(screen.queryByText('Chargement des leçons enregistrées…')).toBeNull());
+  expect(screen.queryByRole('button', { name: saved })).toBeNull();
+  expect(screen.getAllByRole('button', { name: /disponible hors ligne/ })).toHaveLength(27);
 });

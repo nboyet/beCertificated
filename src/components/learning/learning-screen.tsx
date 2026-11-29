@@ -46,6 +46,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
     refresh,
     open,
     save,
+    remove,
     courseSaved,
     closeReader,
     rows,
@@ -189,6 +190,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
             refresh={refresh}
             rows={rows.map((row) => ({ ...row, completed: coursePage && !downloads && progress.completed?.includes(row.id) === true }))}
             open={open}
+            remove={remove}
           />
           </>}
           {result && (

@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from "react";
+import { removeDownloadedLesson } from "@/application/learning/remove-downloaded-lesson.use-case";
 import { useFocusEffect } from "expo-router";
 import { saveCourseOffline } from "@/application/learning/save-course-offline.use-case";
 import { Linking } from "react-native";
@@ -65,6 +66,14 @@ export function useLearningScreen(downloads: boolean) {
       if (version === openVersion.current)
         setStorageError("Impossible de lire cette leçon. Réessayez.");
     }
+  }
+  async function remove(id: string, language: LessonLocale) {
+    const removed = await removeDownloadedLesson(id, language, previewDownloads);
+    if (removed) {
+      setSaved(previous => previous.filter(lesson => lesson.id !== id || lesson.locale !== language));
+      await refresh();
+    }
+    return removed;
   }
   async function save() {
     if (savePending.current) return;
@@ -140,6 +149,7 @@ export function useLearningScreen(downloads: boolean) {
     refresh,
     open,
     save,
+    remove,
     courseSaved,
     closeReader,
     rows: lessonRows,

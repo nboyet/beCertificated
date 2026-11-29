@@ -1,4 +1,5 @@
 import catalog from './ai-200-catalog.json';
+import type { DownloadedLessonRemover } from '@/application/learning/remove-downloaded-lesson.use-case';
 import { lessonCodeBlocks } from './lesson-content';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
@@ -90,7 +91,10 @@ export function createPreviewSource(): LessonSource {
 }
 const storagePrefix = '@beCertified/course-download/v1/';
 const storageKey = (id: string, locale: LessonLocale) => `${storagePrefix}${encodeURIComponent(id)}/${locale}`;
-export const previewDownloads: DownloadedLessonReader & DownloadedLessonWriter = {
+export const previewDownloads: DownloadedLessonReader & DownloadedLessonWriter & DownloadedLessonRemover = {
+  async remove(id, locale) {
+    await AsyncStorage.removeItem(storageKey(id, locale));
+  },
   async read(id, locale) {
     const raw = await AsyncStorage.getItem(storageKey(id, locale));
     if (raw === null) return { status: LessonDownloadStatus.Missing };

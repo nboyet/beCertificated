@@ -19,6 +19,7 @@ export function CourseCard({
   refresh,
   rows,
   open,
+  remove,
 }: {
   downloads: boolean;
   progressAvailable?: boolean;
@@ -31,6 +32,7 @@ export function CourseCard({
   refresh: () => Promise<void>;
   rows: LessonRowData[];
   open: (id: string, language: LessonLocale) => Promise<void>;
+  remove: (id: string, language: LessonLocale) => Promise<boolean>;
 }) {
   const [expanded, setExpanded] = useState<string[]>([]);
   return (
@@ -88,7 +90,7 @@ export function CourseCard({
         </Text>
       )}
       {downloads ? rows.map((lesson, index) => (
-        <LessonRow key={`${lesson.id}/${lesson.locale}`} lesson={lesson} index={index} open={open} />
+        <DownloadedLesson key={`${lesson.id}/${lesson.locale}`} lesson={lesson} index={index} open={open} remove={remove} />
       )) : [
         ["C", "Conteneurs"], ["D", "Données"], ["I", "Intégration"], ["S", "Sécurité et supervision"],
       ].map(([prefix, title]) => {
@@ -112,6 +114,42 @@ export function CourseCard({
         );
       })}
     </Card>
+  );
+}
+
+function DownloadedLesson({ lesson, index, open, remove }: {
+  lesson: LessonRowData;
+  index: number;
+  open: (id: string, language: LessonLocale) => Promise<void>;
+  remove: (id: string, language: LessonLocale) => Promise<boolean>;
+}) {
+  const [confirming, setConfirming] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
+  async function confirm() {
+    if (pending) return;
+    setPending(true);
+    const removed = await remove(lesson.id, lesson.locale);
+    setPending(false);
+    setConfirming(false);
+    setFailed(!removed);
+  }
+  return (
+    <View>
+      <LessonRow lesson={lesson} index={index} open={open} />
+      {failed && <Text accessibilityRole="alert">Impossible de supprimer cette leçon. Réessayez.</Text>}
+      {confirming ? <View>
+        <Text>{`Supprimer le téléchargement de « ${lesson.title} » ? La progression sera conservée.`}</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Annuler la suppression" disabled={pending} onPress={() => setConfirming(false)} className="min-h-[44px] justify-center">
+          <Text>Annuler la suppression</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Confirmer la suppression" disabled={pending} accessibilityState={{ disabled: pending, busy: pending }} onPress={() => void confirm()} className="min-h-[44px] justify-center">
+          <Text>{pending ? "Suppression…" : "Confirmer la suppression"}</Text>
+        </Pressable>
+      </View> : <Pressable accessibilityRole="button" accessibilityLabel={`Supprimer le téléchargement : ${lesson.title}`} onPress={() => setConfirming(true)} className="min-h-[44px] justify-center">
+        <Text>Supprimer le téléchargement</Text>
+      </Pressable>}
+    </View>
   );
 }
 
