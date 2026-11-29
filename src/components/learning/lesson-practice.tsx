@@ -202,7 +202,7 @@ export function LessonPractice({
         onPress={onReturn}
         className="min-h-[44px] justify-center"
       >
-        <Text className="text-[#08766F] font-bold">Retour à la leçon</Text>
+        <Text className="text-[#08766F] font-bold">‹ Retour à la leçon</Text>
       </Pressable>
       {Platform.OS === "web" ? (
         <form

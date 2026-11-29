@@ -56,7 +56,7 @@ export function LessonQuiz({ lessonId, quiz, progressStore, onReturn, onQuestion
   return (
     <View className="gap-[16px]">
       <Pressable accessibilityRole="button" accessibilityLabel="Retour à la leçon" disabled={busy} accessibilityState={{ disabled: busy }} onPress={onReturn} className="min-h-[44px] justify-center">
-        <Text className="text-[#08766F] font-bold">Retour à la leçon</Text>
+        <Text className="text-[#08766F] font-bold">‹ Retour à la leçon</Text>
       </Pressable>
       <Text ref={heading} tabIndex={-1} accessibilityRole="header" className="text-[24px] font-bold">
         {question ? question.prompt : "Résultat du quiz"}

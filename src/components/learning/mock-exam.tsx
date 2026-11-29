@@ -59,7 +59,7 @@ export function MockExam({ store, questions, full = false, close }: { store: Moc
       <ScrollView ref={scroll} contentContainerClassName="items-center pb-[120px]">
       <View className="w-[100%] max-w-[900px] px-[24px] pt-[48px] gap-[20px]">
         <Pressable accessibilityRole="button" accessibilityLabel="Retour au cours" disabled={state.busy} accessibilityState={{ disabled: state.busy }} onPress={() => { if (!exam.snapshot().busy) close(); }} className="min-h-[44px] justify-center">
-          <Text className="text-[#08766F] font-bold">← Retour au cours</Text>
+          <Text className="text-[#08766F] font-bold">‹ Retour au cours</Text>
         </Pressable>
         <Text ref={heading} tabIndex={-1} accessibilityRole="header" className="text-[32px] font-extrabold text-[#183332]">{full ? 'Examen blanc complet AI-200' : 'Examen blanc AI-200'}</Text>
         <Text className="text-[15px] leading-[23px] text-[#657270]">{full ? 'Quarante questions originales couvrant les 27 objectifs AI-200.' : 'Huit questions originales, deux par domaine.'}</Text>

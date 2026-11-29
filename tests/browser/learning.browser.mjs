@@ -9,6 +9,13 @@ const download = page => page.getByRole('button', { name: /(?:Télécharger|Mett
 const lesson = page => page.getByRole('button', { name: /^Images et étiquettes.*disponible hors ligne/ });
 const updated = page => page.getByRole('button', { name: 'Cours disponible hors ligne. Mettre à jour le cours en français' });
 
+async function openCourse(page) {
+  const card = page.getByRole('button', { name: 'Voir les leçons du cours AI-200' });
+  if (await card.count()) await card.click();
+  const topic = page.getByRole('button', { name: 'Conteneurs', exact: true });
+  if (await topic.getAttribute('aria-expanded') === 'false') await topic.click();
+}
+
 const test = base.extend({
   session: async ({ baseURL }, use) => {
     const profile = await mkdtemp(join(tmpdir(), 'becertified-browser-'));
@@ -35,12 +42,16 @@ test('carte ouvre page parcours et retour dans même onglet', async ({ page, con
   await expect(page.getByRole('heading', { name: 'Leçons', exact: true })).not.toBeFocused();
   const url = page.url();
   const pages = context.pages();
+  await expect(page.getByRole('button', { name: /Images et étiquettes/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Voir les leçons du cours AI-200' }).click();
   const heading = page.getByRole('heading', { name: 'Votre parcours AI-200', exact: true });
   await expect(heading).toBeFocused();
   await expect(heading).toBeInViewport({ ratio: 1 });
   await expect(page.getByText('Progression : 0/28 leçons terminées', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Voir les leçons du cours AI-200' })).toHaveCount(0);
+  await expect(page.getByRole('progressbar', { name: 'Progression du cours', exact: true })).toHaveAttribute('aria-valuenow', '0');
+  await expect(page.getByRole('progressbar', { name: 'Progression : Conteneurs', exact: true })).toHaveAttribute('aria-valuemax', '8');
+  await expect(page.getByRole('button', { name: 'Conteneurs', exact: true })).toHaveAttribute('aria-expanded', 'false');
   await page.getByRole('button', { name: 'Retour', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Voir les leçons du cours AI-200' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Leçons', exact: true })).toBeFocused();
@@ -51,8 +62,9 @@ test('carte ouvre page parcours et retour dans même onglet', async ({ page, con
 test('téléchargement et progression persistent après redémarrage sans contenu réseau et permettent copier-coller intégral', async ({ session }) => {
   let page = await session.context.newPage();
   await page.goto('/');
+  await openCourse(page);
   await expect(download(page)).toBeEnabled();
-  await page.getByRole('button', { name: 'Voir les leçons du cours AI-200' }).click();
+  await openCourse(page);
   await session.context.route('**/courses/ai-200.fr.json', route => route.fulfill({ json: { ...publication, lessons: [versionFive.lessons[0], ...publication.lessons.slice(1)] } }));
   await download(page).click();
   await expect(updated(page)).toBeEnabled();
@@ -72,8 +84,9 @@ test('téléchargement et progression persistent après redémarrage sans conten
   await session.context.route('**/courses/ai-200.fr.json', route => route.abort('internetdisconnected'));
   page = await session.context.newPage();
   await page.goto('/');
+  await openCourse(page);
   await expect(updated(page)).toBeEnabled();
-  await page.getByRole('button', { name: 'Voir les leçons du cours AI-200' }).click();
+  await openCourse(page);
   await expect(page.getByText('Progression : 1/28 leçons terminées', { exact: true })).toBeVisible();
   await session.context.route('**/*', route => {
     if (route.request().resourceType() === 'image' && new URL(route.request().url()).origin !== new URL(page.url()).origin) return route.abort('internetdisconnected');
@@ -136,6 +149,7 @@ async function answerQuiz(page, correct = [true, true, false]) {
 test('quiz fixe lecture complète et redémarrage hors ligne repart à première question vide', async ({ session }) => {
   let page = await session.context.newPage();
   await page.goto('/');
+  await openCourse(page);
   await download(page).click();
   await expect(updated(page)).toBeEnabled();
   await session.context.route('**/courses/ai-200.fr.json', route => route.abort('internetdisconnected'));
@@ -185,7 +199,8 @@ test('quiz fixe lecture complète et redémarrage hors ligne repart à première
 
 test('quiz réussi puis échoué recalcule parcours et nouvelle ouverture exige lecture', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Voir les leçons du cours AI-200' }).click();
+  await openCourse(page);
+  await openCourse(page);
   await download(page).click();
   await expect(updated(page)).toBeEnabled();
   await lesson(page).click();
@@ -215,6 +230,7 @@ test('quiz réussi puis échoué recalcule parcours et nouvelle ouverture exige 
 test('simulation téléchargée redémarre hors ligne avec mêmes données et réponses vierges', async ({ session }) => {
   let page = await session.context.newPage();
   await page.goto('/');
+  await openCourse(page);
   await download(page).click();
   await expect(updated(page)).toBeEnabled();
   await session.context.route('**/courses/ai-200.fr.json', route => route.abort('internetdisconnected'));
@@ -247,6 +263,7 @@ test('simulation téléchargée redémarre hors ligne avec mêmes données et r�
 test('sources clavier et redémarrage hors ligne conservent liens et quiz accessible sans déplier', async ({ session }) => {
   let page = await session.context.newPage();
   await page.goto('/');
+  await openCourse(page);
   await download(page).click();
   await expect(updated(page)).toBeEnabled();
   await lesson(page).click();
@@ -266,6 +283,7 @@ test('sources clavier et redémarrage hors ligne conservent liens et quiz access
   await session.context.route('**/courses/ai-200.fr.json', route => route.abort('internetdisconnected'));
   page = await session.context.newPage();
   await page.goto('/');
+  await openCourse(page);
   await lesson(page).click();
   await expect(sources()).toHaveAttribute('aria-expanded', 'false');
   await reachEnd(page);
@@ -284,14 +302,16 @@ test('nouvelle leçon code hors Bash quiz et total publié persistent après red
   const [, language, code] = item.content.match(/```(yaml|python|sql|kql)\n([\s\S]*?)\n```/);
   let page = await session.context.newPage();
   await page.goto('/');
+  await openCourse(page);
   await download(page).click();
   await expect(updated(page)).toBeEnabled();
   await session.restart();
   await session.context.route('**/courses/ai-200.fr.json', route => route.abort('internetdisconnected'));
   page = await session.context.newPage();
   await page.goto('/');
+  await openCourse(page);
   await expect(updated(page)).toBeEnabled();
-  await page.getByRole('button', { name: 'Voir les leçons du cours AI-200' }).click();
+  await openCourse(page);
   await expect(page.getByText('Progression : 0/28 leçons terminées', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: `${title}, FR, disponible hors ligne`, exact: true }).click();
   expect(await page.getByLabel(`Commandes ${language}`, { exact: true }).textContent()).toBe(code);
@@ -309,8 +329,9 @@ test('nouvelle leçon code hors Bash quiz et total publié persistent après red
   await session.context.route('**/courses/ai-200.fr.json', route => route.abort('internetdisconnected'));
   page = await session.context.newPage();
   await page.goto('/');
+  await openCourse(page);
   await expect(updated(page)).toBeEnabled();
-  await page.getByRole('button', { name: 'Voir les leçons du cours AI-200' }).click();
+  await openCourse(page);
   await expect(page.getByText('Progression : 1/28 leçons terminées', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: `${title}, FR, disponible hors ligne, terminée`, exact: true }).click();
   await reachEnd(page);
@@ -326,8 +347,9 @@ test('examen hors ligne conserve réponses et échéance après redémarrage pui
   await page.clock.pauseAt(new Date('2026-11-29T10:00:00Z'));
   await session.context.route('**/courses/ai-200.fr.json', route => route.abort('internetdisconnected'));
   await page.goto('/');
+  await openCourse(page);
   await expect(download(page)).toBeEnabled();
-  await page.getByRole('button', { name: 'Voir les leçons du cours AI-200' }).click();
+  await openCourse(page);
   await page.getByRole('button', { name: 'Examen blanc', exact: true }).click();
   await page.getByRole('button', { name: 'Commencer avec chrono', exact: true }).click();
   await expect(page.getByText('Temps restant : 12:00', { exact: true })).toBeVisible();
@@ -338,8 +360,9 @@ test('examen hors ligne conserve réponses et échéance après redémarrage pui
   await page.clock.install({ time: new Date('2026-11-29T10:04:00Z') });
   await page.clock.pauseAt(new Date('2026-11-29T10:05:00Z'));
   await page.goto('/');
+  await openCourse(page);
   await expect(download(page)).toBeEnabled();
-  await page.getByRole('button', { name: 'Voir les leçons du cours AI-200' }).click();
+  await openCourse(page);
   await page.getByRole('button', { name: 'Examen blanc', exact: true }).click();
   await expect(page.getByText('Temps restant : 07:00', { exact: true })).toBeVisible();
   await expect(page.getByRole('radiogroup', { name: /^Question 1\b/ }).getByRole('radio').nth(1)).toBeChecked();
@@ -353,8 +376,9 @@ test('examen complet hors ligne reprend réponses et échéance après redémarr
   await page.clock.pauseAt(new Date('2026-11-29T10:00:00Z'));
   await session.context.route('**/courses/ai-200.fr.json', route => route.abort('internetdisconnected'));
   await page.goto('/');
+  await openCourse(page);
   await expect(download(page)).toBeEnabled();
-  await page.getByRole('button', { name: 'Voir les leçons du cours AI-200' }).click();
+  await openCourse(page);
   await expect(page.getByRole('button', { name: 'Examen blanc complet', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Examen blanc complet', exact: true }).click();
   await page.getByRole('button', { name: 'Commencer avec chrono', exact: true }).click();
@@ -366,8 +390,9 @@ test('examen complet hors ligne reprend réponses et échéance après redémarr
   await page.clock.install({ time: new Date('2026-11-29T10:14:00Z') });
   await page.clock.pauseAt(new Date('2026-11-29T10:15:00Z'));
   await page.goto('/');
+  await openCourse(page);
   await expect(download(page)).toBeEnabled();
-  await page.getByRole('button', { name: 'Voir les leçons du cours AI-200' }).click();
+  await openCourse(page);
   await page.getByRole('button', { name: 'Examen blanc complet', exact: true }).click();
   await expect(page.getByText('Temps restant : 45:00', { exact: true })).toBeVisible();
   await expect(page.getByRole('radiogroup', { name: /^Question 1\b/ }).getByRole('radio').first()).toBeChecked();

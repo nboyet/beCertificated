@@ -132,6 +132,14 @@ The soft 250-word prose target and shared content identity remain applicable. En
 - Changes to lesson structure must account for already downloaded content and earlier stored formats. Agree update/recovery behavior and observable tests before implementation; do not silently discard downloads.
 - The course hero opens the dedicated course page in the same Leçons tab; « Retour » restores the Leçons landing page.
 
+### Organisation du parcours — contrat UI convenu
+
+- L’accueil « Leçons » affiche uniquement les cartes des cours, sans liste de leçons ni action de téléchargement du cours.
+- Ouvrir AI-200 affiche sa progression globale en tête avec une barre, puis quatre thèmes initialement repliés : Conteneurs (objectifs C), Données (D), Intégration (I), Sécurité et supervision (S). Chaque thème affiche sa progression de validation et révèle ses leçons à l’ouverture ; le catalogue existant détermine le regroupement.
+- Les examens blancs de 8 et 40 questions sont présentés comme deux boutons. Les retours du parcours, du quiz, de l’exercice et des examens portent un chevron gauche.
+- Les téléchargements explicites, états d’échec avec nouvel essai, lecture hors ligne et validations existantes restent inchangés. Un téléchargement seul ne compte jamais comme une validation.
+- Exemples convenus : accueil sans leçons ; ouverture du cours avec barre globale et quatre thèmes repliés ; dépliage/repliage et progression par thème fondés sur les validations ; accès aux deux examens ; retours avec chevron. Préserver les régressions de téléchargement, progression et lecture hors ligne.
+
 ### Accepted formatted lesson and manual update journey
 
 - **Actor, goal and trigger.** The local learner explicitly downloads the ACR course, restarts offline, and reads formatted French teaching content. Tapping the existing course download action again explicitly updates the saved publication; no automatic update occurs.

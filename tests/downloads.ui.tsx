@@ -98,10 +98,15 @@ afterEach(() => { Linking.openURL = originalOpenURL; });
 async function openRoute(path = '/') {
   await renderRouter({ index: Lessons, explore: Downloads }, { initialUrl: path });
   await waitFor(() => expect(screen.queryByText('Chargement des leçons enregistrées…')).toBeNull());
+  if (path === '/') {
+    await press('Voir les leçons du cours AI-200');
+    await press('Conteneurs');
+  }
 }
 
 async function press(name: string) {
-  await fireEvent.press(screen.getByRole('button', { name }));
+  if (name === 'Voir les leçons du cours AI-200' && !screen.queryByRole('button', { name })) return;
+  await fireEvent.press(screen.queryByRole('button', { name }) ?? screen.getByRole('button', { name: `${name}, terminée` }));
 }
 
 const unsaved = 'Images et étiquettes dans Azure Container Registry, FR, non téléchargée';
@@ -384,6 +389,7 @@ test.each([[true, 2, 'completed'], [false, 1, 'incomplete']] as const)('résulta
   await press('Fermer la leçon');
   await press('Voir les leçons du cours AI-200');
   expect(await screen.findByText(`Progression : ${passes ? 1 : 0}/28 leçons terminées`)).toBeTruthy();
+  expect(screen.getByRole('progressbar', { name: 'Progression : Conteneurs' })).toHaveAccessibilityValue({ min: 0, max: 8, now: passes ? 1 : 0 });
   if (passes) {
     const row = screen.getByRole('button', { name: `${saved}, terminée` });
     expect(StyleSheet.flatten(row.props.style).borderColor).toBe('#087A61');
@@ -550,6 +556,7 @@ test('parcours garde les leçons accessibles quand la progression échoue puis r
   expect(await screen.findByText('Impossible de lire la progression. Réessayez.')).toBeTruthy();
   expect(screen.getByRole('button', { name: unsaved })).toBeTruthy();
   expect(screen.queryByText('Progression : 0/28 leçons terminées')).toBeNull();
+  expect(screen.queryByRole('progressbar', { name: 'Progression : Conteneurs' })).toBeNull();
   mockProgressReadFails = false;
   await press('Réessayer la lecture de la progression');
   expect(await screen.findByText('Progression : 0/28 leçons terminées')).toBeTruthy();

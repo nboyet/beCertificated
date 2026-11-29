@@ -1,3 +1,5 @@
+import { useState } from "react";
+import catalog from "./ai-200-catalog.json";
 import type { LessonLocale } from "@/domain/learning/entities/lesson";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -7,6 +9,7 @@ import { LessonRow, type LessonRowData } from "./lesson-row";
 
 export function CourseCard({
   downloads,
+  progressAvailable = false,
   savedCount,
   saving,
   loading,
@@ -18,6 +21,7 @@ export function CourseCard({
   open,
 }: {
   downloads: boolean;
+  progressAvailable?: boolean;
   savedCount: number;
   saving: boolean;
   loading: boolean;
@@ -28,6 +32,7 @@ export function CourseCard({
   rows: LessonRowData[];
   open: (id: string, language: LessonLocale) => Promise<void>;
 }) {
+  const [expanded, setExpanded] = useState<string[]>([]);
   return (
     <Card className="gap-0 bg-card border-border border-[1px] rounded-[18px] px-[22px] py-0 shadow-none">
       <View className="flex-row flex-wrap items-center gap-[18px] py-[24px]">
@@ -82,14 +87,30 @@ export function CourseCard({
           Aucune leçon téléchargée. Téléchargez le cours depuis Leçons pour le lire hors ligne.
         </Text>
       )}
-      {rows.map((lesson, index) => (
-        <LessonRow
-          key={`${lesson.id}/${lesson.locale}`}
-          lesson={lesson}
-          index={index}
-          open={open}
-        />
-      ))}
+      {downloads ? rows.map((lesson, index) => (
+        <LessonRow key={`${lesson.id}/${lesson.locale}`} lesson={lesson} index={index} open={open} />
+      )) : [
+        ["C", "Conteneurs"], ["D", "Données"], ["I", "Intégration"], ["S", "Sécurité et supervision"],
+      ].map(([prefix, title]) => {
+        const lessons = rows.filter((row) => catalog.find((entry) => entry.id === row.id)?.objective.startsWith(prefix));
+        const completed = lessons.filter((lesson) => lesson.completed).length;
+        const isExpanded = expanded.includes(prefix);
+        return (
+          <View key={prefix} className="border-t border-border py-[12px] gap-[8px]">
+            <Pressable accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ expanded: isExpanded }} aria-expanded={isExpanded} onPress={() => setExpanded(isExpanded ? expanded.filter((key) => key !== prefix) : [...expanded, prefix])} className="min-h-[44px] flex-row items-center justify-between">
+              <Text className="font-bold text-[18px]">{title}</Text>
+              <Text>{isExpanded ? "⌃" : "⌄"}</Text>
+            </Pressable>
+            {progressAvailable ? <>
+            <Text>{`${completed}/${lessons.length} leçons terminées`}</Text>
+            <View accessible accessibilityRole="progressbar" accessibilityLabel={`Progression : ${title}`} accessibilityValue={{ min: 0, max: lessons.length, now: completed }} aria-valuemin={0} aria-valuemax={lessons.length} aria-valuenow={completed} className="h-[8px] rounded-full bg-secondary overflow-hidden">
+              <View className="h-full bg-[#08766F]" style={{ width: `${lessons.length ? completed / lessons.length * 100 : 0}%` }} />
+            </View>
+            </> : <Text className="text-muted-foreground text-[12px]">Progression indisponible</Text>}
+            {isExpanded && lessons.map((lesson, index) => <LessonRow key={`${lesson.id}/${lesson.locale}`} lesson={lesson} index={index} open={open} />)}
+          </View>
+        );
+      })}
     </Card>
   );
 }

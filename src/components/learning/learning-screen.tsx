@@ -135,16 +135,15 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
           {coursePage && !downloads && (
             <View className="gap-[12px] mb-[20px]">
               <Pressable accessibilityRole="button" accessibilityLabel="Retour" onPress={() => showCourse(false)} className="min-h-[44px] justify-center">
-                <Text>← Retour</Text>
-              </Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel="Examen blanc" accessibilityHint="8 questions, chronomètre facultatif de 12 minutes" onPress={() => setExamPage("short")} className="min-h-[44px] justify-center">
-                <Text className="text-[#08766F] font-bold">Examen blanc · 8 questions</Text>
-              </Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel="Examen blanc complet" accessibilityHint="40 questions, chronomètre facultatif de 60 minutes" onPress={() => setExamPage("full")} className="min-h-[44px] justify-center">
-                <Text className="text-[#08766F] font-bold">Examen blanc complet · 40 questions</Text>
+                <Text>‹ Retour</Text>
               </Pressable>
               {progress.completed !== null ? (
+                <View className="gap-[8px]">
                 <Text accessibilityLiveRegion="polite">{`Progression : ${progress.completed.length}/${rows.length} leçon${rows.length > 1 ? "s" : ""} terminée${rows.length > 1 ? "s" : ""}`}</Text>
+                <View accessible accessibilityRole="progressbar" accessibilityLabel="Progression du cours" accessibilityValue={{ min: 0, max: rows.length, now: progress.completed.length }} aria-valuemin={0} aria-valuemax={rows.length} aria-valuenow={progress.completed.length} className="h-[10px] rounded-full bg-secondary overflow-hidden">
+                  <View className="h-full bg-[#08766F]" style={{ width: `${rows.length ? progress.completed.length / rows.length * 100 : 0}%` }} />
+                </View>
+                </View>
               ) : progress.error ? (
                 <View>
                   <Text accessibilityRole="alert">Impossible de lire la progression. Réessayez.</Text>
@@ -153,8 +152,15 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                   </Pressable>
                 </View>
               ) : <Text accessibilityLiveRegion="polite">Chargement de la progression…</Text>}
+              <Pressable accessibilityRole="button" accessibilityLabel="Examen blanc" accessibilityHint="8 questions, chronomètre facultatif de 12 minutes" onPress={() => setExamPage("short")} className="min-h-[44px] justify-center items-center rounded-[9px] border border-[#08766F] bg-secondary px-[16px] py-[12px]">
+                <Text className="text-[#08766F] font-bold">Examen blanc · 8 questions</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel="Examen blanc complet" accessibilityHint="40 questions, chronomètre facultatif de 60 minutes" onPress={() => setExamPage("full")} className="min-h-[44px] justify-center items-center rounded-[9px] border border-[#08766F] bg-secondary px-[16px] py-[12px]">
+                <Text className="text-[#08766F] font-bold">Examen blanc complet · 40 questions</Text>
+              </Pressable>
             </View>
           )}
+          {(downloads || coursePage) && <>
           <View className="flex-row items-center gap-[14px] mb-[20px]">
             <View className="flex-1">
               <Text className="text-[10px] tracking-[1.8px] font-extrabold text-[#08766F] mb-[10px]">
@@ -173,6 +179,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
           </View>
           <CourseCard
             downloads={downloads}
+            progressAvailable={progress.completed !== null}
             savedCount={saved.length}
             saving={saving}
             loading={loading}
@@ -183,6 +190,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
             rows={rows.map((row) => ({ ...row, completed: coursePage && !downloads && progress.completed?.includes(row.id) === true }))}
             open={open}
           />
+          </>}
           {result && (
             <LessonReaderModal
               result={result}
@@ -192,14 +200,14 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
               progressStore={lessonProgressStore}
             />
           )}
-          <View className="flex-row gap-[12px] items-center py-[24px]">
+          {(downloads || coursePage) && <View className="flex-row gap-[12px] items-center py-[24px]">
             <View className="w-[25px] h-[25px] rounded-[13px] border-[1px] border-[#A5B4A4] items-center justify-center">
               <Text className="text-[#71856C] text-[13px]">i</Text>
             </View>
             <Text className="flex-1 text-[#758071] text-[11px] leading-[18px]">
               Téléchargez le cours avec une connexion Internet, puis lisez les leçons hors ligne.
             </Text>
-          </View>
+          </View>}
         </View>
       </ScrollView>
     </SafeAreaView>
