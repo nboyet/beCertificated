@@ -1,290 +1,115 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { useFocusEffect } from "expo-router";
-import { Platform, Pressable, View } from "react-native";
+import { useEffect, useRef, useState, type ComponentRef } from "react";
+import { AccessibilityInfo, findNodeHandle, Platform, Pressable, Text as RNText, View } from "react-native";
 import { Text } from "@/components/ui/text";
 import type { LessonQuiz as LessonQuizContent } from "@/domain/learning/entities/lesson-quiz";
-import {
-  quizAttemptStatus,
-  type QuizAttempt,
-  type LessonQuizAttemptStore,
-} from "@/application/learning/lesson-quiz-attempt";
-import { answerLessonQuiz } from "@/application/learning/answer-lesson-quiz.use-case";
-import { acknowledgeLessonReread } from "@/application/learning/acknowledge-lesson-reread.use-case";
-import { retryLessonQuiz } from "@/application/learning/retry-lesson-quiz.use-case";
+import type { LessonProgressStore } from "@/application/learning/record-lesson-completion.use-case";
+import { recordLessonQuizResult, type LessonQuizResult } from "@/application/learning/record-lesson-quiz-result.use-case";
 
-export function LessonQuiz({ quiz, children, ...props }: {
-  lessonId: string;
-  quiz?: LessonQuizContent;
-  store: LessonQuizAttemptStore;
-  children: React.ReactNode;
-  onViewChange: (quizVisible: boolean) => void;
-}) {
-  return quiz ? (
-    <LessonQuizReader {...props} quiz={quiz}>{children}</LessonQuizReader>
-  ) : (
-    <>
-      {children}
-      <Text>Mettez à jour le cours dans Leçons pour télécharger le quiz.</Text>
-    </>
-  );
-}
-
-function LessonQuizReader({ lessonId, quiz, store, children, onViewChange }: {
+export function LessonQuiz({ lessonId, quiz, progressStore, onReturn, onQuestionChange, onSavingChange }: {
   lessonId: string;
   quiz: LessonQuizContent;
-  store: LessonQuizAttemptStore;
-  children: React.ReactNode;
-  onViewChange: (quizVisible: boolean) => void;
+  progressStore: LessonProgressStore;
+  onReturn: () => void;
+  onQuestionChange: () => void;
+  onSavingChange: (saving: boolean) => void;
 }) {
-  const [attempt, setAttempt] = useState<QuizAttempt | null>(null);
-  const [selection, setSelection] = useState(() => new Map<string, string>());
-  const [view, setView] = useState<"lesson" | "quiz">("lesson");
-  const [error, setError] = useState<"read" | "save" | null>(null);
+  const [answers, setAnswers] = useState<string[]>([]);
+  const [index, setIndex] = useState(0);
+  const [result, setResult] = useState<LessonQuizResult | null>(null);
+  const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
-  const radioGroup = useId();
-  const mounted = useRef(true);
+  const heading = useRef<ComponentRef<typeof RNText>>(null);
   const saving = useRef(false);
-  const readVersion = useRef(0);
+  const mounted = useRef(true);
+  const question = quiz.questions[index];
+  const answer = answers[index];
   useEffect(() => {
     mounted.current = true;
-    return () => {
-      mounted.current = false;
-      readVersion.current++;
-    };
+    return () => { mounted.current = false; };
   }, []);
-  const readAttempt = useCallback(async () => {
-    if (saving.current) return;
-    const version = ++readVersion.current;
-    setBusy(true);
-    try {
-      const saved = await store.read(lessonId, quiz);
-      if (mounted.current && readVersion.current === version) {
-        setAttempt(saved);
-        setError(null);
-      }
-    } catch {
-      if (mounted.current && readVersion.current === version) setError("read");
-    } finally {
-      if (mounted.current && readVersion.current === version) setBusy(false);
+  useEffect(() => {
+    if (Platform.OS === "web") heading.current?.focus();
+    else {
+      const node = findNodeHandle(heading.current);
+      if (node) AccessibilityInfo.setAccessibilityFocus(node);
     }
-  }, [lessonId, quiz, store]);
-  useFocusEffect(
-    useCallback(() => {
-      void readAttempt();
-      return () => { readVersion.current++; };
-    }, [readAttempt]),
-  );
-  function show(next: "lesson" | "quiz") {
-    setView(next);
-    onViewChange(next === "quiz");
-  }
-  async function save(action: () => Promise<QuizAttempt>, afterSave?: () => void) {
+  }, [index]);
+  async function saveResult() {
     if (saving.current) return;
     saving.current = true;
-    readVersion.current++;
+    onSavingChange(true);
     setBusy(true);
-    setError(null);
+    setError(false);
     try {
-      const saved = await action();
-      if (mounted.current) {
-        setAttempt(saved);
-        afterSave?.();
-      }
+      const saved = await recordLessonQuizResult(lessonId, quiz, answers, progressStore);
+      if (mounted.current) setResult(saved);
     } catch {
-      if (mounted.current) setError("save");
+      if (mounted.current) setError(true);
     } finally {
       saving.current = false;
-      if (mounted.current) setBusy(false);
+      if (mounted.current) {
+        setBusy(false);
+        onSavingChange(false);
+      }
     }
   }
-  const status = attempt ? quizAttemptStatus(quiz, attempt) : null;
-  const errorMessage = error && (
-    <Text accessibilityRole="alert">
-      {error === "save"
-        ? "Impossible d’enregistrer le quiz. Réessayez."
-        : "Impossible de lire le quiz. Réessayez."}
-    </Text>
-  );
   return (
-    <>
-      {view === "lesson" ? (
+    <View className="gap-[16px]">
+      <Pressable accessibilityRole="button" accessibilityLabel="Retour à la leçon" disabled={busy} accessibilityState={{ disabled: busy }} onPress={onReturn} className="min-h-[44px] justify-center">
+        <Text className="text-[#08766F] font-bold">Retour à la leçon</Text>
+      </Pressable>
+      <Text ref={heading} tabIndex={-1} accessibilityRole="header" className="text-[24px] font-bold">
+        {question ? question.prompt : "Résultat du quiz"}
+      </Text>
+      {question ? (
         <>
-          {children}
-          {errorMessage}
-          {status?.requiresReread && attempt && (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="J’ai relu la leçon"
-              disabled={busy}
-              accessibilityState={{ disabled: busy }}
-              onPress={() => void save(
-                () => acknowledgeLessonReread(lessonId, quiz, attempt.number, store),
-                () => show("quiz"),
-              )}
-              className="min-h-[44px] justify-center"
-            >
-              <Text className="text-[#08766F] font-bold">J’ai relu la leçon</Text>
-            </Pressable>
+          <Text>Question {index + 1}/{quiz.questions.length}</Text>
+          <View accessibilityRole="radiogroup" accessibilityLabel={question.prompt} className="gap-[6px]">
+            {question.options.map(option => Platform.OS === "web" ? (
+              <button key={option.id} type="button" role="radio" aria-checked={answer === option.id} disabled={!!answer}
+                onClick={() => setAnswers(current => current.length === index ? [...current, option.id] : current)}
+                style={{ minHeight: 44, display: "flex", alignItems: "center", gap: 10, borderRadius: 8, border: "1px solid #A5B4A4", padding: 10, color: "#243E37", background: "transparent", textAlign: "left" }}>
+                <Text aria-hidden className="text-[#08766F]">{answer === option.id ? "◉" : "○"}</Text>
+                <Text className="flex-1">{option.label}</Text>
+              </button>
+            ) : (
+              <Pressable key={option.id} accessibilityRole="radio" accessibilityLabel={option.label}
+                accessibilityState={{ checked: answer === option.id, disabled: !!answer }} disabled={!!answer}
+                onPress={() => setAnswers(current => current.length === index ? [...current, option.id] : current)}
+                className="min-h-[44px] flex-row items-center gap-[10px] rounded-[8px] border-[1px] border-[#A5B4A4] p-[10px]">
+                <Text aria-hidden className="text-[#08766F]">{answer === option.id ? "◉" : "○"}</Text>
+                <Text className="flex-1">{option.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+          {answer && (
+            <View accessibilityLiveRegion="polite" className="gap-[6px]">
+              <Text className="font-bold">{answer === question.correctOptionId ? "Bonne réponse" : "Réponse incorrecte"}</Text>
+              <Text>{question.explanation}</Text>
+            </View>
           )}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Quiz de la leçon"
-            onPress={() => show("quiz")}
-            className="min-h-[44px] justify-center"
-          >
-            <Text className="text-[#08766F] font-bold">Quiz de la leçon</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Suivant" disabled={!answer} accessibilityState={{ disabled: !answer }}
+            onPress={() => {
+              onQuestionChange();
+              setIndex(index + 1);
+              if (index + 1 === quiz.questions.length) void saveResult();
+            }} className="min-h-[44px] justify-center">
+            <Text className="text-[#08766F] font-bold">Suivant</Text>
           </Pressable>
         </>
       ) : (
-        <View className="gap-[16px]">
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Retour à la leçon"
-            onPress={() => show("lesson")}
-            className="min-h-[44px] justify-center"
-          >
-            <Text className="text-[#08766F] font-bold">Retour à la leçon</Text>
-          </Pressable>
-          <Text accessibilityRole="header" className="text-[24px] font-bold">
-            Quiz de la leçon
-          </Text>
-          {errorMessage}
-          {error === "read" ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Réessayer la lecture du quiz"
-              disabled={busy}
-              onPress={() => void readAttempt()}
-              className="min-h-[44px] justify-center"
-            >
-              <Text className="text-[#08766F] font-bold">
-                Réessayer la lecture du quiz
-              </Text>
-            </Pressable>
-          ) : attempt && status ? (
+        <>
+          {result && <Text accessibilityLiveRegion="polite" className="font-bold">Score : {result.correct}/{result.total}</Text>}
+          {busy ? <Text accessibilityLiveRegion="polite">Enregistrement de la progression…</Text> : error ? (
             <>
-              <Text accessibilityLiveRegion="polite" className="font-bold">
-                Score : {status.correct}/{quiz.questions.length}
-              </Text>
-              {quiz.questions.map((question, index) => {
-                const answer = attempt.answers.find((item) => item.questionId === question.id);
-                return (
-                  <View key={question.id} className="gap-[8px]">
-                    <Text accessibilityRole="header" className="font-bold">
-                      {question.prompt}
-                    </Text>
-                    <View
-                      accessibilityRole="radiogroup"
-                      accessibilityLabel={question.prompt}
-                      className="gap-[6px]"
-                    >
-                      {question.options.map((option) => {
-                        const checked = (answer?.optionId ?? selection.get(question.id)) === option.id;
-                        if (Platform.OS === "web") return (
-                          <label
-                            key={option.id}
-                            style={{
-                              minHeight: 44,
-                              display: "flex",
-                              alignItems: "center",
-                              gap: 10,
-                              borderRadius: 8,
-                              border: "1px solid #A5B4A4",
-                              padding: 10,
-                              color: "#243E37",
-                            }}
-                          >
-                            <input
-                              type="radio"
-                              name={`${radioGroup}:${question.id}`}
-                              value={option.id}
-                              checked={checked}
-                              disabled={busy || !!answer}
-                              onChange={() => setSelection((current) => new Map(current).set(question.id, option.id))}
-                              style={{ accentColor: "#08766F", flexShrink: 0 }}
-                            />
-                            <Text className="flex-1">{option.label}</Text>
-                          </label>
-                        );
-                        return (
-                          <Pressable
-                            key={option.id}
-                            accessibilityRole="radio"
-                            accessibilityLabel={option.label}
-                            accessibilityState={{ checked, disabled: busy || !!answer }}
-                            disabled={busy || !!answer}
-                            onPress={() => setSelection((current) => new Map(current).set(question.id, option.id))}
-                            className="min-h-[44px] flex-row items-center gap-[10px] rounded-[8px] border-[1px] border-[#A5B4A4] p-[10px]"
-                          >
-                            <Text aria-hidden className="text-[#08766F]">
-                              {checked ? "◉" : "○"}
-                            </Text>
-                            <Text className="flex-1">{option.label}</Text>
-                          </Pressable>
-                        );
-                      })}
-                    </View>
-                    {answer ? (
-                      <View className="gap-[6px]" accessibilityLiveRegion="polite">
-                        <Text className="font-bold">
-                          {answer.optionId === question.correctOptionId
-                            ? "Bonne réponse"
-                            : "Réponse incorrecte"}
-                        </Text>
-                        <Text>{question.explanation}</Text>
-                      </View>
-                    ) : (
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={`Valider la réponse ${index + 1}`}
-                        accessibilityState={{ disabled: busy || !selection.get(question.id) }}
-                        disabled={busy || !selection.get(question.id)}
-                        onPress={() => {
-                          const optionId = selection.get(question.id);
-                          if (optionId) void save(() => answerLessonQuiz(
-                            lessonId, quiz, attempt.number, question.id, optionId, store,
-                          ));
-                        }}
-                        className="min-h-[44px] justify-center"
-                      >
-                        <Text className="text-[#08766F] font-bold">
-                          Valider la réponse {index + 1}
-                        </Text>
-                      </Pressable>
-                    )}
-                  </View>
-                );
-              })}
-              {status.finished && (status.requiresReread ? (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Relire la leçon"
-                  onPress={() => show("lesson")}
-                  className="min-h-[44px] justify-center"
-                >
-                  <Text className="text-[#08766F] font-bold">Relire la leçon</Text>
-                </Pressable>
-              ) : (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Recommencer le quiz"
-                  accessibilityState={{ disabled: busy }}
-                  disabled={busy}
-                  onPress={() => void save(
-                    () => retryLessonQuiz(lessonId, quiz, attempt.number, store),
-                    () => setSelection(new Map()),
-                  )}
-                  className="min-h-[44px] justify-center"
-                >
-                  <Text className="text-[#08766F] font-bold">Recommencer le quiz</Text>
-                </Pressable>
-              ))}
+              <Text accessibilityRole="alert">Impossible d’enregistrer la progression. Réessayez.</Text>
+              <Pressable accessibilityRole="button" accessibilityLabel="Réessayer l’enregistrement du résultat" onPress={() => void saveResult()} className="min-h-[44px] justify-center">
+                <Text className="text-[#08766F] font-bold">Réessayer l’enregistrement du résultat</Text>
+              </Pressable>
             </>
-          ) : (
-            <Text accessibilityLiveRegion="polite">Chargement du quiz…</Text>
-          )}
-        </View>
+          ) : <Text accessibilityLiveRegion="polite">{result?.validated ? "Leçon terminée" : "Prenez le temps de relire la leçon avant de réessayer."}</Text>}
+        </>
       )}
-    </>
+    </View>
   );
 }

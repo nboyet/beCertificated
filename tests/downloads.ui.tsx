@@ -3,6 +3,8 @@ import { beforeEach, expect, jest, test } from '@jest/globals';
 import { cleanup, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import Lessons from '../src/app/index';
 import Downloads from '../src/app/explore';
+import { LessonReaderModal } from '../src/components/learning/lesson-reader-modal';
+import { lessonProgressStore } from '../src/infrastructure/learning/lesson-progress-store';
 
 const mockRecords = new Map<string, string>();
 let mockOnline = false;
@@ -12,7 +14,6 @@ let mockContentDamage = '';
 let mockVersionSix = false;
 let mockProgressWriteFails = false;
 let mockProgressReadFails = false;
-let mockQuizWriteFails = false;
 let mockProgressWritePending: Promise<void> | undefined;
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
@@ -23,10 +24,11 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
       return mockRecords.get(key) ?? null;
     },
     setItem: async (key: string, value: string) => {
-      if (mockQuizWriteFails && key.startsWith('@beCertified/lesson-quiz/v1/')) throw new Error('Quiz interrupted');
-      if (mockProgressWriteFails && key.startsWith('@beCertified/lesson-progress/v1/')) throw new Error('Progress interrupted');
       if (mockWriteFails) throw new Error('Storage interrupted');
-      if (key.startsWith('@beCertified/lesson-progress/v1/')) await mockProgressWritePending;
+      if (key.startsWith('@beCertified/lesson-progress/v1/')) {
+        await mockProgressWritePending;
+        if (mockProgressWriteFails) throw new Error('Progress interrupted');
+      }
       mockRecords.set(key, value);
     },
   },
@@ -39,7 +41,6 @@ beforeEach(() => {
   mockWriteFails = false;
   mockProgressWriteFails = false;
   mockProgressReadFails = false;
-  mockQuizWriteFails = false;
   mockProgressWritePending = undefined;
   mockContentDamage = '';
   mockVersionSix = false;
@@ -240,7 +241,6 @@ test.each(['réseau', 'stockage', 'capture absente', 'capture corrompue', 'PNG t
 
 const progressKey = '@beCertified/lesson-progress/v1/acr-images-tags';
 const complete = 'Marquer comme terminée';
-const completed = 'Leçon terminée';
 
 async function downloadAndOpen() {
   mockOnline = true;
@@ -252,99 +252,6 @@ async function downloadAndOpen() {
   await screen.findByText('Identifiant : acr-images-tags');
 }
 
-test('ouvrir une leçon téléchargée ne la termine pas et seule une action explicite conserve une progression unique', async () => {
-  await downloadAndOpen();
-  expect(screen.queryByText(completed)).toBeNull();
-  expect(mockRecords.has(progressKey)).toBe(false);
-  expect(await screen.findByRole('button', { name: complete })).toBeTruthy();
-  await press('Fermer la leçon');
-  await press(saved);
-  expect(screen.queryByText(completed)).toBeNull();
-  await screen.findByRole('button', { name: complete });
-  await press(complete);
-  await screen.findByText(completed);
-  expect(mockRecords.get(progressKey)).toBe('completed');
-  await press('Fermer la leçon');
-  expect(screen.getByRole('button', { name: saved })).toBeTruthy();
-  await press(saved);
-  await screen.findByText(completed);
-  expect(screen.queryByRole('button', { name: complete })).toBeNull();
-  await cleanup();
-  await openRoute('/explore');
-  await press(saved);
-  await screen.findByText(completed);
-  expect([...mockRecords.entries()].filter(([key]) => key.startsWith('@beCertified/lesson-progress/v1/'))).toEqual([[progressKey, 'completed']]);
-});
-
-test('échec de progression préserve la lecture puis la même action réessaie et persiste sans doublon', async () => {
-  await downloadAndOpen();
-  mockProgressWriteFails = true;
-  await screen.findByRole('button', { name: complete });
-  await press(complete);
-  await screen.findByText('Impossible d’enregistrer la progression. Réessayez.');
-  expect(screen.queryByText(completed)).toBeNull();
-  expect(screen.getByText('Identifiant : acr-images-tags')).toBeTruthy();
-  expect(screen.getByLabelText('Commandes bash')).toBeTruthy();
-  expect(mockRecords.has(progressKey)).toBe(false);
-  mockProgressWriteFails = false;
-  await screen.findByRole('button', { name: complete });
-  await press(complete);
-  await screen.findByText(completed);
-  expect(screen.queryByText('Impossible d’enregistrer la progression. Réessayez.')).toBeNull();
-  await cleanup();
-  await openRoute('/explore');
-  await press(saved);
-  await screen.findByText(completed);
-  expect(mockRecords.get(progressKey)).toBe('completed');
-});
-
-test('mise à jour de même identité conserve la progression sans terminer une autre identité', async () => {
-  const previous = { ...mockVersionSix ? require('./fixtures/ai-200.fr.v5.json') : require('../public/courses/ai-200.fr.json').lessons[0], content: 'Ancienne leçon en texte brut.', version: '1' };
-  delete previous.practice;
-  mockRecords.set('@beCertified/course-download/v1/acr-images-tags/fr', JSON.stringify(previous));
-  mockRecords.set('@beCertified/lesson-progress/v1/autre-lecon', 'completed');
-  await openRoute();
-  await press(saved);
-  expect(screen.queryByText(completed)).toBeNull();
-  await screen.findByRole('button', { name: complete });
-  await press(complete);
-  await screen.findByText(completed);
-  await press('Fermer la leçon');
-  mockOnline = true;
-  await press('Cours disponible hors ligne. Mettre à jour le cours en français');
-  await waitFor(() => expect(JSON.parse(mockRecords.get('@beCertified/course-download/v1/acr-images-tags/fr')!).version).toBe('6'));
-  await cleanup();
-  mockOnline = false;
-  await openRoute('/explore');
-  await press(saved);
-  await screen.findByText('Version 6 · Vérifié le 2026-11-28');
-  expect(await screen.findByText(completed)).toBeTruthy();
-  expect(mockRecords.get(progressKey)).toBe('completed');
-  expect(mockRecords.get('@beCertified/lesson-progress/v1/autre-lecon')).toBe('completed');
-});
-
-test('progression en attente dans Leçons termine la leçon déjà ouverte dans Téléchargements après son enregistrement', async () => {
-  await downloadAndOpen();
-  let releaseWrite = () => {};
-  mockProgressWritePending = new Promise<void>(resolve => { releaseWrite = resolve; });
-  await screen.findByRole('button', { name: complete });
-  await press(complete);
-  await screen.findByText('Enregistrement de la progression…');
-  await press('Fermer la leçon');
-  await cleanup();
-  await openRoute('/explore');
-  await press(saved);
-  await screen.findByText('Identifiant : acr-images-tags');
-  expect(screen.getByLabelText('Commandes bash')).toBeTruthy();
-  expect(screen.queryByText(completed)).toBeNull();
-  releaseWrite();
-  await waitFor(() => expect(mockRecords.get(progressKey)).toBe('completed'));
-  expect(await screen.findByText(completed)).toBeTruthy();
-  expect(screen.queryByRole('button', { name: complete })).toBeNull();
-  expect([...mockRecords.entries()].filter(([key]) => key.startsWith('@beCertified/lesson-progress/v1/'))).toEqual([[progressKey, 'completed']]);
-});
-
-const quizError = 'Impossible d’enregistrer le quiz. Réessayez.';
 const correctOptions = [
   'Registre : monregistre.azurecr.io, dépôt : api, étiquette : v1',
   'L’empreinte (digest)',
@@ -356,136 +263,121 @@ const incorrectOptions = [
   'Construire une image du dépôt api',
 ];
 
+async function reachLessonEnd() {
+  await fireEvent(screen.getByLabelText('Contenu de la leçon'), 'layout', { nativeEvent: { layout: { height: 600, width: 350 } } });
+  await fireEvent(screen.getByLabelText('Contenu de la leçon'), 'contentSizeChange', 350, 1200);
+  await fireEvent.scroll(screen.getByLabelText('Contenu de la leçon'), { nativeEvent: { contentOffset: { y: 600 }, layoutMeasurement: { height: 600 }, contentSize: { height: 1200 } } });
+}
+
 async function openQuiz() {
-  await press('Quiz de la leçon');
-  await screen.findByText('Score : 0/3');
+  await reachLessonEnd();
+  await press('Quiz');
+  await screen.findByRole('radio', { name: correctOptions[0] });
 }
 
 async function answer(question: number, correct = true) {
   await fireEvent.press(screen.getByRole('radio', { name: (correct ? correctOptions : incorrectOptions)[question - 1] }));
-  await press(`Valider la réponse ${question}`);
+  await screen.findByText(correct ? 'Bonne réponse' : 'Réponse incorrecte', { exact: true });
 }
 
-async function restartQuiz() {
+async function finishQuiz(answers: boolean[]) {
+  for (const [index, correct] of answers.entries()) {
+    await answer(index + 1, correct);
+    await press('Suivant');
+  }
+}
+
+test('lecture ACR exige une nouvelle fin de contenu à chaque ouverture sans complétion manuelle', async () => {
+  await downloadAndOpen();
+  expect(screen.queryByRole('button', { name: complete })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Quiz', disabled: true })).toBeTruthy();
+  await reachLessonEnd();
+  expect(screen.getByRole('button', { name: 'Quiz', disabled: false })).toBeTruthy();
+  await press('Fermer la leçon');
+  await press(saved);
+  expect(screen.getByRole('button', { name: 'Quiz', disabled: true })).toBeTruthy();
+  expect(mockRecords.has(progressKey)).toBe(false);
+});
+
+test('contenu tenant entièrement dans le lecteur permet immédiatement le quiz', async () => {
+  const lesson = { ...require('../public/courses/ai-200.fr.json').lessons[0], version: '1', content: 'Une courte leçon.' };
+  mockRecords.set('@beCertified/course-download/v1/acr-images-tags/fr', JSON.stringify(lesson));
+  await openRoute();
+  await press(saved);
+  await fireEvent(screen.getByLabelText('Contenu de la leçon'), 'layout', { nativeEvent: { layout: { height: 600, width: 350 } } });
+  await fireEvent(screen.getByLabelText('Contenu de la leçon'), 'contentSizeChange', 350, 200);
+  expect(screen.getByRole('button', { name: 'Quiz', disabled: false })).toBeTruthy();
+});
+
+test('une question modale sélectionne verrouille et explique immédiatement puis Suivant avance', async () => {
+  await downloadAndOpen();
+  await openQuiz();
+  expect(screen.queryByRole('radio', { name: correctOptions[1] })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Suivant', disabled: false })).toBeNull();
+  await answer(1);
+  expect(screen.getByText(/Le registre est monregistre\.azurecr\.io/)).toBeTruthy();
+  expect(screen.getByRole('radio', { name: correctOptions[0], checked: true, disabled: true })).toBeTruthy();
+  expect(screen.getByRole('radio', { name: incorrectOptions[0], disabled: true })).toBeTruthy();
+  await press('Suivant');
+  expect(screen.queryByRole('radio', { name: correctOptions[0] })).toBeNull();
+  expect(screen.getByRole('radio', { name: correctOptions[1], checked: false })).toBeTruthy();
+  expect(mockRecords.has(progressKey)).toBe(false);
+});
+
+test.each([[true, 2, 'completed'], [false, 1, 'incomplete']] as const)('résultat %s donne %s sur trois et recalcule progression %s', async (passes, score, state) => {
+  if (!passes) mockRecords.set(progressKey, 'completed');
+  await downloadAndOpen();
+  await openQuiz();
+  await finishQuiz([true, passes, false]);
+  await screen.findByText(`Score : ${score}/3`);
+  if (!passes) expect(await screen.findByText(/relire/i)).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Recommencer le quiz' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'J’ai relu la leçon' })).toBeNull();
+  await press('Fermer la leçon');
+  await press('Voir les leçons du cours AI-200');
+  expect(await screen.findByText(`Progression : ${passes ? 1 : 0}/1 leçon terminée`)).toBeTruthy();
+  if (passes) {
+    const row = screen.getByRole('button', { name: `${saved}, terminée` });
+    expect(StyleSheet.flatten(row.props.style).borderColor).toBe('#087A61');
+    expect(screen.getByText('✓  Terminée')).toBeTruthy();
+  } else expect(screen.queryByRole('button', { name: `${saved}, terminée` })).toBeNull();
+  expect(mockRecords.get(progressKey) === 'completed').toBe(state === 'completed');
+});
+
+test('tentative interrompue préserve validation et réouverture hors ligne repart vide à question un', async () => {
+  mockRecords.set(progressKey, 'completed');
+  await downloadAndOpen();
+  await openQuiz();
+  await answer(1, false);
+  await press('Suivant');
+  expect(mockRecords.get(progressKey)).toBe('completed');
   await cleanup();
   await openRoute('/explore');
   await press(saved);
-  await screen.findByText('Identifiant : acr-images-tags');
-  await press('Quiz de la leçon');
-}
-
-test('quiz hors ligne ouvre trois questions sans terminer la leçon et conserve une seule réponse avec explication', async () => {
-  await downloadAndOpen();
+  expect(screen.getByRole('button', { name: 'Quiz', disabled: true })).toBeTruthy();
   await openQuiz();
-  for (const name of correctOptions) expect(screen.getByRole('radio', { name })).toBeTruthy();
-  for (const question of [1, 2, 3]) expect(screen.getByRole('button', { name: `Valider la réponse ${question}` })).toBeTruthy();
-  await answer(1);
-  await screen.findByText('Score : 1/3');
-  expect(screen.getByText(/Le registre est monregistre\.azurecr\.io/)).toBeTruthy();
-  const submit = screen.queryByRole('button', { name: 'Valider la réponse 1' });
-  expect(submit === null || submit.props.accessibilityState?.disabled === true).toBe(true);
-  expect(screen.getByText('Score : 1/3')).toBeTruthy();
-  expect(mockRecords.has(progressKey)).toBe(false);
-  await restartQuiz();
-  await screen.findByText('Score : 1/3');
-  expect(screen.getByText(/Le registre est monregistre\.azurecr\.io/)).toBeTruthy();
-  expect(mockRecords.has(progressKey)).toBe(false);
+  expect(screen.getByRole('radio', { name: correctOptions[0], checked: false })).toBeTruthy();
+  expect(screen.queryAllByRole('radio', { checked: true })).toHaveLength(0);
+  expect(screen.queryByText('Réponse incorrecte', { exact: true })).toBeNull();
+  expect(mockRecords.get(progressKey)).toBe('completed');
 });
 
-test.each([
-  [true, true, false, 2],
-  [false, false, true, 1],
-  [true, true, true, 3],
-])('réponses %s %s %s donnent %s sur trois puis nouvel essai gratuit et indépendant', async (first, second, third, score) => {
+test.each([true, false])('échec de résultat %s conserve progression précédente puis réessaie même résultat', async passes => {
+  if (!passes) mockRecords.set(progressKey, 'completed');
   await downloadAndOpen();
   await openQuiz();
-  for (const [index, correct] of [first, second, third].entries()) await answer(index + 1, Boolean(correct));
-  await screen.findByText(`Score : ${score}/3`);
-  expect(screen.getByText(/Une étiquette peut être réaffectée/)).toBeTruthy();
-  expect(screen.getByText(/La commande affiche les étiquettes/)).toBeTruthy();
-  await press('Recommencer le quiz');
-  await screen.findByText('Score : 0/3');
-  expect(screen.queryByText(/Le registre est monregistre\.azurecr\.io/)).toBeNull();
-  for (const question of [1, 2, 3]) expect(screen.getByRole('button', { name: `Valider la réponse ${question}`, disabled: true })).toBeTruthy();
-  expect(mockRecords.has(progressKey)).toBe(false);
-});
-
-test('deux réponses dont une correcte reprennent hors ligne avec une question encore disponible', async () => {
-  await downloadAndOpen();
-  await openQuiz();
-  await answer(1);
-  await answer(2, false);
-  await restartQuiz();
-  await screen.findByText('Score : 1/3');
-  expect(screen.getByText(/Le registre est monregistre\.azurecr\.io/)).toBeTruthy();
-  expect(screen.getByText(/Une étiquette peut être réaffectée/)).toBeTruthy();
-  await answer(3);
-  await screen.findByText('Score : 2/3');
-});
-
-test('trois erreurs imposent même leçon et confirmation persistante avant nouvel essai', async () => {
-  await downloadAndOpen();
-  await openQuiz();
-  for (const question of [1, 2, 3]) await answer(question, false);
-  expect(screen.queryByRole('button', { name: 'Recommencer le quiz', disabled: false })).toBeNull();
-  await restartQuiz();
-  await screen.findByText('Score : 0/3');
-  expect(screen.queryByRole('button', { name: 'Recommencer le quiz', disabled: false })).toBeNull();
-  await press('Relire la leçon');
-  expect(await screen.findByText('Identifiant : acr-images-tags')).toBeTruthy();
-  expect(screen.getByLabelText('Commandes bash')).toBeTruthy();
-  await press('Quiz de la leçon');
-  expect(screen.queryByRole('button', { name: 'Recommencer le quiz', disabled: false })).toBeNull();
-  await press('Relire la leçon');
-  await press('J’ai relu la leçon');
-  await restartQuiz();
-  await press('Recommencer le quiz');
-  await screen.findByText('Score : 0/3');
-  await answer(1);
-  await screen.findByText('Score : 1/3');
-});
-
-test('échec de réponse conserve question et score puis réessai persiste une seule réponse', async () => {
-  await downloadAndOpen();
-  await openQuiz();
-  mockQuizWriteFails = true;
-  await answer(1);
-  await screen.findByText(quizError);
-  expect(screen.getByText('Score : 0/3')).toBeTruthy();
-  expect(screen.queryByText(/Le registre est monregistre\.azurecr\.io/)).toBeNull();
-  mockQuizWriteFails = false;
-  await press('Valider la réponse 1');
-  await screen.findByText('Score : 1/3');
-  expect(screen.queryByText(quizError)).toBeNull();
-  await restartQuiz();
-  await screen.findByText('Score : 1/3');
-  await answer(2);
-  await screen.findByText('Score : 2/3');
-});
-
-test('échecs de confirmation puis nouvel essai conservent verrou et tentative après redémarrage', async () => {
-  await downloadAndOpen();
-  await openQuiz();
-  for (const question of [1, 2, 3]) await answer(question, false);
-  await press('Relire la leçon');
-  mockQuizWriteFails = true;
-  await press('J’ai relu la leçon');
-  await screen.findByText(quizError);
-  await restartQuiz();
-  expect(screen.queryByRole('button', { name: 'Recommencer le quiz', disabled: false })).toBeNull();
-  mockQuizWriteFails = false;
-  await press('Relire la leçon');
-  await press('J’ai relu la leçon');
-  await restartQuiz();
-  mockQuizWriteFails = true;
-  await press('Recommencer le quiz');
-  await screen.findByText(quizError);
-  await restartQuiz();
-  expect(screen.getByText(/La commande affiche les étiquettes/)).toBeTruthy();
-  mockQuizWriteFails = false;
-  await press('Recommencer le quiz');
-  await screen.findByText('Score : 0/3');
-  expect(screen.queryByText(/La commande affiche les étiquettes/)).toBeNull();
+  mockProgressWriteFails = true;
+  await finishQuiz([true, passes, false]);
+  await screen.findByText('Impossible d’enregistrer la progression. Réessayez.');
+  expect(mockRecords.get(progressKey) === 'completed').toBe(!passes);
+  mockProgressWriteFails = false;
+  await press('Réessayer l’enregistrement du résultat');
+  await waitFor(() => expect(mockRecords.get(progressKey) === 'completed').toBe(passes));
+  expect(screen.queryByText('Impossible d’enregistrer la progression. Réessayez.')).toBeNull();
+  await cleanup();
+  await openRoute();
+  await press('Voir les leçons du cours AI-200');
+  expect(await screen.findByText(`Progression : ${passes ? 1 : 0}/1 leçon terminée`)).toBeTruthy();
 });
 
 test('ancienne version sans quiz reste lisible après mise à jour échouée puis obtient quiz par action explicite réussie', async () => {
@@ -543,9 +435,8 @@ test('simulation ACR hors ligne explique référence et deux choix corrects sans
   expect(screen.getByText(/Une étiquette peut être (déplacée|réaffectée)/)).toBeTruthy();
   expect(screen.getByText(/^Si v1.*(autre|différent).*contenu/)).toBeTruthy();
   await press('Retour à la leçon');
-  expect(screen.getByRole('button', { name: complete })).toBeTruthy();
-  await press('Quiz de la leçon');
-  expect(screen.getByText('Score : 1/3')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: complete })).toBeNull();
+  expect(mockRecords.has(progressKey)).toBe(false);
 });
 
 test('simulation ACR corrige référence et choix erronés puis réessai gratuit efface réponses et explications', async () => {
@@ -565,7 +456,7 @@ test('simulation ACR corrige référence et choix erronés puis réessai gratuit
   expect(screen.queryByText(/La référence.*monregistre\.azurecr\.io\/api:v2/)).toBeNull();
   expect(screen.queryByText(/Une étiquette peut être (déplacée|réaffectée)/)).toBeNull();
   await press('Retour à la leçon');
-  expect(screen.getByRole('button', { name: complete })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: complete })).toBeNull();
   await openQuiz();
 });
 
@@ -622,4 +513,69 @@ test('parcours signale la leçon terminée avec bordure verte coche et statut ac
   const row = screen.getByRole('button', { name: `${unsaved}, terminée` });
   expect(StyleSheet.flatten(row.props.style)).toMatchObject({ borderColor: '#087A61', borderWidth: 2 });
   expect(screen.getByText('✓  Terminée')).toBeTruthy();
+});
+
+
+test('seuil inclus valide exactement une réponse correcte sur deux sans changer la publication', async () => {
+  const published = require('../public/courses/ai-200.fr.json').lessons[0];
+  const lesson = { ...published, quiz: { ...published.quiz, questions: published.quiz.questions.slice(0, 2) } };
+  await renderRouter({ index: () => <LessonReaderModal result={{ status: 'opened', lesson }} closeReader={() => {}} openSource={async () => {}} sourceError={null} progressStore={lessonProgressStore} /> });
+  await openQuiz();
+  await finishQuiz([true, false]);
+  await screen.findByText('Score : 1/2');
+  await waitFor(() => expect(mockRecords.get(progressKey)).toBe('completed'));
+});
+
+
+test.each([false, true])('résultat en attente protège sa sauvegarde avec échec %s puis permet retour et reprise sûre', async fails => {
+  await downloadAndOpen();
+  await openQuiz();
+  let releaseWrite = () => {};
+  mockProgressWritePending = new Promise<void>(resolve => { releaseWrite = resolve; });
+  mockProgressWriteFails = fails;
+  await finishQuiz([true, true, false]);
+  await screen.findByText('Enregistrement de la progression…');
+  expect(screen.getByRole('button', { name: 'Fermer la leçon', disabled: true })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Retour à la leçon', disabled: true })).toBeTruthy();
+  await press('Fermer la leçon');
+  expect(screen.getByText('Enregistrement de la progression…')).toBeTruthy();
+  releaseWrite();
+  if (fails) {
+    await screen.findByText('Impossible d’enregistrer la progression. Réessayez.');
+    expect(mockRecords.has(progressKey)).toBe(false);
+    mockProgressWriteFails = false;
+    await press('Réessayer l’enregistrement du résultat');
+  }
+  await waitFor(() => expect(mockRecords.get(progressKey)).toBe('completed'));
+  await screen.findByRole('button', { name: 'Fermer la leçon', disabled: false });
+  await press('Fermer la leçon');
+  await cleanup();
+  await openRoute('/explore');
+  await press(saved);
+  expect(screen.getByLabelText('Commandes bash')).toBeTruthy();
+  await press('Fermer la leçon');
+  await cleanup();
+  await openRoute();
+  await press('Voir les leçons du cours AI-200');
+  expect(await screen.findByText('Progression : 1/1 leçon terminée')).toBeTruthy();
+});
+
+test('mise à jour de même identité préserve validation existante et autre leçon', async () => {
+  const previous = { ...require('../public/courses/ai-200.fr.json').lessons[0], content: 'Ancienne leçon en texte brut.', version: '1' };
+  mockRecords.set('@beCertified/course-download/v1/acr-images-tags/fr', JSON.stringify(previous));
+  mockRecords.set(progressKey, 'completed');
+  mockRecords.set('@beCertified/lesson-progress/v1/autre-lecon', 'completed');
+  await openRoute();
+  mockOnline = true;
+  await press('Cours disponible hors ligne. Mettre à jour le cours en français');
+  await waitFor(() => expect(JSON.parse(mockRecords.get('@beCertified/course-download/v1/acr-images-tags/fr')!).version).toBe('6'));
+  await cleanup();
+  mockOnline = false;
+  await openRoute();
+  await press('Voir les leçons du cours AI-200');
+  expect(await screen.findByText('Progression : 1/1 leçon terminée')).toBeTruthy();
+  await press(`${saved}, terminée`);
+  expect(screen.getByText('Version 6 · Vérifié le 2026-11-28')).toBeTruthy();
+  expect(mockRecords.get(progressKey)).toBe('completed');
+  expect(mockRecords.get('@beCertified/lesson-progress/v1/autre-lecon')).toBe('completed');
 });

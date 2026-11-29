@@ -17,7 +17,6 @@ import { useLearningScreen } from "./use-learning-screen";
 import { CourseHero } from "./course-hero";
 import { CourseCard } from "./course-card";
 import { LessonReaderModal } from "./lesson-reader-modal";
-import { lessonQuizAttemptStore } from "@/infrastructure/learning/lesson-quiz-attempt-store";
 import { useCourseProgress } from "./use-course-progress";
 import { lessonProgressStore } from "@/infrastructure/learning/lesson-progress-store";
 
@@ -170,7 +169,6 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
               openSource={openSource}
               sourceError={sourceError}
               progressStore={lessonProgressStore}
-              quizAttemptStore={lessonQuizAttemptStore}
             />
           )}
           <View className="flex-row gap-[12px] items-center py-[24px]">

@@ -61,10 +61,10 @@ test('téléchargement et progression persistent après redémarrage sans conten
   await expect(page.getByText('Progression : 0/1 leçon terminée', { exact: true })).toBeVisible();
   await session.context.route('**/courses/ai-200.fr.json', route => route.abort('internetdisconnected'));
   await lesson(page).click();
-  const complete = page.getByRole('button', { name: 'Marquer comme terminée', exact: true });
-  await expect(complete).toBeVisible();
-  await complete.click();
-  await expect(page.getByText('Leçon terminée', { exact: true })).toBeVisible();
+  await reachEnd(page);
+  await page.getByRole('button', { name: 'Quiz', exact: true }).click();
+  await answerQuiz(page);
+  await expect(page.getByText('Score : 2/3', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Fermer la leçon', exact: true }).click();
   await expect(page.getByText('Progression : 1/1 leçon terminée', { exact: true })).toBeVisible();
   await session.restart();
@@ -79,7 +79,6 @@ test('téléchargement et progression persistent après redémarrage sans conten
     return route.fallback();
   });
   await lesson(page).click();
-  await expect(page.getByText('Leçon terminée', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Repérer les étiquettes dans le portail Azure', exact: true, level: 2 })).toBeVisible();
   const screenshot = page.getByRole('img', { name: 'Liste des dépôts dans Azure Container Registry, avec le dépôt hello-world', exact: true });
   await screenshot.scrollIntoViewIfNeeded();
@@ -115,35 +114,101 @@ test('téléchargement et progression persistent après redémarrage sans conten
   }
 });
 
-test('réponse au quiz téléchargé reprend après redémarrage hors ligne', async ({ session }) => {
+async function reachEnd(page) {
+  const content = page.getByLabel('Contenu de la leçon', { exact: true });
+  await content.evaluate(element => { element.scrollTop = element.scrollHeight; });
+  await expect(page.getByRole('button', { name: 'Quiz', exact: true })).toBeEnabled();
+}
+
+async function answerQuiz(page, correct = [true, true, false]) {
+  const answers = [
+    ['Registre : monregistre.azurecr.io, dépôt : api, étiquette : v1', 'Registre : api, dépôt : monregistre.azurecr.io, étiquette : v1'],
+    ['L’empreinte (digest)', 'L’étiquette latest'],
+    ['Lister les étiquettes du dépôt api', 'Construire une image du dépôt api'],
+  ];
+  for (const [index, right] of correct.entries()) {
+    await page.getByRole('radio', { name: answers[index][right ? 0 : 1], exact: true }).check();
+    await page.getByRole('button', { name: 'Suivant', exact: true }).click();
+  }
+}
+
+test('quiz fixe lecture complète et redémarrage hors ligne repart à première question vide', async ({ session }) => {
   let page = await session.context.newPage();
   await page.goto('/');
   await download(page).click();
   await expect(updated(page)).toBeEnabled();
   await session.context.route('**/courses/ai-200.fr.json', route => route.abort('internetdisconnected'));
   await lesson(page).click();
-  await expect(page.getByRole('button', { name: 'Quiz de la leçon', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Quiz de la leçon', exact: true }).click();
+  const quiz = page.getByRole('button', { name: 'Quiz', exact: true });
+  await expect(quiz).toBeInViewport({ ratio: 1 });
+  await expect(quiz).toBeDisabled();
+  await page.getByRole('button', { name: 'S’entraîner', exact: true }).dispatchEvent('click');
+  await page.getByRole('button', { name: 'Retour à la leçon', exact: true }).click();
+  await expect(quiz).toBeDisabled();
+  const before = await quiz.boundingBox();
+  await reachEnd(page);
+  const after = await quiz.boundingBox();
+  expect(Math.abs(before.y - after.y)).toBeLessThan(2);
+  await quiz.click();
+  await expect(page.getByRole('heading', { name: publication.lessons[0].quiz.questions[0].prompt, exact: true })).toBeFocused();
   const reference = page.getByRole('radio', { name: 'Registre : monregistre.azurecr.io, dépôt : api, étiquette : v1', exact: true });
   await reference.focus();
+  await page.keyboard.press('Tab');
+  const alternate = page.getByRole('radio', { name: 'Registre : api, dépôt : monregistre.azurecr.io, étiquette : v1', exact: true });
+  await expect(alternate).toBeFocused();
+  await expect(page.getByRole('radio', { checked: true })).toHaveCount(0);
   await page.keyboard.press('Space');
-  await expect(reference).toBeChecked();
-  const swapped = page.getByRole('radio', { name: 'Registre : api, dépôt : monregistre.azurecr.io, étiquette : v1', exact: true });
-  await page.keyboard.press('ArrowRight');
-  await expect(swapped).toBeChecked();
-  await expect(reference).not.toBeChecked();
-  await page.keyboard.press('ArrowLeft');
-  await expect(reference).toBeChecked();
-  await expect(swapped).not.toBeChecked();
-  await page.getByRole('button', { name: 'Valider la réponse 1', exact: true }).click();
-  await expect(page.getByText('Score : 1/3', { exact: true })).toBeVisible();
+  await expect(alternate).toBeChecked();
+  await expect(alternate).toBeDisabled();
+  await expect(page.getByText('Réponse incorrecte', { exact: true })).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'L’empreinte (digest)', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Suivant', exact: true }).click();
+  await expect(page.getByRole('heading', { name: publication.lessons[0].quiz.questions[1].prompt, exact: true })).toBeFocused();
+  const digest = page.getByRole('radio', { name: 'L’empreinte (digest)', exact: true });
+  await digest.focus();
+  await page.keyboard.press('Enter');
+  await expect(digest).toBeChecked();
+  await expect(digest).toBeDisabled();
   await session.restart();
   await session.context.route('**/courses/ai-200.fr.json', route => route.abort('internetdisconnected'));
   page = await session.context.newPage();
   await page.goto('/explore');
   await lesson(page).click();
-  await page.getByRole('button', { name: 'Quiz de la leçon', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Quiz', exact: true })).toBeDisabled();
+  await reachEnd(page);
+  await page.getByRole('button', { name: 'Quiz', exact: true }).click();
+  await expect(page.getByRole('radio', { name: 'Registre : monregistre.azurecr.io, dépôt : api, étiquette : v1', exact: true })).not.toBeChecked();
+  await expect(page.getByRole('radio', { checked: true })).toHaveCount(0);
+  await expect(page.getByText('Bonne réponse', { exact: true })).toHaveCount(0);
+});
+
+test('quiz réussi puis échoué recalcule parcours et nouvelle ouverture exige lecture', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Voir les leçons du cours AI-200' }).click();
+  await download(page).click();
+  await expect(updated(page)).toBeEnabled();
+  await lesson(page).click();
+  await reachEnd(page);
+  await page.getByRole('button', { name: 'Quiz', exact: true }).click();
+  await answerQuiz(page);
+  await expect(page.getByText('Score : 2/3', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Recommencer le quiz', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Fermer la leçon', exact: true }).click();
+  await expect(page.getByText('Progression : 1/1 leçon terminée', { exact: true })).toBeVisible();
+  const completed = page.getByRole('button', { name: /^Images et étiquettes.*terminée$/ });
+  await expect(completed).toHaveCSS('border-color', 'rgb(8, 122, 97)');
+  await expect(page.getByText('✓  Terminée', { exact: true })).toBeVisible();
+  await completed.click();
+  await expect(page.getByRole('button', { name: 'Quiz', exact: true })).toBeDisabled();
+  await reachEnd(page);
+  await page.getByRole('button', { name: 'Quiz', exact: true }).click();
+  await expect(page.getByRole('radio', { checked: true })).toHaveCount(0);
+  await answerQuiz(page, [true, false, false]);
   await expect(page.getByText('Score : 1/3', { exact: true })).toBeVisible();
+  await expect(page.getByText(/relire/i)).toBeVisible();
+  await page.getByRole('button', { name: 'Fermer la leçon', exact: true }).click();
+  await expect(page.getByText('Progression : 0/1 leçon terminée', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Images et étiquettes.*terminée$/ })).toHaveCount(0);
 });
 
 test('simulation téléchargée redémarre hors ligne avec mêmes données et réponses vierges', async ({ session }) => {

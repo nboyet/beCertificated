@@ -14,12 +14,11 @@ import {
 } from "react-native";
 import type { OpenDownloadedLessonResult } from "@/application/learning/open-downloaded-lesson.use-case";
 import type { LessonProgressStore } from "@/application/learning/record-lesson-completion.use-case";
-import type { LessonQuizAttemptStore } from "@/application/learning/lesson-quiz-attempt";
 import { LessonPractice } from "./lesson-practice";
 import { LessonQuiz } from "./lesson-quiz";
 import { LessonCompletion } from "./lesson-completion";
 import { lessonCodeBlocks } from "./lesson-content";
-import { previewLessons } from "./lesson-preview";
+import { previewLessonId, previewLessons } from "./lesson-preview";
 
 export function LessonReaderModal({
   result,
@@ -27,21 +26,30 @@ export function LessonReaderModal({
   openSource,
   sourceError,
   progressStore,
-  quizAttemptStore,
 }: {
   result: OpenDownloadedLessonResult;
   closeReader: () => void;
   openSource: (link: string) => Promise<void>;
   sourceError: string | null;
   progressStore: LessonProgressStore;
-  quizAttemptStore: LessonQuizAttemptStore;
 }) {
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const heading = useRef<ComponentRef<typeof RNText>>(null);
   const [quizVisible, setQuizVisible] = useState(false);
   const [practiceVisible, setPracticeVisible] = useState(false);
+  const [reachedEnd, setReachedEnd] = useState(false);
+  const [attemptStarted, setAttemptStarted] = useState(false);
+  const [savingResult, setSavingResult] = useState(false);
+  const viewportHeight = useRef(0);
+  const contentHeight = useRef(0);
+  const readingLesson = !quizVisible && !practiceVisible;
+  function checkEnd(offset = 0) {
+    if (readingLesson && viewportHeight.current > 0 && contentHeight.current > 0 &&
+      offset + viewportHeight.current >= contentHeight.current - 1) setReachedEnd(true);
+  }
   useEffect(() => {
     scroll.current?.scrollTo({ y: 0, animated: false });
+    if (quizVisible) return;
     if (Platform.OS === "web") heading.current?.focus();
     else {
       const node = findNodeHandle(heading.current);
@@ -53,7 +61,7 @@ export function LessonReaderModal({
       transparent
       animationType="fade"
       visible
-      onRequestClose={closeReader}
+      onRequestClose={() => { if (!savingResult) closeReader(); }}
     >
       <View className="flex-1 justify-center items-center p-[20px] bg-[rgba(15,_35,_32,_0.55)]">
         <View
@@ -74,26 +82,34 @@ export function LessonReaderModal({
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Fermer la leçon"
+              disabled={savingResult}
+              accessibilityState={{ disabled: savingResult }}
               onPress={closeReader}
               className="min-h-[44px] justify-center"
             >
               <Text className="text-[#315D51] text-[12px]">Fermer ×</Text>
             </Pressable>
           </View>
-          <ScrollView ref={scroll} contentContainerClassName="gap-[12px]">
-            {result.status === "opened" && practiceVisible && result.lesson.practice ? (
+          <ScrollView ref={scroll} contentContainerClassName="gap-[12px]"
+            accessibilityLabel={readingLesson ? "Contenu de la leçon" : undefined}
+            onLayout={event => { if (!readingLesson) return; viewportHeight.current = event.nativeEvent.layout.height; checkEnd(); }}
+            onContentSizeChange={(_width, height) => { if (!readingLesson) return; contentHeight.current = height; checkEnd(); }}
+            onScroll={event => {
+              if (!readingLesson) return;
+              viewportHeight.current = event.nativeEvent.layoutMeasurement.height;
+              contentHeight.current = event.nativeEvent.contentSize.height;
+              checkEnd(event.nativeEvent.contentOffset.y);
+            }} scrollEventThrottle={16}>
+            {result.status === "opened" && quizVisible && result.lesson.quiz ? (
+              <LessonQuiz lessonId={result.lesson.id} quiz={result.lesson.quiz} progressStore={progressStore} onReturn={() => setQuizVisible(false)} onQuestionChange={() => scroll.current?.scrollTo({ y: 0, animated: false })} onSavingChange={setSavingResult} />
+            ) :
+             result.status === "opened" && practiceVisible && result.lesson.practice ? (
               <LessonPractice
                 practice={result.lesson.practice}
                 onReturn={() => setPracticeVisible(false)}
               />
             ) : result.status === "opened" ? (
-              <LessonQuiz
-                key={`${result.lesson.id}:${result.lesson.quiz?.revision ?? "legacy"}`}
-                lessonId={result.lesson.id}
-                quiz={result.lesson.quiz}
-                store={quizAttemptStore}
-                onViewChange={setQuizVisible}
-              >
+              <>
                 <Text
                   accessibilityRole="header"
                   className="text-[24px] tracking-[-0.6px] font-bold text-foreground"
@@ -162,11 +178,10 @@ export function LessonReaderModal({
                     l’exercice.
                   </Text>
                 )}
-                <LessonCompletion
-                  key={result.lesson.id}
-                  lessonId={result.lesson.id}
-                  progressStore={progressStore}
-                />
+                {result.lesson.id !== previewLessonId && (
+                  <LessonCompletion key={result.lesson.id} lessonId={result.lesson.id} progressStore={progressStore} />
+                )}
+                {!result.lesson.quiz && <Text>Mettez à jour le cours dans Leçons pour télécharger le quiz.</Text>}
                 <View className="gap-[6px] border-t-[1px] border-[#D1DDC9] pt-[15px]">
                   <Text className="text-muted-foreground text-[12px] leading-[19px]">
                     Version {result.lesson.version} · Vérifié le{" "}
@@ -197,13 +212,21 @@ export function LessonReaderModal({
                     </Text>
                   )}
                 </View>
-              </LessonQuiz>
+              </>
             ) : (
               <Text className="text-[#243E37] leading-[27px] text-[16px]">
                 Connectez-vous à Internet puis téléchargez le cours depuis Leçons pour lire cette leçon hors ligne.
               </Text>
             )}
           </ScrollView>
+          {result.status === "opened" && result.lesson.quiz && readingLesson && (
+            <Pressable accessibilityRole="button" accessibilityLabel="Quiz"
+              disabled={!reachedEnd || attemptStarted} accessibilityState={{ disabled: !reachedEnd || attemptStarted }}
+              onPress={() => { setAttemptStarted(true); setQuizVisible(true); }}
+              className="min-h-[44px] justify-center border-t-[1px] border-[#D1DDC9]">
+              <Text className={!reachedEnd || attemptStarted ? "text-muted-foreground font-bold" : "text-[#08766F] font-bold"}>Quiz</Text>
+            </Pressable>
+          )}
         </View>
       </View>
     </Modal>
