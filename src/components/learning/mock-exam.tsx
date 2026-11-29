@@ -4,8 +4,9 @@ import { Text } from '@/components/ui/text';
 import { createMockExam, type MockExamStore } from '@/application/learning/run-mock-exam.use-case';
 import type { LessonQuiz } from '@/domain/learning/entities/lesson-quiz';
 
-export function MockExam({ store, questions, close }: { store: MockExamStore; questions: LessonQuiz['questions']; close: () => void }) {
-  const [exam] = useState(() => createMockExam(store, questions));
+export function MockExam({ store, questions, full = false, close }: { store: MockExamStore; questions: LessonQuiz['questions']; full?: boolean; close: () => void }) {
+  const durationMinutes = full ? 60 : 12;
+  const [exam] = useState(() => createMockExam(store, questions, Date.now, durationMinutes));
   const [state, setState] = useState(exam.snapshot);
   const [clock, setClock] = useState(Date.now);
   const heading = useRef<ComponentRef<typeof RNText>>(null);
@@ -60,8 +61,8 @@ export function MockExam({ store, questions, close }: { store: MockExamStore; qu
         <Pressable accessibilityRole="button" accessibilityLabel="Retour au cours" disabled={state.busy} accessibilityState={{ disabled: state.busy }} onPress={() => { if (!exam.snapshot().busy) close(); }} className="min-h-[44px] justify-center">
           <Text className="text-[#08766F] font-bold">← Retour au cours</Text>
         </Pressable>
-        <Text ref={heading} tabIndex={-1} accessibilityRole="header" className="text-[32px] font-extrabold text-[#183332]">Examen blanc AI-200</Text>
-        <Text className="text-[15px] leading-[23px] text-[#657270]">Huit questions originales, deux par domaine.</Text>
+        <Text ref={heading} tabIndex={-1} accessibilityRole="header" className="text-[32px] font-extrabold text-[#183332]">{full ? 'Examen blanc complet AI-200' : 'Examen blanc AI-200'}</Text>
+        <Text className="text-[15px] leading-[23px] text-[#657270]">{full ? 'Quarante questions originales couvrant les 27 objectifs AI-200.' : 'Huit questions originales, deux par domaine.'}</Text>
         {!state.loaded && !state.error && <Text>Chargement de l’examen…</Text>}
         {state.loaded && (!state.attempt || result) && (
           <View className="gap-[12px]">
@@ -72,7 +73,7 @@ export function MockExam({ store, questions, close }: { store: MockExamStore; qu
             </Pressable>
             <View className="rounded-[8px] bg-[#F3E5CB] p-[12px] gap-[6px]">
               <Text>Le chronomètre continue même si vous fermez l’application.</Text>
-              <Text className="text-[12px]">Durée : 12 minutes. L’heure de l’appareil détermine le temps restant.</Text>
+              <Text className="text-[12px]">Durée : {durationMinutes} minutes. L’heure de l’appareil détermine le temps restant.</Text>
             </View>
             <Pressable accessibilityRole="button" accessibilityLabel="Commencer avec chrono" disabled={state.busy} accessibilityState={{ disabled: state.busy }} onPress={() => { scroll.current?.scrollTo({ y: 0, animated: false }); void exam.start(true); }} className={buttonClass}>
               <Text className="text-[#08766F] font-bold">Commencer avec chrono</Text>

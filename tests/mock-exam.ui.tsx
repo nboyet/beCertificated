@@ -39,11 +39,11 @@ async function press(name: string) {
   await fireEvent.press(screen.getByRole('button', { name }));
 }
 
-async function openExam() {
+async function openExam(full = false) {
   await renderRouter({ index: Lessons }, { initialUrl: '/' });
   await press('Voir les leçons du cours AI-200');
-  await press('Examen blanc');
-  await screen.findByText('Examen blanc AI-200');
+  await press(full ? 'Examen blanc complet' : 'Examen blanc');
+  await screen.findByText(full ? 'Examen blanc complet AI-200' : 'Examen blanc AI-200');
 }
 
 async function answer(question: number, option: number) {
@@ -169,4 +169,122 @@ test('échéance avec échec de sauvegarde bloque les choix et réessayer termin
   mockExamWriteFails = false;
   await press('Réessayer');
   expect(await screen.findByText('Score : 1/8')).toBeTruthy();
+});
+
+function fullQuestions(): typeof import('../src/infrastructure/learning/ai-200-full-mock').ai200FullMockQuestions {
+  return require('../src/infrastructure/learning/ai-200-full-mock').ai200FullMockQuestions;
+}
+
+async function fullAnswer(question: number, correctAnswer = true) {
+  const item = fullQuestions()[question];
+  const option = item.options.findIndex(choice => correctAnswer ? choice.id === item.correctOptionId : choice.id !== item.correctOptionId);
+  const offset = fullQuestions().slice(0, question).reduce((total, entry) => total + entry.options.length, 0);
+  await fireEvent.press(screen.getAllByRole('radio')[offset + option]);
+  await waitFor(() => expect(screen.getAllByRole('radio')[offset + option]).toBeChecked());
+}
+
+test('examen complet présente quarante questions originales couvrant les vingt-sept objectifs selon 10 12 9 9', async () => {
+  await openExam(true);
+  await press('Commencer sans chrono');
+  const questions = fullQuestions();
+  const catalog = require('../src/components/learning/ai-200-catalog.json') as { objective: string }[];
+  expect(questions).toHaveLength(40);
+  expect(new Set(questions.map(question => question.id)).size).toBe(40);
+  expect(new Set(questions.map(question => question.prompt)).size).toBe(40);
+  expect(new Set(questions.map(question => question.objectiveId))).toEqual(new Set(catalog.map(item => item.objective)));
+  expect(['C', 'D', 'I', 'S'].map(domain => questions.filter(question => question.objectiveId.startsWith(domain)).length)).toEqual([10, 12, 9, 9]);
+  expect(screen.getAllByRole('radio')).toHaveLength(fullQuestions().reduce((total, question) => total + question.options.length, 0));
+  for (const question of questions) {
+    expect(screen.getByText(question.prompt, { exact: false })).toBeTruthy();
+    expect(question.options.filter(option => option.id === question.correctOptionId)).toHaveLength(1);
+    expect(question.explanation.trim().length).toBeGreaterThan(0);
+    expect(screen.queryByText(question.explanation)).toBeNull();
+  }
+});
+
+test('examen complet trente bonnes cinq erreurs cinq absences donnent trente sur quarante avec corrections finales sans progression', async () => {
+  await openExam(true);
+  await press('Commencer sans chrono');
+  for (let index = 0; index < 35; index++) await fullAnswer(index, index < 30);
+  expect(screen.queryByText(/Score :/)).toBeNull();
+  expect(screen.queryByRole('header', { name: 'Corrections' })).toBeNull();
+  await press('Terminer l’examen');
+  expect(await screen.findByText('Score : 30/40')).toBeTruthy();
+  expect(screen.getByRole('header', { name: 'Corrections' })).toBeTruthy();
+  for (const question of fullQuestions()) expect(screen.getByText(question.explanation)).toBeTruthy();
+  expect([...mockExamRecords.keys()].filter(key => key.includes('lesson-progress'))).toHaveLength(0);
+  await press('Retour au cours');
+  expect(screen.getByText('Progression : 0/28 leçons terminées')).toBeTruthy();
+});
+
+test('examen complet redémarre hors ligne à dix heures quinze avec quarante-cinq minutes et termine une seule fois à onze heures', async () => {
+  await openExam(true);
+  await press('Commencer avec chrono');
+  expect(await screen.findByText('Temps restant : 60:00')).toBeTruthy();
+  await fullAnswer(0);
+  await cleanup();
+  time('10:15');
+  await openExam(true);
+  expect(await screen.findByText('Temps restant : 45:00')).toBeTruthy();
+  expect(screen.getAllByRole('radio')[fullQuestions()[0].options.findIndex(option => option.id === fullQuestions()[0].correctOptionId)]).toBeChecked();
+  await cleanup();
+  time('11:00');
+  await openExam(true);
+  expect(await screen.findByText('Score : 1/40')).toBeTruthy();
+  const result = mockExamRecords.get('@beCertified/ai-200-full-mock/v1');
+  await cleanup();
+  await openExam(true);
+  expect(await screen.findByText('Score : 1/40')).toBeTruthy();
+  expect(mockExamRecords.get('@beCertified/ai-200-full-mock/v1')).toBe(result);
+});
+
+test('examen complet sans chrono reste modifiable après une heure et préserve la tentative courte historique', async () => {
+  await openExam();
+  await press('Commencer sans chrono');
+  await answer(1, correct[0]);
+  const short = mockExamRecords.get('@beCertified/ai-200-mock/v1');
+  await cleanup();
+  await openExam(true);
+  await press('Commencer sans chrono');
+  await fullAnswer(0, false);
+  await cleanup();
+  time('11:01');
+  await openExam(true);
+  expect(screen.queryByText(/Score :/)).toBeNull();
+  await fullAnswer(0);
+  await press('Terminer l’examen');
+  expect(await screen.findByText('Score : 1/40')).toBeTruthy();
+  expect(mockExamRecords.get('@beCertified/ai-200-mock/v1')).toBe(short);
+  await cleanup();
+  await openExam();
+  expect(screen.queryByText(/Score :/)).toBeNull();
+  expect(screen.getAllByRole('radio')[correct[0]]).toBeChecked();
+});
+
+test.each(['départ', 'réponse', 'résultat', 'échéance'])('examen complet échec de sauvegarde %s conserve état accepté et permet réessayer', async stage => {
+  await openExam(true);
+  if (stage !== 'départ') await press(stage === 'échéance' ? 'Commencer avec chrono' : 'Commencer sans chrono');
+  if (stage === 'résultat' || stage === 'échéance') await fullAnswer(0);
+  const previous = mockExamRecords.get('@beCertified/ai-200-full-mock/v1');
+  mockExamWriteFails = true;
+  if (stage === 'départ') await press('Commencer sans chrono');
+  if (stage === 'réponse') await fireEvent.press(screen.getAllByRole('radio')[0]);
+  if (stage === 'résultat') await press('Terminer l’examen');
+  if (stage === 'échéance') {
+    await cleanup();
+    time('11:01');
+    await openExam(true);
+  }
+  expect(await screen.findByRole('alert')).toBeTruthy();
+  expect(mockExamRecords.get('@beCertified/ai-200-full-mock/v1')).toBe(previous);
+  expect(screen.queryByText(/Score :/)).toBeNull();
+  if (stage === 'échéance') expect(screen.queryByRole('radio', { disabled: false })).toBeNull();
+  mockExamWriteFails = false;
+  await press('Réessayer');
+  await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+  if (stage === 'résultat' || stage === 'échéance') expect(await screen.findByText('Score : 1/40')).toBeTruthy();
+  else {
+    expect(screen.getAllByRole('radio')).toHaveLength(fullQuestions().reduce((total, question) => total + question.options.length, 0));
+    if (stage === 'réponse') expect(screen.getAllByRole('radio')[0]).toBeChecked();
+  }
 });

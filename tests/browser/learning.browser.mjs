@@ -346,3 +346,31 @@ test('examen hors ligne conserve réponses et échéance après redémarrage pui
   await page.clock.fastForward(8 * 60 * 1000);
   await expect(page.getByText('Score : 1/8', { exact: true })).toBeVisible();
 });
+
+test('examen complet hors ligne reprend réponses et échéance après redémarrage puis termine à échéance', async ({ session }) => {
+  let page = await session.context.newPage();
+  await page.clock.install({ time: new Date('2026-11-29T09:59:00Z') });
+  await page.clock.pauseAt(new Date('2026-11-29T10:00:00Z'));
+  await session.context.route('**/courses/ai-200.fr.json', route => route.abort('internetdisconnected'));
+  await page.goto('/');
+  await expect(download(page)).toBeEnabled();
+  await page.getByRole('button', { name: 'Voir les leçons du cours AI-200' }).click();
+  await expect(page.getByRole('button', { name: 'Examen blanc complet', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Examen blanc complet', exact: true }).click();
+  await page.getByRole('button', { name: 'Commencer avec chrono', exact: true }).click();
+  await expect(page.getByText('Temps restant : 60:00', { exact: true })).toBeVisible();
+  await page.getByRole('radiogroup', { name: /^Question 1\b/ }).getByRole('radio').first().check();
+  await session.restart();
+  await session.context.route('**/courses/ai-200.fr.json', route => route.abort('internetdisconnected'));
+  page = await session.context.newPage();
+  await page.clock.install({ time: new Date('2026-11-29T10:14:00Z') });
+  await page.clock.pauseAt(new Date('2026-11-29T10:15:00Z'));
+  await page.goto('/');
+  await expect(download(page)).toBeEnabled();
+  await page.getByRole('button', { name: 'Voir les leçons du cours AI-200' }).click();
+  await page.getByRole('button', { name: 'Examen blanc complet', exact: true }).click();
+  await expect(page.getByText('Temps restant : 45:00', { exact: true })).toBeVisible();
+  await expect(page.getByRole('radiogroup', { name: /^Question 1\b/ }).getByRole('radio').first()).toBeChecked();
+  await page.clock.fastForward(45 * 60 * 1000);
+  await expect(page.getByRole('heading', { name: 'Corrections', exact: true })).toBeVisible();
+});

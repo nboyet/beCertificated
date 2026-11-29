@@ -6,7 +6,7 @@ export interface MockExamStore {
   write(attempt: MockExamAttempt): Promise<void>;
 }
 
-export function createMockExam(store: MockExamStore, questions: LessonQuiz['questions'], now: () => number = Date.now) {
+export function createMockExam(store: MockExamStore, questions: LessonQuiz['questions'], now: () => number = Date.now, durationMinutes = 12) {
   let attempt: MockExamAttempt | null = null;
   let loaded = false;
   let busy = false;
@@ -71,7 +71,7 @@ export function createMockExam(store: MockExamStore, questions: LessonQuiz['ques
     async start(timed: boolean) {
       await perform(async () => {
         if (!loaded || (attempt && !attempt.result)) return;
-        await save({ answers: questions.map(() => null), deadline: timed ? now() + 12 * 60_000 : null, result: null });
+        await save({ answers: questions.map(() => null), deadline: timed ? now() + durationMinutes * 60_000 : null, result: null });
       });
       await checkExpiry();
     },

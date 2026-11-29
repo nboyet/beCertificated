@@ -19,7 +19,8 @@ import { CourseCard } from "./course-card";
 import { LessonReaderModal } from "./lesson-reader-modal";
 import { useCourseProgress } from "./use-course-progress";
 import { lessonProgressStore } from "@/infrastructure/learning/lesson-progress-store";
-import { mockExamStore } from "@/infrastructure/learning/mock-exam-store";
+import { fullMockExamStore, mockExamStore } from "@/infrastructure/learning/mock-exam-store";
+import { ai200FullMockQuestions } from "@/infrastructure/learning/ai-200-full-mock";
 import { ai200MockQuestions } from "@/infrastructure/learning/ai-200-mock";
 import { MockExam } from "./mock-exam";
 
@@ -30,7 +31,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
   const focusPending = useRef(false);
   const pageHeading = useRef<ComponentRef<typeof RNText>>(null);
   const [coursePage, setCoursePage] = useState(false);
-  const [examPage, setExamPage] = useState(false);
+  const [examPage, setExamPage] = useState<"short" | "full" | null>(null);
   const { width } = useWindowDimensions();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -71,7 +72,12 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
   }
   if (examPage) return (
     <SafeAreaView className="flex-1 bg-background" edges={["top", "left", "right"]}>
-      <MockExam store={mockExamStore} questions={ai200MockQuestions} close={() => { focusPending.current = true; setExamPage(false); }} />
+      <MockExam
+        store={examPage === "full" ? fullMockExamStore : mockExamStore}
+        questions={examPage === "full" ? ai200FullMockQuestions : ai200MockQuestions}
+        full={examPage === "full"}
+        close={() => { focusPending.current = true; setExamPage(null); }}
+      />
     </SafeAreaView>
   );
   return (
@@ -131,8 +137,11 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
               <Pressable accessibilityRole="button" accessibilityLabel="Retour" onPress={() => showCourse(false)} className="min-h-[44px] justify-center">
                 <Text>← Retour</Text>
               </Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel="Examen blanc" onPress={() => setExamPage(true)} className="min-h-[44px] justify-center">
-                <Text className="text-[#08766F] font-bold">Examen blanc</Text>
+              <Pressable accessibilityRole="button" accessibilityLabel="Examen blanc" accessibilityHint="8 questions, chronomètre facultatif de 12 minutes" onPress={() => setExamPage("short")} className="min-h-[44px] justify-center">
+                <Text className="text-[#08766F] font-bold">Examen blanc · 8 questions</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel="Examen blanc complet" accessibilityHint="40 questions, chronomètre facultatif de 60 minutes" onPress={() => setExamPage("full")} className="min-h-[44px] justify-center">
+                <Text className="text-[#08766F] font-bold">Examen blanc complet · 40 questions</Text>
               </Pressable>
               {progress.completed !== null ? (
                 <Text accessibilityLiveRegion="polite">{`Progression : ${progress.completed.length}/${rows.length} leçon${rows.length > 1 ? "s" : ""} terminée${rows.length > 1 ? "s" : ""}`}</Text>
