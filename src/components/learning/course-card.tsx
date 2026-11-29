@@ -37,7 +37,7 @@ export function CourseCard({
           </Text>
           <Text className="text-muted-foreground text-[12px] leading-[19px]">
             {downloads
-              ? `${savedCount} leçon enregistrée · français`
+              ? `${savedCount} leçon${savedCount > 1 ? "s" : ""} enregistrée${savedCount > 1 ? "s" : ""} · français`
               : "Toutes les leçons publiées sont accessibles"}
           </Text>
         </View>

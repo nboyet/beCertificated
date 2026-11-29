@@ -13,7 +13,7 @@ import {
   previewCourseId,
   previewDownloads,
   previewLessons,
-  previewSource,
+  createPreviewSource,
   unlockedIds,
 } from "./lesson-preview";
 
@@ -75,7 +75,7 @@ export function useLearningScreen(downloads: boolean) {
       const outcome = await saveCourseOffline(previewCourseId, locale, {
         refresh: courseSaved,
         access: previewAccess,
-        source: previewSource,
+        source: createPreviewSource(),
         downloads: previewDownloads,
       });
       await refresh();

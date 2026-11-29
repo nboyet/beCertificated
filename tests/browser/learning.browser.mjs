@@ -39,7 +39,7 @@ test('carte ouvre page parcours et retour dans même onglet', async ({ page, con
   const heading = page.getByRole('heading', { name: 'Votre parcours AI-200', exact: true });
   await expect(heading).toBeFocused();
   await expect(heading).toBeInViewport({ ratio: 1 });
-  await expect(page.getByText('Progression : 0/1 leçon terminée', { exact: true })).toBeVisible();
+  await expect(page.getByText('Progression : 0/28 leçons terminées', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Voir les leçons du cours AI-200' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Retour', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Voir les leçons du cours AI-200' })).toBeVisible();
@@ -52,13 +52,13 @@ test('téléchargement et progression persistent après redémarrage sans conten
   let page = await session.context.newPage();
   await page.goto('/');
   await page.getByRole('button', { name: 'Voir les leçons du cours AI-200' }).click();
-  await session.context.route('**/courses/ai-200.fr.json', route => route.fulfill({ json: versionFive }));
+  await session.context.route('**/courses/ai-200.fr.json', route => route.fulfill({ json: { ...publication, lessons: [versionFive.lessons[0], ...publication.lessons.slice(1)] } }));
   await download(page).click();
   await expect(updated(page)).toBeEnabled();
   await session.context.unroute('**/courses/ai-200.fr.json');
   await updated(page).click();
   await expect(updated(page)).toBeEnabled();
-  await expect(page.getByText('Progression : 0/1 leçon terminée', { exact: true })).toBeVisible();
+  await expect(page.getByText('Progression : 0/28 leçons terminées', { exact: true })).toBeVisible();
   await session.context.route('**/courses/ai-200.fr.json', route => route.abort('internetdisconnected'));
   await lesson(page).click();
   await reachEnd(page);
@@ -66,14 +66,14 @@ test('téléchargement et progression persistent après redémarrage sans conten
   await answerQuiz(page);
   await expect(page.getByText('Score : 2/3', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Fermer la leçon', exact: true }).click();
-  await expect(page.getByText('Progression : 1/1 leçon terminée', { exact: true })).toBeVisible();
+  await expect(page.getByText('Progression : 1/28 leçons terminées', { exact: true })).toBeVisible();
   await session.restart();
   await session.context.route('**/courses/ai-200.fr.json', route => route.abort('internetdisconnected'));
   page = await session.context.newPage();
   await page.goto('/');
   await expect(updated(page)).toBeEnabled();
   await page.getByRole('button', { name: 'Voir les leçons du cours AI-200' }).click();
-  await expect(page.getByText('Progression : 1/1 leçon terminée', { exact: true })).toBeVisible();
+  await expect(page.getByText('Progression : 1/28 leçons terminées', { exact: true })).toBeVisible();
   await session.context.route('**/*', route => {
     if (route.request().resourceType() === 'image' && new URL(route.request().url()).origin !== new URL(page.url()).origin) return route.abort('internetdisconnected');
     return route.fallback();
@@ -194,7 +194,7 @@ test('quiz réussi puis échoué recalcule parcours et nouvelle ouverture exige 
   await expect(page.getByText('Score : 2/3', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Recommencer le quiz', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Fermer la leçon', exact: true }).click();
-  await expect(page.getByText('Progression : 1/1 leçon terminée', { exact: true })).toBeVisible();
+  await expect(page.getByText('Progression : 1/28 leçons terminées', { exact: true })).toBeVisible();
   const completed = page.getByRole('button', { name: /^Images et étiquettes.*terminée$/ });
   await expect(completed).toHaveCSS('border-color', 'rgb(8, 122, 97)');
   await expect(page.getByText('✓  Terminée', { exact: true })).toBeVisible();
@@ -207,7 +207,7 @@ test('quiz réussi puis échoué recalcule parcours et nouvelle ouverture exige 
   await expect(page.getByText('Score : 1/3', { exact: true })).toBeVisible();
   await expect(page.getByText(/relire/i)).toBeVisible();
   await page.getByRole('button', { name: 'Fermer la leçon', exact: true }).click();
-  await expect(page.getByText('Progression : 0/1 leçon terminée', { exact: true })).toBeVisible();
+  await expect(page.getByText('Progression : 0/28 leçons terminées', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Images et étiquettes.*terminée$/ })).toHaveCount(0);
 });
 
@@ -271,4 +271,50 @@ test('sources clavier et redémarrage hors ligne conservent liens et quiz access
   await sources().click();
   await expect(page.getByRole('link', { name: /^Source Microsoft/ })).toHaveCount(publication.lessons[0].sourceLinks.length);
   for (const link of publication.lessons[0].sourceLinks) await expect(page.getByRole('link', { name: `Source Microsoft : ${link}`, exact: true })).toHaveText(`${link} ↗`);
+});
+
+
+test('nouvelle leçon code hors Bash quiz et total publié persistent après redémarrage hors ligne', async ({ session }) => {
+  expect(publication.lessons).toHaveLength(28);
+  const item = publication.lessons.slice(1).find(lesson => /```(?:yaml|python|sql|kql)\n/.test(lesson.content));
+  expect(item).toBeTruthy();
+  const catalog = JSON.parse(await readFile(new URL('../../src/components/learning/ai-200-catalog.json', import.meta.url)));
+  const title = catalog.find(lesson => lesson.id === item.id).title;
+  const [, language, code] = item.content.match(/```(yaml|python|sql|kql)\n([\s\S]*?)\n```/);
+  let page = await session.context.newPage();
+  await page.goto('/');
+  await download(page).click();
+  await expect(updated(page)).toBeEnabled();
+  await session.restart();
+  await session.context.route('**/courses/ai-200.fr.json', route => route.abort('internetdisconnected'));
+  page = await session.context.newPage();
+  await page.goto('/');
+  await expect(updated(page)).toBeEnabled();
+  await page.getByRole('button', { name: 'Voir les leçons du cours AI-200' }).click();
+  await expect(page.getByText('Progression : 0/28 leçons terminées', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: `${title}, FR, disponible hors ligne`, exact: true }).click();
+  expect(await page.getByLabel(`Commandes ${language}`, { exact: true }).textContent()).toBe(code);
+  await reachEnd(page);
+  await page.getByRole('button', { name: 'Quiz', exact: true }).click();
+  for (const question of item.quiz.questions) {
+    await page.getByRole('radio', { name: question.options.find(option => option.id === question.correctOptionId).label, exact: true }).click();
+    await expect(page.getByText(question.explanation, { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Suivant', exact: true }).click();
+  }
+  await expect(page.getByText('Score : 3/3', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Fermer la leçon', exact: true }).click();
+  await expect(page.getByText('Progression : 1/28 leçons terminées', { exact: true })).toBeVisible();
+  await session.restart();
+  await session.context.route('**/courses/ai-200.fr.json', route => route.abort('internetdisconnected'));
+  page = await session.context.newPage();
+  await page.goto('/');
+  await expect(updated(page)).toBeEnabled();
+  await page.getByRole('button', { name: 'Voir les leçons du cours AI-200' }).click();
+  await expect(page.getByText('Progression : 1/28 leçons terminées', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: `${title}, FR, disponible hors ligne, terminée`, exact: true }).click();
+  await reachEnd(page);
+  await page.getByRole('button', { name: 'Quiz', exact: true }).click();
+  await expect(page.getByText('Question 1/3', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: item.quiz.questions[0].prompt, exact: true })).toBeVisible();
+  await expect(page.getByRole('radio', { checked: true })).toHaveCount(0);
 });

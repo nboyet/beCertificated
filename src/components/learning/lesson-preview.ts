@@ -1,3 +1,4 @@
+import catalog from './ai-200-catalog.json';
 import { lessonCodeBlocks } from './lesson-content';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
@@ -12,9 +13,7 @@ import { LessonDownloadStatus } from '@/domain/learning/value-objects/lesson-dow
 
 export const previewLessonId = 'acr-images-tags';
 export const previewCourseId = 'ai-200';
-export const previewLessons = [
-  { id: previewLessonId, title: 'Images et étiquettes dans Azure Container Registry' },
-] as const;
+export const previewLessons = catalog;
 export const unlockedIds: readonly string[] = previewLessons.map(lesson => lesson.id);
 export const previewAccess: CourseAccessReader = {
   async listUnlockedLessonIds(courseId) {
@@ -39,12 +38,16 @@ function validLesson(value: unknown): Lesson | undefined {
     .filter((_, index) => index % 2 === 0)
     .flatMap(block => block.split(/\n\n/u))
     .filter(paragraph => paragraph === '[[screenshot]]').length;
+  const acr = lesson.id === previewLessonId;
+  const predictableFences = lesson.content.split(lessonCodeBlocks).every((block, index) =>
+    index % 2 === 1 ? /^```[a-z][a-z0-9-]*\n(?:(?!```)[\s\S])+\n```$/u.test(block) : !block.includes('```'),
+  );
   return unlockedIds.includes(lesson.id) && lesson.locale === 'fr' &&
-    lesson.content.trim().length > 0 && (!['2', '3', '4', '5', '6'].includes(lesson.version) || completeExamples) &&
-    (!['3', '4', '5', '6'].includes(lesson.version) || (lesson.quiz !== undefined && lesson.quiz.questions.length === 3)) &&
-    (!['4', '5', '6'].includes(lesson.version) || lesson.practice !== undefined) &&
+    lesson.content.trim().length > 0 && (acr || predictableFences) && (!acr || !['2', '3', '4', '5', '6'].includes(lesson.version) || completeExamples) &&
+    ((acr && !['3', '4', '5', '6'].includes(lesson.version)) || (lesson.quiz !== undefined && lesson.quiz.questions.length === 3)) &&
+    (!acr || !['4', '5', '6'].includes(lesson.version) || lesson.practice !== undefined) &&
     (!lesson.screenshot || approvedScreenshot(lesson.screenshot.pngBase64)) &&
-    (lesson.version !== '6' || (lesson.screenshot !== undefined && screenshotMarkers === 1)) &&
+    (!acr || lesson.version !== '6' || (lesson.screenshot !== undefined && screenshotMarkers === 1)) &&
     lesson.version.trim().length > 0 && /^\d{4}-\d{2}-\d{2}$/.test(lesson.verifiedOn) &&
     lesson.sourceLinks.length > 0 && lesson.sourceLinks.every(link => {
       try {
@@ -56,9 +59,9 @@ function validLesson(value: unknown): Lesson | undefined {
     })
     ? lesson : undefined;
 }
-export const previewSource: LessonSource = {
-  async fetch(id, locale) {
-    if (!unlockedIds.includes(id) || locale !== 'fr') return undefined;
+export function createPreviewSource(): LessonSource {
+  let publication: Promise<readonly Lesson[] | undefined> | undefined;
+  async function load(): Promise<readonly Lesson[] | undefined> {
     const configured = process.env.EXPO_PUBLIC_CONTENT_ORIGIN;
     const host = Constants.expoConfig?.hostUri;
     const origin = configured ?? (Platform.OS === 'web' ? window.location.origin : __DEV__ && host ? `http://${host}` : undefined);
@@ -70,13 +73,21 @@ export const previewSource: LessonSource = {
       const payload: unknown = await response.json();
       if (!payload || typeof payload !== 'object' || !('lessons' in payload) || !Array.isArray(payload.lessons)) return undefined;
       const lessons = payload.lessons.map(validLesson);
-      if (lessons.length !== unlockedIds.length || lessons.some(lesson => !lesson)) return undefined;
-      return lessons.find(lesson => lesson?.id === id && lesson.locale === locale);
+      if (lessons.length !== unlockedIds.length || !lessons.every((lesson): lesson is Lesson => lesson !== undefined) ||
+        new Set(lessons.map(lesson => lesson.id)).size !== unlockedIds.length) return undefined;
+      return lessons;
     } catch {
       return undefined;
     }
-  },
-};
+  }
+  return {
+    async fetch(id, locale) {
+      if (!unlockedIds.includes(id) || locale !== 'fr') return undefined;
+      publication ??= load();
+      return (await publication)?.find(lesson => lesson.id === id && lesson.locale === locale);
+    },
+  };
+}
 const storagePrefix = '@beCertified/course-download/v1/';
 const storageKey = (id: string, locale: LessonLocale) => `${storagePrefix}${encodeURIComponent(id)}/${locale}`;
 export const previewDownloads: DownloadedLessonReader & DownloadedLessonWriter = {

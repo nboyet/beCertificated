@@ -1,3 +1,4 @@
+import type { Lesson } from '../src/domain/learning/entities/lesson';
 import { Linking, StyleSheet } from 'react-native';
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
 import { cleanup, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
@@ -13,6 +14,7 @@ let mockSourceFails = false;
 const mockOpenedSources: string[] = [];
 let mockInvalidContent = false;
 let mockWriteFails = false;
+let mockWriteLimit = Infinity;
 let mockContentDamage = '';
 let mockVersionSix = false;
 let mockProgressWriteFails = false;
@@ -27,6 +29,7 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
       return mockRecords.get(key) ?? null;
     },
     setItem: async (key: string, value: string) => {
+      if (key.startsWith('@beCertified/course-download/v1/') && [...mockRecords.keys()].filter(item => item.startsWith('@beCertified/course-download/v1/')).length >= mockWriteLimit) throw new Error('Download interrupted');
       if (mockWriteFails) throw new Error('Storage interrupted');
       if (key.startsWith('@beCertified/lesson-progress/v1/')) {
         await mockProgressWritePending;
@@ -45,6 +48,7 @@ beforeEach(() => {
   mockOnline = false;
   mockInvalidContent = false;
   mockWriteFails = false;
+  mockWriteLimit = Infinity;
   mockProgressWriteFails = false;
   mockProgressReadFails = false;
   mockProgressWritePending = undefined;
@@ -54,8 +58,9 @@ beforeEach(() => {
   globalThis.fetch = async (url) => {
     if (url !== "https://content.becertified.test/courses/ai-200.fr.json") throw new Error("Unknown content URL");
     if (!mockOnline) throw new Error('Offline');
-    const publication = JSON.parse(JSON.stringify(mockVersionSix ? require('./fixtures/ai-200.fr.v5.json') : require('../public/courses/ai-200.fr.json')));
+    const publication = JSON.parse(JSON.stringify(require('../public/courses/ai-200.fr.json')));
     if (mockVersionSix) {
+      publication.lessons[0] = JSON.parse(JSON.stringify(require('./fixtures/ai-200.fr.v5.json').lessons[0]));
       publication.lessons[0].version = '6';
       publication.lessons[0].content = '## Repérer les étiquettes dans le portail Azure\n\n**Une étiquette peut être réaffectée.**\n\n[[screenshot]]\n\n' + publication.lessons[0].content;
       publication.lessons[0].screenshot = {
@@ -74,6 +79,8 @@ beforeEach(() => {
       if (mockContentDamage === 'alternative absente') publication.lessons[0].screenshot.alt = '';
       if (mockContentDamage === 'légende absente') publication.lessons[0].screenshot.caption = '';
     }
+    if (mockContentDamage === 'source externe') publication.lessons[1].sourceLinks = ['https://example.com/lesson'];
+    if (mockContentDamage === 'identité dupliquée') publication.lessons[1] = publication.lessons[0];
     if (mockContentDamage === 'exercice absent') delete publication.lessons[0].practice;
     if (mockContentDamage === 'quiz absent') delete publication.lessons[0].quiz;
     if (mockContentDamage === 'réponse correcte inconnue') {
@@ -100,6 +107,14 @@ async function press(name: string) {
 const unsaved = 'Images et étiquettes dans Azure Container Registry, FR, non téléchargée';
 const saved = 'Images et étiquettes dans Azure Container Registry, FR, disponible hors ligne';
 const save = 'Télécharger le cours en français';
+
+function seedRemainingDownloads() {
+  const publication: { lessons: Lesson[] } = require('../public/courses/ai-200.fr.json');
+  for (const lesson of publication.lessons.slice(1)) {
+    mockRecords.set(`@beCertified/course-download/v1/${lesson.id}/fr`, JSON.stringify(lesson));
+  }
+}
+
 
 test('première ouverture hors ligne demande une connexion en français sans verrou ni connexion au compte', async () => {
   await openRoute();
@@ -165,7 +180,7 @@ test.each(['réseau', 'contenu', 'stockage'])('échec %s permet de réessayer sa
   mockInvalidContent = failure === 'contenu';
   mockWriteFails = failure === 'stockage';
   await openRoute();
-  await press(save);
+  await fireEvent.press(screen.getByRole('button', { name: /(?:Télécharger|Mettre à jour) le cours en français/ }));
   expect(await screen.findByText('Téléchargement interrompu. Les leçons enregistrées sont conservées. Réessayez pour terminer.')).toBeTruthy();
   expect(screen.queryByRole('button', { name: /^Cours disponible/ })).toBeNull();
   await press(unsaved);
@@ -183,6 +198,7 @@ test.each([
   ...['réseau', 'contenu', 'stockage', 'code absent', 'code coupé', 'fermeture bash absente', 'quiz absent', 'réponse correcte inconnue', 'exercice absent'].map(failure => [failure, '1']),
   ['réseau', '4'],
 ])('mise à jour après échec %s conserve version %s puis remplace au nouvel essai', async (failure, version) => {
+  seedRemainingDownloads();
   const previous = version === '4' ? require('./fixtures/ai-200.fr.v4.json').lessons[0] : { ...require('./fixtures/ai-200.fr.v4.json').lessons[0], content: 'Ancienne leçon en texte brut.', version: '1', verifiedOn: '2026-11-22', sourceLinks: ['https://learn.microsoft.com/en-us/azure/container-registry/container-registry-concepts'] };
   mockRecords.set('@beCertified/course-download/v1/acr-images-tags/fr', JSON.stringify(previous));
   await openRoute();
@@ -210,7 +226,7 @@ test.each([
   mockContentDamage = '';
   await openRoute();
   await press('Cours disponible hors ligne. Mettre à jour le cours en français');
-  await waitFor(() => expect(JSON.parse([...mockRecords.values()][0]).version).toBe('6'));
+  await waitFor(() => expect(JSON.parse(mockRecords.get('@beCertified/course-download/v1/acr-images-tags/fr')!).version).toBe('6'));
   await cleanup();
   mockOnline = false;
   await openRoute('/explore');
@@ -234,6 +250,7 @@ test.each([
 });
 
 test.each(['réseau', 'stockage', 'capture absente', 'capture corrompue', 'PNG tronqué', 'PNG modifié', 'en-tête PNG invalide', 'repère absent', 'repère dupliqué', 'repère dans code', 'alternative absente', 'légende absente'])('mise à jour v6 après échec %s conserve v5 lisible hors ligne puis accepte nouvel essai', async (failure) => {
+  seedRemainingDownloads();
   const previous = require('./fixtures/ai-200.fr.v5.json').lessons[0];
   const key = '@beCertified/course-download/v1/acr-images-tags/fr';
   mockRecords.set(key, JSON.stringify(previous));
@@ -366,7 +383,7 @@ test.each([[true, 2, 'completed'], [false, 1, 'incomplete']] as const)('résulta
   expect(screen.queryByRole('button', { name: 'J’ai relu la leçon' })).toBeNull();
   await press('Fermer la leçon');
   await press('Voir les leçons du cours AI-200');
-  expect(await screen.findByText(`Progression : ${passes ? 1 : 0}/1 leçon terminée`)).toBeTruthy();
+  expect(await screen.findByText(`Progression : ${passes ? 1 : 0}/28 leçons terminées`)).toBeTruthy();
   if (passes) {
     const row = screen.getByRole('button', { name: `${saved}, terminée` });
     expect(StyleSheet.flatten(row.props.style).borderColor).toBe('#087A61');
@@ -408,11 +425,12 @@ test.each([true, false])('échec de résultat %s conserve progression précéden
   await cleanup();
   await openRoute();
   await press('Voir les leçons du cours AI-200');
-  expect(await screen.findByText(`Progression : ${passes ? 1 : 0}/1 leçon terminée`)).toBeTruthy();
+  expect(await screen.findByText(`Progression : ${passes ? 1 : 0}/28 leçons terminées`)).toBeTruthy();
 });
 
 test('ancienne version sans quiz reste lisible après mise à jour échouée puis obtient quiz par action explicite réussie', async () => {
-  const legacy = { ...mockVersionSix ? require('./fixtures/ai-200.fr.v5.json') : require('../public/courses/ai-200.fr.json').lessons[0], version: '2' };
+  seedRemainingDownloads();
+  const legacy = { ...require('../public/courses/ai-200.fr.json').lessons[0], version: '2' };
   delete legacy.quiz;
   delete legacy.practice;
   mockRecords.set('@beCertified/course-download/v1/acr-images-tags/fr', JSON.stringify(legacy));
@@ -492,7 +510,8 @@ test('simulation ACR corrige référence et choix erronés puis réessai gratuit
 });
 
 test('ancienne version sans exercice reste lisible après mise à jour échouée puis obtient simulation hors ligne', async () => {
-  const legacy = { ...mockVersionSix ? require('./fixtures/ai-200.fr.v5.json') : require('../public/courses/ai-200.fr.json').lessons[0], version: '3' };
+  seedRemainingDownloads();
+  const legacy = { ...require('../public/courses/ai-200.fr.json').lessons[0], version: '3' };
   delete legacy.practice;
   mockRecords.set('@beCertified/course-download/v1/acr-images-tags/fr', JSON.stringify(legacy));
   await openRoute();
@@ -530,17 +549,17 @@ test('parcours garde les leçons accessibles quand la progression échoue puis r
   await press('Voir les leçons du cours AI-200');
   expect(await screen.findByText('Impossible de lire la progression. Réessayez.')).toBeTruthy();
   expect(screen.getByRole('button', { name: unsaved })).toBeTruthy();
-  expect(screen.queryByText('Progression : 0/1 leçon terminée')).toBeNull();
+  expect(screen.queryByText('Progression : 0/28 leçons terminées')).toBeNull();
   mockProgressReadFails = false;
   await press('Réessayer la lecture de la progression');
-  expect(await screen.findByText('Progression : 0/1 leçon terminée')).toBeTruthy();
+  expect(await screen.findByText('Progression : 0/28 leçons terminées')).toBeTruthy();
 });
 
 test('parcours signale la leçon terminée avec bordure verte coche et statut accessible', async () => {
   mockRecords.set('@beCertified/lesson-progress/v1/acr-images-tags', 'completed');
   await openRoute();
   await press('Voir les leçons du cours AI-200');
-  expect(await screen.findByText('Progression : 1/1 leçon terminée')).toBeTruthy();
+  expect(await screen.findByText('Progression : 1/28 leçons terminées')).toBeTruthy();
   const row = screen.getByRole('button', { name: `${unsaved}, terminée` });
   expect(StyleSheet.flatten(row.props.style)).toMatchObject({ borderColor: '#087A61', borderWidth: 2 });
   expect(screen.getByText('✓  Terminée')).toBeTruthy();
@@ -588,10 +607,11 @@ test.each([false, true])('résultat en attente protège sa sauvegarde avec éche
   await cleanup();
   await openRoute();
   await press('Voir les leçons du cours AI-200');
-  expect(await screen.findByText('Progression : 1/1 leçon terminée')).toBeTruthy();
+  expect(await screen.findByText('Progression : 1/28 leçons terminées')).toBeTruthy();
 });
 
 test('mise à jour de même identité préserve validation existante et autre leçon', async () => {
+  seedRemainingDownloads();
   const previous = { ...require('../public/courses/ai-200.fr.json').lessons[0], content: 'Ancienne leçon en texte brut.', version: '1' };
   mockRecords.set('@beCertified/course-download/v1/acr-images-tags/fr', JSON.stringify(previous));
   mockRecords.set(progressKey, 'completed');
@@ -604,9 +624,118 @@ test('mise à jour de même identité préserve validation existante et autre le
   mockOnline = false;
   await openRoute();
   await press('Voir les leçons du cours AI-200');
-  expect(await screen.findByText('Progression : 1/1 leçon terminée')).toBeTruthy();
+  expect(await screen.findByText('Progression : 1/28 leçons terminées')).toBeTruthy();
   await press(`${saved}, terminée`);
   expect(screen.getByText('Version 6 · Vérifié le 2026-11-28')).toBeTruthy();
   expect(mockRecords.get(progressKey)).toBe('completed');
   expect(mockRecords.get('@beCertified/lesson-progress/v1/autre-lecon')).toBe('completed');
+});
+
+
+test('parcours complet publie 28 leçons françaises et 27 objectifs avec quiz expliqués', () => {
+  const publication: { lessons: Lesson[] } = require('../public/courses/ai-200.fr.json');
+  expect(publication.lessons).toHaveLength(28);
+  expect(new Set(publication.lessons.map((lesson) => lesson.id)).size).toBe(28);
+  expect(publication.lessons[0].id).toBe('acr-images-tags');
+  expect(publication.lessons[1].id).toBe('acr-cycle-publication');
+  expect(publication.lessons[27].id).toBe('kql-latence-erreurs');
+  const catalog: { id: string; title: string; objective: string }[] = require('../src/components/learning/ai-200-catalog.json');
+  expect(publication.lessons.map((lesson) => lesson.id)).toEqual(catalog.map((lesson) => lesson.id));
+  expect(catalog.map((lesson) => lesson.objective)).toEqual(['C1', 'C1', ...Array.from({ length: 6 }, (_, i) => `C${i + 2}`), ...Array.from({ length: 12 }, (_, i) => `D${i + 1}`), ...Array.from({ length: 4 }, (_, i) => `I${i + 1}`), ...Array.from({ length: 4 }, (_, i) => `S${i + 1}`)]);
+  for (const lesson of publication.lessons.slice(1)) {
+    expect(lesson.locale).toBe('fr');
+    expect(lesson.content.trim().length).toBeGreaterThan(100);
+    expect(lesson.practice).toBeUndefined();
+    expect(lesson.quiz!.questions).toHaveLength(3);
+    expect(new Set(lesson.quiz!.questions.map((q) => q.id)).size).toBe(3);
+    for (const question of lesson.quiz!.questions) {
+      expect(question.prompt.trim()).not.toBe('');
+      expect(question.explanation.trim()).not.toBe('');
+      expect(question.options.length).toBeGreaterThanOrEqual(2);
+      expect(question.options.filter((option) => option.id === question.correctOptionId)).toHaveLength(1);
+    }
+  }
+});
+
+test('28 publications téléchargées restent toutes lisibles avec provenance après redémarrage hors ligne sans fausse complétion', async () => {
+  const publication: { lessons: Lesson[] } = require('../public/courses/ai-200.fr.json');
+  expect(publication.lessons).toHaveLength(28);
+  mockOnline = true;
+  await openRoute();
+  await press(save);
+  await screen.findByRole('button', { name: 'Cours disponible hors ligne. Mettre à jour le cours en français' });
+  await cleanup();
+  mockOnline = false;
+  await openRoute('/explore');
+  for (const lesson of publication.lessons) {
+    const catalog: { id: string; title: string }[] = require('../src/components/learning/ai-200-catalog.json');
+    await press(`${catalog.find(entry => entry.id === lesson.id)!.title}, FR, disponible hors ligne`);
+    expect(await screen.findByText(`Identifiant : ${lesson.id}`)).toBeTruthy();
+    expect(screen.getByText(`Version ${lesson.version} · Vérifié le ${lesson.verifiedOn}`)).toBeTruthy();
+    for (const block of lesson.content.matchAll(/```([^\n]+)\n([\s\S]*?)\n```/g)) {
+      expect(screen.getAllByLabelText(`Commandes ${block[1]}`).some(node => node.props.children === block[2])).toBe(true);
+    }
+    await press('Sources');
+    expect(screen.getAllByRole('link').map(link => link.props.accessibilityLabel)).toEqual(lesson.sourceLinks.map((link: string) => `Source Microsoft : ${link}`));
+    await reachLessonEnd();
+    await press('Quiz');
+    expect(screen.getByText(lesson.quiz!.questions[0].prompt)).toBeTruthy();
+    await press('Retour à la leçon');
+    await press('Fermer la leçon');
+    expect(JSON.parse(mockRecords.get(`@beCertified/course-download/v1/${lesson.id}/fr`)!)).toEqual(lesson);
+  }
+  expect([...mockRecords.keys()].filter(key => key.startsWith('@beCertified/lesson-progress/'))).toHaveLength(0);
+});
+
+test('interruption après sauvegardes partielles préserve ancienne ACR et validation puis reprend les 28 leçons', async () => {
+  const previous = require('./fixtures/ai-200.fr.v4.json').lessons[0];
+  mockRecords.set('@beCertified/course-download/v1/acr-images-tags/fr', JSON.stringify(previous));
+  await lessonProgressStore.complete('acr-images-tags');
+  const progress = mockRecords.get(progressKey);
+  mockOnline = true;
+  mockWriteLimit = 3;
+  await openRoute();
+  await fireEvent.press(screen.getByRole('button', { name: /(?:Télécharger|Mettre à jour) le cours en français/ }));
+  expect(await screen.findByText('Téléchargement interrompu. Les leçons enregistrées sont conservées. Réessayez pour terminer.')).toBeTruthy();
+  const preserved = [...mockRecords.entries()].filter(([key]) => key.startsWith('@beCertified/course-download/v1/'));
+  expect(preserved).toHaveLength(3);
+  expect(mockRecords.get(progressKey)).toBe(progress);
+  expect(JSON.parse(mockRecords.get('@beCertified/course-download/v1/acr-images-tags/fr')!)).toEqual(previous);
+  await cleanup();
+  mockOnline = false;
+  await openRoute();
+  await press(saved);
+  expect(await screen.findByText('Identifiant : acr-images-tags')).toBeTruthy();
+  expect(screen.getByText(`Version 4 · Vérifié le ${previous.verifiedOn}`)).toBeTruthy();
+  await press('Fermer la leçon');
+  mockOnline = true;
+  mockWriteLimit = Infinity;
+  await press(save);
+  await screen.findByRole('button', { name: 'Cours disponible hors ligne. Mettre à jour le cours en français' });
+  expect([...mockRecords.keys()].filter(key => key.startsWith('@beCertified/course-download/v1/'))).toHaveLength(28);
+  expect(mockRecords.get(progressKey)).toBe(progress);
+  expect(JSON.parse(mockRecords.get('@beCertified/course-download/v1/acr-images-tags/fr')!)).toEqual(previous);
+});
+
+
+test.each(['source externe', 'identité dupliquée'])('publication invalide %s conserve ancienne ACR et progression puis permet réessai', async damage => {
+  expect(require('../public/courses/ai-200.fr.json').lessons).toHaveLength(28);
+  const previous = require('./fixtures/ai-200.fr.v4.json').lessons[0];
+  const key = '@beCertified/course-download/v1/acr-images-tags/fr';
+  mockRecords.set(key, JSON.stringify(previous));
+  await lessonProgressStore.complete('acr-images-tags');
+  mockOnline = true;
+  mockContentDamage = damage;
+  await openRoute();
+  await fireEvent.press(screen.getByRole('button', { name: /(?:Télécharger|Mettre à jour) le cours en français/ }));
+  expect(await screen.findByText('Téléchargement interrompu. Les leçons enregistrées sont conservées. Réessayez pour terminer.')).toBeTruthy();
+  expect(JSON.parse(mockRecords.get(key)!)).toEqual(previous);
+  expect(mockRecords.get(progressKey)).toBe('completed');
+  await press(saved);
+  expect(await screen.findByText('Identifiant : acr-images-tags')).toBeTruthy();
+  await press('Fermer la leçon');
+  mockContentDamage = '';
+  await press(save);
+  await screen.findByRole('button', { name: 'Cours disponible hors ligne. Mettre à jour le cours en français' });
+  expect(mockRecords.get(progressKey)).toBe('completed');
 });

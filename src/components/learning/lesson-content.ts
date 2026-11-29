@@ -1,1 +1,1 @@
-export const lessonCodeBlocks = /(```(?:bash|powershell)\n[\s\S]*?\n```)/u;
+export const lessonCodeBlocks = /(^```[a-z][a-z0-9-]*\n[\s\S]*?\n```(?=\n|$))/mu;

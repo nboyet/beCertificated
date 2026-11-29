@@ -1,0 +1,142 @@
+[
+  {
+    "id": "acr-images-tags",
+    "title": "Images et étiquettes dans Azure Container Registry",
+    "objective": "C1"
+  },
+  {
+    "id": "acr-cycle-publication",
+    "title": "Construire et conserver une version ACR",
+    "objective": "C1"
+  },
+  {
+    "id": "acr-tasks-construction",
+    "title": "Construire une image avec ACR Tasks",
+    "objective": "C2"
+  },
+  {
+    "id": "app-service-conteneur-configuration",
+    "title": "Héberger une API conteneurisée dans App Service",
+    "objective": "C3"
+  },
+  {
+    "id": "container-apps-revisions",
+    "title": "Déployer une nouvelle révision Container Apps",
+    "objective": "C4"
+  },
+  {
+    "id": "container-apps-keda-file",
+    "title": "Adapter les réplicas à une file avec KEDA",
+    "objective": "C5"
+  },
+  {
+    "id": "aks-manifestes-application",
+    "title": "Décrire une application AKS avec des manifestes",
+    "objective": "C6"
+  },
+  {
+    "id": "conteneurs-diagnostic-connectivite",
+    "title": "Trouver où une requête conteneurisée échoue",
+    "objective": "C7"
+  },
+  {
+    "id": "cosmos-sdk-requetes",
+    "title": "Interroger les documents Cosmos DB avec le SDK",
+    "objective": "D1"
+  },
+  {
+    "id": "cosmos-indexation-coherence-ru",
+    "title": "Maîtriser indexation, cohérence et unités de requête",
+    "objective": "D2"
+  },
+  {
+    "id": "cosmos-embeddings-recherche-vectorielle",
+    "title": "Retrouver des passages par vecteurs dans Cosmos DB",
+    "objective": "D3"
+  },
+  {
+    "id": "cosmos-traitement-change-feed",
+    "title": "Réagir aux changements Cosmos DB sans doublons",
+    "objective": "D4"
+  },
+  {
+    "id": "postgresql-acces-sdk",
+    "title": "Accéder à PostgreSQL depuis une application Azure",
+    "objective": "D5"
+  },
+  {
+    "id": "postgresql-schema-types-index",
+    "title": "Modéliser documents, métadonnées et index PostgreSQL",
+    "objective": "D6"
+  },
+  {
+    "id": "pgvector-efficacite-index",
+    "title": "Réduire le coût des recherches pgvector",
+    "objective": "D7"
+  },
+  {
+    "id": "postgresql-capacite-vectorielle",
+    "title": "Dimensionner un serveur pour les vecteurs",
+    "objective": "D8"
+  },
+  {
+    "id": "postgresql-rag-recherche-filtree",
+    "title": "Construire une récupération RAG filtrée avec PostgreSQL",
+    "objective": "D9"
+  },
+  {
+    "id": "postgresql-pool-connexions",
+    "title": "Réutiliser les connexions PostgreSQL efficacement",
+    "objective": "D10"
+  },
+  {
+    "id": "redis-cache-expiration-invalidation",
+    "title": "Mettre en cache avec expiration et invalidation",
+    "objective": "D11"
+  },
+  {
+    "id": "redis-index-vectoriels",
+    "title": "Indexer et rechercher des vecteurs dans Redis",
+    "objective": "D12"
+  },
+  {
+    "id": "service-bus-traitement-fiabilite",
+    "title": "Traiter une demande sans la perdre dans Service Bus",
+    "objective": "I1"
+  },
+  {
+    "id": "event-grid-routage-reprises",
+    "title": "Router un événement et accepter sa répétition",
+    "objective": "I2"
+  },
+  {
+    "id": "functions-api-declencheurs-liaisons",
+    "title": "Relier une API Functions à un traitement asynchrone",
+    "objective": "I3"
+  },
+  {
+    "id": "functions-configuration-deploiement",
+    "title": "Déployer une Function App avec sa configuration",
+    "objective": "I4"
+  },
+  {
+    "id": "key-vault-secrets-rotation",
+    "title": "Lire et renouveler un secret sans le publier",
+    "objective": "S1"
+  },
+  {
+    "id": "app-configuration-parametres",
+    "title": "Centraliser les paramètres d’une application d’IA",
+    "objective": "S2"
+  },
+  {
+    "id": "opentelemetry-traces-distribuees",
+    "title": "Suivre une requête entre API et recherche",
+    "objective": "S3"
+  },
+  {
+    "id": "kql-latence-erreurs",
+    "title": "Expliquer un ralentissement avec KQL",
+    "objective": "S4"
+  }
+]

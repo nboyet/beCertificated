@@ -11,14 +11,14 @@ The user has selected Expo and explicitly authorized its default project scaffol
 This scope supersedes earlier launch sequencing and access assumptions below. Earlier bilingual application contracts remain valid and implemented; they do not require bilingual UI, accounts, synchronization, payment, or restricted access in this personal release.
 
 - Serve one local learner without an account. UI and initial published teaching content are French only. All published lessons are accessible; no quarter unlock or payment gate applies.
-- First deliver one real, static Azure Container Registry lesson explaining container images and tags. Download remains explicit and opt-in through the course download action; do not preload lesson content into local downloads.
+- The published French course now contains 28 static lessons mapped to all 27 AI-200 guide objectives, including the original Azure Container Registry images-and-tags lesson. Download remains explicit and opt-in through the course download action; do not preload lesson content into local downloads.
 - Retain the existing downloaded-lesson and course-save application contracts, including stable identity, source metadata, selected-locale storage, partial-save recovery, and offline opening. Their bilingual tests and synthetic 25% access examples remain regression contracts, not personal-release access policy.
-- Next collaborate on local progress, lesson quizzes, hands-on practice, and a timed mock exam covering the official AI-200 objectives. These are preparation goals, not authorization to invent completion rules, quiz formats, scoring, timing, or Azure provisioning behavior.
+- Local progress, per-lesson quizzes and the first ACR simulation follow their implemented contracts below. Further hands-on practice and a timed mock exam require collaboration; their formats, timing and Azure provisioning behavior remain open.
 - Accounts, synchronization, monetization, English UI/content, additional curricula, and other roadmap features below belong later. No account or synchronization dependency blocks this local personal release.
 
-### Approved preparation direction — contracts pending
+### Approved preparation direction — current status
 
-The first French local ACR quiz contract and observable examples below are approved and implemented. The first French offline ACR simulation below is implemented with automated acceptance; physical device acceptance remains separate. A timed mock and a full official-objective editorial inventory remain approved directions only; their draft contracts, evaluation, blueprint, timing and publication remain pending agreement.
+The first French local ACR quiz contract and observable examples below are approved and implemented. The first French offline ACR simulation below is implemented with automated acceptance; physical device acceptance remains separate. The full French objective inventory and per-lesson quizzes are published in the repository under the agreement below. A timed mock remains an approved direction only; its contract, evaluation, blueprint and timing remain pending agreement.
 
 ### First real French offline lesson — agreed use case and tests
 
@@ -48,7 +48,7 @@ For `acr-images-tags`, the reading-gate and quiz-validation contract below super
 
 **Superseded for the French local ACR reader by the agreed reading-gate and quiz-validation contract below.** Earlier examples remain historical evidence; manual completion, persisted answer resume, independent completion, direct retry and reread acknowledgement no longer apply to ACR. Other lesson contracts and existing validations remain preserved.
 
-User approved this first quiz contract and observable examples after recheck. Implementation and automated acceptance are complete; native device acceptance remains separate. Practice below is implemented with automated acceptance; mock and objective coverage drafts remain pending.
+User approved this first quiz contract and observable examples after recheck. Implementation and automated acceptance are complete; native device acceptance remains separate. Practice below is implemented with automated acceptance; the timed mock remains pending; current objective publication is recorded below.
 
 - **Actor/trigger:** French local learner opens quiz from reader for downloaded `acr-images-tags` containing quiz revision, even when lesson is not marked complete.
 - **Three single-choice questions:** parse `monregistre.azurecr.io/api:v1` into registry `monregistre.azurecr.io`, repository `api`, tag `v1`; distinguish movable tag from content-identifying digest; identify `az acr repository show-tags` as listing tags rather than building/deploying. French wording, distractors and immediate explanations follow these three agreed topics.
@@ -138,7 +138,7 @@ The soft 250-word prose target and shared content identity remain applicable. En
 
 ## Later practice and review
 
-The first local ACR quiz follows its agreed contract above. The first French offline ACR simulation above is implemented with automated acceptance; physical device acceptance remains separate. Further quizzes, further hands-on practice and a timed mock covering official objectives require separate agreed contracts; commercial review limits below apply only to a later commercial release.
+The first local ACR quiz follows its agreed contract above. The first French offline ACR simulation above is implemented with automated acceptance; physical device acceptance remains separate. The 28 published lesson quizzes follow the reading-gate and validation contract below. Further hands-on practice and a timed mock covering official objectives require separate agreed contracts; commercial review limits below apply only to a later commercial release.
 
 - Quizzes provide immediate explanations.
 - After three mistakes, require rereading the lesson before retrying. Retrying is free. The first local ACR quiz defines attempt-scoped mistakes and explicit same-lesson reread acknowledgement above; broader mistake-count and reread rules remain unresolved.
@@ -307,3 +307,21 @@ The single approved screenshot is pinned by SHA-256 of its canonical base64 (160
 
 
 **Verified Sources implementation status.** Test-first UI RED failed on the missing collapsed Sources button. Browser RED exposed a missing web expanded state before the accessibility fix. GREEN: 47 UI tests (11.621 seconds), 11 application tests (248 ms), TypeScript and whitespace checks passed. A focused UI rerun after simplifying to the standard aria-expanded prop passed (2.133 seconds), verifying its native accessibility-state mapping. Six browser flows passed in 19.4 seconds: test bodies approximately 12.3 seconds; web production export/server setup and runner overhead approximately 7.1 seconds. The new flow verifies Enter and Space toggling, Chrome restart with the publication endpoint blocked, exact saved URLs and quiz eligibility with Sources collapsed. UI checks preserve legacy version 1/4 URLs through offline restart and cover link failure/retry plus reopening reset. Android and iOS production exports passed (bundle times 14.2 and 23.9 seconds). No content, persistence or progress contracts changed. Physical installed-device cold launch offline remains unverified.
+
+
+### Publication du parcours français complet — accord utilisateur du 2026-11-29
+
+L’utilisateur accepte le parcours proposé avec « quiz par leçon plutôt ». Acteur : apprenant local francophone sans compte ; objectif : étudier les 27 objectifs du guide AI-200 dans leur ordre officiel. Précondition : aucun téléchargement implicite. Déclencheur : téléchargement explicite du cours connecté, puis ouverture après redémarrage hors ligne.
+
+Publier 28 leçons : ACR existante, complément C1, C2–C7, D1–D12, I1–I4, S1–S4. Conserver les identités des brouillons et mapper les 27 objectifs au contenu publié. Chaque nouvelle leçon contient trois questions à choix unique avec explications françaises et reprend le contrat ACR actuel : fin de lecture exigée à chaque ouverture, reprise/réessai à question un sans réponses, validation à au moins 50 %, résultat inférieur retirant la validation, sauvegarde échouée préservant l’état précédent avec réessai. Aucun nouvel exercice pratique. Quiz, exercice et anciennes versions ACR préservés.
+
+Les cinq exemples proposés sont acceptés : (1) stockage neuf hors ligne : connexion requise, aucun contenu préchargé ni complétion ; (2) téléchargement puis redémarrage hors ligne : chacune des 28 leçons lisible, dans l’ordre officiel, avec contenu français, identité, version, date et sources persistés ; (3) interruption après sauvegardes partielles : ACR, progression et contenus complets préservés, reprise sans doublon ; (4) progression calculée sur 28 leçons publiées, téléchargement sans nouvelle complétion, nouvelles validations selon quiz ; (5) échec de téléchargement/mise à jour préserve contenu et validations, erreur française récupérable et nouvel essai. Sources invalides et identités dupliquées ne doivent pas remplacer une publication valide.
+
+Exécuter ces exemples avec Jest UI et Playwright existants avant implémentation. Le navigateur vérifie aussi un bloc de code nouveau hors Bash et son quiz après redémarrage. La couverture éditoriale publiée est enregistrée ci-dessous et dans UC_TO_DO.md ; aucun compte, synchronisation, examen blanc ou provisionnement Azure. Acceptation physique native distincte.
+
+
+**État vérifié du parcours complet.** Implémenté test-first : 28 leçons publiées dans `public/courses/ai-200.fr.json`, reliées aux 27 objectifs par `src/components/learning/ai-200-catalog.json`, avec 81 nouvelles questions expliquées. L’objet ACR existant (contenu, quiz et exercice) est inchangé. Le téléchargement initial conserve les copies complètes, reprend les éléments manquants après interruption et n’ajoute aucune validation ; une mise à jour explicite du cours complet peut renouveler les copies après validation.
+
+RED : cinq exemples UI ont échoué sur le catalogue manquant et la reprise partielle (2,586 s) ; nouvel exemple navigateur : 28 leçons attendues contre une reçue (336 ms). GREEN : 11 tests application, 52 tests UI (24,979 s), TypeScript. Les six parcours navigateur antérieurs ont passé le premier passage complet ; le nouveau parcours ciblé a passé avec code hors Bash, quiz, redémarrage hors ligne et reprise à la première question vide (3,5 s de corps, 9,3 s au total). Passage navigateur complet final : 7/7 réussis, 20,8 s au total, environ 15,9 s de corps de tests et 4,9 s d’export web/démarrage serveur et surcharge du lanceur. Exports Expo Android et iOS réussis (compilation des bundles : 18,2 s et 29,7 s). Les tests UI ouvrent les 28 publications après redémarrage simulé hors ligne, contrôlent code, provenance, quiz et absence de fausse complétion ; ils vérifient les sauvegardes partielles, les anciennes versions ACR et le rejet des sources externes/identités dupliquées.
+
+Ces preuves établissent la publication éditoriale et les parcours automatisés locaux, sans attester une préparation suffisante à l’examen. Aucun appareil physique ni exemple Azure réel exécuté : démarrage natif hors ligne et validation en environnement Azure restent ouverts. Aucun déploiement distant du contenu n’est établi par ces vérifications.

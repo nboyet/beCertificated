@@ -122,10 +122,10 @@ export function LessonReaderModal({
                   }
                 </Text>
                 {result.lesson.content.split(lessonCodeBlocks).map((block, index) => {
-                  const code = /^```(bash|powershell)\n([\s\S]*?)\n```$/u.exec(block);
+                  const code = /^```([a-z][a-z0-9-]*)\n([\s\S]*?)\n```$/u.exec(block);
                   return code ? (
                     <View key={index} className="gap-[6px] bg-[#DFE8DA] rounded-[8px] p-[12px]">
-                      <Text className="text-[12px] font-bold">{code[1] === "bash" ? "Bash" : "PowerShell"}</Text>
+                      <Text className="text-[12px] font-bold">{code[1] === "bash" ? "Bash" : code[1] === "powershell" ? "PowerShell" : code[1]}</Text>
                       <ScrollView horizontal>
                         <Text selectable accessibilityLabel={`Commandes ${code[1]}`} style={{ fontFamily: Fonts.mono }} className="text-[#243E37] text-[13px] leading-[22px]">{code[2]}</Text>
                       </ScrollView>
@@ -149,8 +149,10 @@ export function LessonReaderModal({
                         const section = /^## (.+)$/u.exec(paragraph);
                         return (
                           <Text key={paragraphIndex} selectable accessibilityRole={section ? "header" : undefined} aria-level={section ? "2" : undefined} className={section ? "text-[20px] font-bold text-foreground" : "text-[#243E37] leading-[27px] text-[16px]"}>
-                            {(section?.[1] ?? paragraph).split(/(\*\*[^*\n]+\*\*|\*[^*\n]+\*)/u).map((part, partIndex) =>
-                              part.startsWith("**") && part.endsWith("**") ? (
+                            {(section?.[1] ?? paragraph).split(/(`[^`\n]+`|\*\*[^*\n]+\*\*|\*[^*\n]+\*)/u).map((part, partIndex) =>
+                              part.startsWith("`") && part.endsWith("`") ? (
+                                <Text key={partIndex} style={{ fontFamily: Fonts.mono }}>{part.slice(1, -1)}</Text>
+                              ) : part.startsWith("**") && part.endsWith("**") ? (
                                 <Text key={partIndex} style={{ fontWeight: "bold" }}>{part.slice(2, -2)}</Text>
                               ) : part.startsWith("*") && part.endsWith("*") ? (
                                 <Text key={partIndex} style={{ fontStyle: "italic" }}>{part.slice(1, -1)}</Text>
@@ -173,13 +175,13 @@ export function LessonReaderModal({
                       S’entraîner
                     </Text>
                   </Pressable>
-                ) : (
+                ) : result.lesson.id === previewLessonId ? (
                   <Text>
                     Mettez à jour le cours dans Leçons pour télécharger
                     l’exercice.
                   </Text>
-                )}
-                {result.lesson.id !== previewLessonId && (
+                ) : null}
+                {result.lesson.id !== previewLessonId && !result.lesson.quiz && (
                   <LessonCompletion key={result.lesson.id} lessonId={result.lesson.id} progressStore={progressStore} />
                 )}
                 {!result.lesson.quiz && <Text>Mettez à jour le cours dans Leçons pour télécharger le quiz.</Text>}
