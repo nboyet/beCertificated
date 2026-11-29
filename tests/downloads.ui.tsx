@@ -1,5 +1,5 @@
-import { StyleSheet } from 'react-native';
-import { beforeEach, expect, jest, test } from '@jest/globals';
+import { Linking, StyleSheet } from 'react-native';
+import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
 import { cleanup, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import Lessons from '../src/app/index';
 import Downloads from '../src/app/explore';
@@ -8,6 +8,9 @@ import { lessonProgressStore } from '../src/infrastructure/learning/lesson-progr
 
 const mockRecords = new Map<string, string>();
 let mockOnline = false;
+const originalOpenURL = Linking.openURL;
+let mockSourceFails = false;
+const mockOpenedSources: string[] = [];
 let mockInvalidContent = false;
 let mockWriteFails = false;
 let mockContentDamage = '';
@@ -36,6 +39,9 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 
 beforeEach(() => {
   mockRecords.clear();
+  mockSourceFails = false;
+  mockOpenedSources.length = 0;
+  Linking.openURL = async (url: string) => { if (mockSourceFails) throw new Error('Offline'); mockOpenedSources.push(url); };
   mockOnline = false;
   mockInvalidContent = false;
   mockWriteFails = false;
@@ -79,6 +85,8 @@ beforeEach(() => {
     return new Response(JSON.stringify(mockInvalidContent ? { lessons: [] } : publication));
   };
 });
+
+afterEach(() => { Linking.openURL = originalOpenURL; });
 
 async function openRoute(path = '/') {
   await renderRouter({ index: Lessons, explore: Downloads }, { initialUrl: path });
@@ -129,7 +137,27 @@ test('téléchargement explicite puis redémarrage hors ligne conserve contenu f
   }
   expect(screen.getByText('Identifiant : acr-images-tags')).toBeTruthy();
   expect(screen.getByText('Version 6 · Vérifié le 2026-11-28')).toBeTruthy();
-  expect(screen.getAllByRole('link', { name: /Source Microsoft/ })).toHaveLength(5);
+  expect(screen.getByRole('button', { name: 'Sources', expanded: false })).toBeTruthy();
+  expect(screen.queryAllByRole('link')).toHaveLength(0);
+  await press('Sources');
+  expect(screen.getByRole('button', { name: 'Sources', expanded: true })).toBeTruthy();
+  const links = require('../public/courses/ai-200.fr.json').lessons[0].sourceLinks;
+  expect(screen.getAllByRole('link').map(link => link.props.accessibilityLabel)).toEqual(links.map((link: string) => `Source Microsoft : ${link}`));
+  mockSourceFails = true;
+  await fireEvent.press(screen.getByRole('link', { name: `Source Microsoft : ${links[0]}` }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Impossible d’ouvrir la source. Vérifiez votre connexion puis réessayez.');
+  expect(screen.getByText('Identifiant : acr-images-tags')).toBeTruthy();
+  mockSourceFails = false;
+  await fireEvent.press(screen.getByRole('link', { name: `Source Microsoft : ${links[0]}` }));
+  await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+  expect(mockOpenedSources).toEqual([links[0]]);
+  await press('Sources');
+  expect(screen.queryAllByRole('link')).toHaveLength(0);
+  await press('Sources');
+  await press('Fermer la leçon');
+  await press(saved);
+  expect(screen.getByRole('button', { name: 'Sources', expanded: false })).toBeTruthy();
+  expect(screen.queryAllByRole('link')).toHaveLength(0);
 });
 
 test.each(['réseau', 'contenu', 'stockage'])('échec %s permet de réessayer sans faux succès', async (failure) => {
@@ -170,6 +198,8 @@ test.each([
   await openRoute('/explore');
   await press(saved);
   expect(await screen.findByText(`Version ${previous.version} · Vérifié le ${previous.verifiedOn}`)).toBeTruthy();
+  await press('Sources');
+  expect(screen.getAllByRole('link').map(link => link.props.accessibilityLabel)).toEqual(previous.sourceLinks.map((link: string) => `Source Microsoft : ${link}`));
   if (version === '4') expect(screen.getByLabelText('Commandes bash').props.children).toContain('az acr repository show-tags');
   else expect(screen.getByText(previous.content)).toBeTruthy();
   expect(JSON.parse(mockRecords.get('@beCertified/course-download/v1/acr-images-tags/fr')!)).toEqual(previous);
@@ -187,6 +217,7 @@ test.each([
   await press(saved);
   expect(await screen.findByText('Version 6 · Vérifié le 2026-11-28')).toBeTruthy();
   expect(screen.getByText('Identifiant : acr-images-tags')).toBeTruthy();
+  await press('Sources');
   expect(screen.getAllByRole('link', { name: /Source Microsoft/ })).toHaveLength(5);
   expect(screen.getByLabelText('Commandes bash').props.children).toContain('registre=');
   expect(screen.getByLabelText('Commandes powershell').props.children).toContain('$registre =');

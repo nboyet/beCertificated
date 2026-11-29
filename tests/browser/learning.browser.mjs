@@ -242,3 +242,33 @@ test('simulation téléchargée redémarre hors ligne avec mêmes données et r�
   await expect(page.getByText(/La référence.*monregistre\.azurecr\.io\/api:v2/)).toHaveCount(0);
   await expect(page.getByText(/Une étiquette peut être (déplacée|réaffectée)/)).toHaveCount(0);
 });
+
+test('sources clavier et redémarrage hors ligne conservent liens et quiz accessible sans déplier', async ({ session }) => {
+  let page = await session.context.newPage();
+  await page.goto('/');
+  await download(page).click();
+  await expect(updated(page)).toBeEnabled();
+  await lesson(page).click();
+  const sources = () => page.getByRole('button', { name: 'Sources', exact: true });
+  await expect(sources()).toHaveAttribute('aria-expanded', 'false');
+  await reachEnd(page);
+  await sources().focus();
+  await page.keyboard.press('Enter');
+  await expect(sources()).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Space');
+  await expect(sources()).toHaveAttribute('aria-expanded', 'false');
+  await page.keyboard.press('Space');
+  await expect(sources()).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Enter');
+  await expect(sources()).toHaveAttribute('aria-expanded', 'false');
+  await session.restart();
+  await session.context.route('**/courses/ai-200.fr.json', route => route.abort('internetdisconnected'));
+  page = await session.context.newPage();
+  await page.goto('/');
+  await lesson(page).click();
+  await expect(sources()).toHaveAttribute('aria-expanded', 'false');
+  await reachEnd(page);
+  await sources().click();
+  await expect(page.getByRole('link', { name: /^Source Microsoft/ })).toHaveCount(publication.lessons[0].sourceLinks.length);
+  for (const link of publication.lessons[0].sourceLinks) await expect(page.getByRole('link', { name: `Source Microsoft : ${link}`, exact: true })).toHaveText(`${link} ↗`);
+});

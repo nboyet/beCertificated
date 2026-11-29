@@ -35,6 +35,7 @@ export function LessonReaderModal({
 }) {
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const heading = useRef<ComponentRef<typeof RNText>>(null);
+  const [sourcesExpanded, setSourcesExpanded] = useState(false);
   const [quizVisible, setQuizVisible] = useState(false);
   const [practiceVisible, setPracticeVisible] = useState(false);
   const [reachedEnd, setReachedEnd] = useState(false);
@@ -190,7 +191,16 @@ export function LessonReaderModal({
                   <Text className="text-muted-foreground text-[12px] leading-[19px]">
                     Identifiant : {result.lesson.id}
                   </Text>
-                  {result.lesson.sourceLinks.map((link) => (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Sources"
+                    aria-expanded={sourcesExpanded}
+                    onPress={() => setSourcesExpanded(expanded => !expanded)}
+                    className="min-h-[44px] justify-center"
+                  >
+                    <Text className="text-[#08766F] font-bold">Sources {sourcesExpanded ? "−" : "+"}</Text>
+                  </Pressable>
+                  {sourcesExpanded && result.lesson.sourceLinks.map((link) => (
                     <Pressable
                       key={link}
                       accessibilityRole="link"
@@ -203,7 +213,7 @@ export function LessonReaderModal({
                       </Text>
                     </Pressable>
                   ))}
-                  {sourceError && (
+                  {sourcesExpanded && sourceError && (
                     <Text
                       accessibilityRole="alert"
                       className="text-muted-foreground text-[12px] leading-[19px]"
