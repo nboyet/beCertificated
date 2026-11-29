@@ -13,7 +13,7 @@ The architecture must use reusable domain-driven design (DDD) use cases and inte
 
 The Expo Lessons/Downloads app implements downloaded-lesson opening and course saving, including persistent local content and interrupted-download retry. Existing bilingual synthetic application tests remain regression coverage.
 
-The personal release presents one real French Azure Container Registry lesson about images and tags. Download is explicit; a fresh offline open requires a connection. After download and an offline restart, the lesson must retain its identity, version, verification date, and Microsoft source URL. The agreed automated examples pass; a fully disconnected cold launch on an installed device remains unverified. Local progress, quizzes, hands-on practice, and a timed mock covering official objectives require further contracts; accounts, synchronization, monetization, and English delivery are deferred.
+The personal release presents one real French Azure Container Registry lesson about images and tags. Download is explicit; a fresh offline open requires a connection. After download and an offline restart, the lesson must retain its identity, version, verification date, and Microsoft source URL. The agreed automated examples pass; a fully disconnected cold launch on an installed device is validated from the user’s successful test report. Local progress, quizzes, hands-on practice, and a timed mock covering official objectives require further contracts; accounts, synchronization, monetization, and English delivery are deferred.
 
 Every behavior change starts with a collaboratively agreed use case, followed by collaboratively agreed tests, before implementation. This applies to the first slice and every subsequent change.
 
@@ -29,4 +29,4 @@ Expo serves the static French course from `public/courses/ai-200.fr.json` at `/c
 
 For an installed native build, set `EXPO_PUBLIC_CONTENT_ORIGIN=https://your-host.example` before building. This HTTPS host must serve `/courses/ai-200.fr.json`, for example from a deployed Expo web export (`npx expo export --platform web`). The override requires HTTPS; local native development resolves its HTTP development origin automatically.
 
-In **Leçons**, explicitly download the course while connected. Then restart offline and open it from **Téléchargements**. Downloaded content persists locally; a fresh installation has no downloaded lesson. Expo development still needs its JavaScript bundle available, so a fully disconnected cold launch must be checked with an installed build.
+In **Leçons**, explicitly download the course while connected. Then restart offline and open it from **Téléchargements**. Downloaded content persists locally; a fresh installation has no downloaded lesson. Expo development still needs its JavaScript bundle available, and the user has confirmed a successful fully disconnected cold launch of the installed app.

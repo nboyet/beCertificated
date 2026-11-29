@@ -19,6 +19,9 @@ import { CourseCard } from "./course-card";
 import { LessonReaderModal } from "./lesson-reader-modal";
 import { useCourseProgress } from "./use-course-progress";
 import { lessonProgressStore } from "@/infrastructure/learning/lesson-progress-store";
+import { mockExamStore } from "@/infrastructure/learning/mock-exam-store";
+import { ai200MockQuestions } from "@/infrastructure/learning/ai-200-mock";
+import { MockExam } from "./mock-exam";
 
 const SafeAreaView = withUniwind(NativeSafeAreaView);
 
@@ -27,6 +30,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
   const focusPending = useRef(false);
   const pageHeading = useRef<ComponentRef<typeof RNText>>(null);
   const [coursePage, setCoursePage] = useState(false);
+  const [examPage, setExamPage] = useState(false);
   const { width } = useWindowDimensions();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -59,12 +63,17 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [coursePage]);
+  }, [coursePage, examPage]);
   function showCourse(show: boolean) {
     focusPending.current = true;
     setCoursePage(show);
     scroll.current?.scrollTo({ y: 0, animated: false });
   }
+  if (examPage) return (
+    <SafeAreaView className="flex-1 bg-background" edges={["top", "left", "right"]}>
+      <MockExam store={mockExamStore} questions={ai200MockQuestions} close={() => { focusPending.current = true; setExamPage(false); }} />
+    </SafeAreaView>
+  );
   return (
     <SafeAreaView
       className="flex-1 bg-background"
@@ -121,6 +130,9 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
             <View className="gap-[12px] mb-[20px]">
               <Pressable accessibilityRole="button" accessibilityLabel="Retour" onPress={() => showCourse(false)} className="min-h-[44px] justify-center">
                 <Text>← Retour</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel="Examen blanc" onPress={() => setExamPage(true)} className="min-h-[44px] justify-center">
+                <Text className="text-[#08766F] font-bold">Examen blanc</Text>
               </Pressable>
               {progress.completed !== null ? (
                 <Text accessibilityLiveRegion="polite">{`Progression : ${progress.completed.length}/${rows.length} leçon${rows.length > 1 ? "s" : ""} terminée${rows.length > 1 ? "s" : ""}`}</Text>

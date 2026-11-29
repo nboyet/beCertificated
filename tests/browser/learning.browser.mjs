@@ -6,7 +6,7 @@ import { join } from 'node:path';
 const publication = JSON.parse(await readFile(new URL('../../public/courses/ai-200.fr.json', import.meta.url)));
 const versionFive = JSON.parse(await readFile(new URL('../fixtures/ai-200.fr.v5.json', import.meta.url)));
 const download = page => page.getByRole('button', { name: /(?:Télécharger|Mettre à jour) le cours en français/ });
-const lesson = page => page.getByRole('button', { name: /^Images et étiquettes/ });
+const lesson = page => page.getByRole('button', { name: /^Images et étiquettes.*disponible hors ligne/ });
 const updated = page => page.getByRole('button', { name: 'Cours disponible hors ligne. Mettre à jour le cours en français' });
 
 const test = base.extend({
@@ -51,6 +51,7 @@ test('carte ouvre page parcours et retour dans même onglet', async ({ page, con
 test('téléchargement et progression persistent après redémarrage sans contenu réseau et permettent copier-coller intégral', async ({ session }) => {
   let page = await session.context.newPage();
   await page.goto('/');
+  await expect(download(page)).toBeEnabled();
   await page.getByRole('button', { name: 'Voir les leçons du cours AI-200' }).click();
   await session.context.route('**/courses/ai-200.fr.json', route => route.fulfill({ json: { ...publication, lessons: [versionFive.lessons[0], ...publication.lessons.slice(1)] } }));
   await download(page).click();
@@ -317,4 +318,31 @@ test('nouvelle leçon code hors Bash quiz et total publié persistent après red
   await expect(page.getByText('Question 1/3', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: item.quiz.questions[0].prompt, exact: true })).toBeVisible();
   await expect(page.getByRole('radio', { checked: true })).toHaveCount(0);
+});
+
+test('examen hors ligne conserve réponses et échéance après redémarrage puis termine à échéance', async ({ session }) => {
+  let page = await session.context.newPage();
+  await page.clock.install({ time: new Date('2026-11-29T09:59:00Z') });
+  await page.clock.pauseAt(new Date('2026-11-29T10:00:00Z'));
+  await session.context.route('**/courses/ai-200.fr.json', route => route.abort('internetdisconnected'));
+  await page.goto('/');
+  await expect(download(page)).toBeEnabled();
+  await page.getByRole('button', { name: 'Voir les leçons du cours AI-200' }).click();
+  await page.getByRole('button', { name: 'Examen blanc', exact: true }).click();
+  await page.getByRole('button', { name: 'Commencer avec chrono', exact: true }).click();
+  await expect(page.getByText('Temps restant : 12:00', { exact: true })).toBeVisible();
+  await page.getByRole('radiogroup', { name: /^Question 1\b/ }).getByRole('radio').nth(1).check();
+  await session.restart();
+  await session.context.route('**/courses/ai-200.fr.json', route => route.abort('internetdisconnected'));
+  page = await session.context.newPage();
+  await page.clock.install({ time: new Date('2026-11-29T10:04:00Z') });
+  await page.clock.pauseAt(new Date('2026-11-29T10:05:00Z'));
+  await page.goto('/');
+  await expect(download(page)).toBeEnabled();
+  await page.getByRole('button', { name: 'Voir les leçons du cours AI-200' }).click();
+  await page.getByRole('button', { name: 'Examen blanc', exact: true }).click();
+  await expect(page.getByText('Temps restant : 07:00', { exact: true })).toBeVisible();
+  await expect(page.getByRole('radiogroup', { name: /^Question 1\b/ }).getByRole('radio').nth(1)).toBeChecked();
+  await page.clock.fastForward(8 * 60 * 1000);
+  await expect(page.getByText('Score : 1/8', { exact: true })).toBeVisible();
 });
