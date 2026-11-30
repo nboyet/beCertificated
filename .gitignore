@@ -43,7 +43,19 @@ example
 /android
 
 # local candidate use-case backlog
-/UC_TO_DO.md
+/docs/UC_TO_DO.md
+/docs/01_quiz.md
+/docs/02_revision-ciblee.md
+/docs/03_amelioration-lecons.md
+/docs/04_simulations.md
+/docs/05_identite-et-synchronisation.md
+/docs/06_parcours-et-navigation.md
+/docs/07_cycle-editorial.md
+/docs/08_hors-ligne-et-coherence.md
+/docs/09_objectifs-et-rappels.md
+/docs/10_xp-et-maitrise.md
+/docs/11_acces-et-paiement.md
+/docs/12_badge.md
 
 /test-results/
 /playwright-report/

@@ -15,10 +15,17 @@ export async function recordLessonQuizResult(
   answers: readonly string[],
   progress: LessonProgressStore,
 ): Promise<LessonQuizResult> {
-  if (answers.length !== quiz.questions.length || quiz.questions.some((question, index) =>
-    !question.options.some(option => option.id === answers[index]),
-  )) throw new Error('A complete quiz result is required');
-  const correct = quiz.questions.filter((question, index) => question.correctOptionId === answers[index]).length;
+  if (
+    answers.length !== quiz.questions.length ||
+    quiz.questions.some(
+      (question, index) =>
+        !question.options.some((option) => option.id === answers[index]),
+    )
+  )
+    throw new Error('A complete quiz result is required');
+  const correct = quiz.questions.filter(
+    (question, index) => question.correctOptionId === answers[index],
+  ).length;
   const validated = correct * 2 >= quiz.questions.length;
   const xp = await progress.finalizeQuiz(lessonId, validated);
   return { correct, total: quiz.questions.length, validated, xp };

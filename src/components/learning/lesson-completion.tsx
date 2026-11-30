@@ -1,14 +1,14 @@
 import { useLanguage } from '@/i18n/language';
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useFocusEffect } from "expo-router";
-import { Pressable, View } from "react-native";
-import { Text } from "@/components/ui/text";
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/ui/text';
 import type { LearningXp as Xp } from '@/application/learning/award-learning-xp.use-case';
 import { LearningXp } from './learning-xp';
 import {
   recordLessonCompletion,
   type LessonProgressStore,
-} from "@/application/learning/record-lesson-completion.use-case";
+} from '@/application/learning/record-lesson-completion.use-case';
 
 export function LessonCompletion({
   lessonId,
@@ -20,8 +20,13 @@ export function LessonCompletion({
   const { t } = useLanguage();
   const [xp, setXp] = useState<Xp | null>(null);
   const [progress, setProgress] = useState<
-    "loading" | "incomplete" | "completed" | "saving" | "read-error" | "save-error"
-  >("loading");
+    | 'loading'
+    | 'incomplete'
+    | 'completed'
+    | 'saving'
+    | 'read-error'
+    | 'save-error'
+  >('loading');
   const mounted = useRef(true);
   const saving = useRef(false);
   const readVersion = useRef(0);
@@ -35,15 +40,15 @@ export function LessonCompletion({
   const readProgress = useCallback(async () => {
     if (saving.current) return;
     const version = ++readVersion.current;
-    setProgress("loading");
+    setProgress('loading');
     try {
       const completed = await progressStore.read(lessonId);
       if (mounted.current && version === readVersion.current) {
-        setProgress(completed ? "completed" : "incomplete");
+        setProgress(completed ? 'completed' : 'incomplete');
       }
     } catch {
       if (mounted.current && version === readVersion.current) {
-        setProgress("read-error");
+        setProgress('read-error');
       }
     }
   }, [lessonId, progressStore]);
@@ -56,18 +61,18 @@ export function LessonCompletion({
     }, [readProgress]),
   );
   async function completeLesson() {
-    if (saving.current || progress === "completed") return;
+    if (saving.current || progress === 'completed') return;
     saving.current = true;
     readVersion.current++;
-    setProgress("saving");
+    setProgress('saving');
     try {
       const savedXp = await recordLessonCompletion(lessonId, progressStore);
       if (mounted.current) {
         setXp(savedXp);
-        setProgress("completed");
+        setProgress('completed');
       }
     } catch {
-      if (mounted.current) setProgress("save-error");
+      if (mounted.current) setProgress('save-error');
     } finally {
       saving.current = false;
     }
@@ -75,21 +80,20 @@ export function LessonCompletion({
   return (
     <View className="gap-[8px]">
       {xp && <LearningXp xp={xp} />}
-      {progress === "completed" ? (
-        <Text accessibilityLiveRegion="polite" className="text-[#08766F] font-bold">
+      {progress === 'completed' ? (
+        <Text
+          accessibilityLiveRegion="polite"
+          className="text-[#08766F] font-bold"
+        >
           {t.lessonCompleted}
         </Text>
-      ) : progress === "loading" || progress === "saving" ? (
+      ) : progress === 'loading' || progress === 'saving' ? (
         <Text accessibilityLiveRegion="polite">
-          {progress === "loading"
-            ? t.progressLoading
-            : t.progressSaving}
+          {progress === 'loading' ? t.progressLoading : t.progressSaving}
         </Text>
-      ) : progress === "read-error" ? (
+      ) : progress === 'read-error' ? (
         <>
-          <Text accessibilityRole="alert">
-            {t.progressReadError}
-          </Text>
+          <Text accessibilityRole="alert">{t.progressReadError}</Text>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t.retryProgressRead}
@@ -103,10 +107,8 @@ export function LessonCompletion({
         </>
       ) : (
         <>
-          {progress === "save-error" && (
-            <Text accessibilityRole="alert">
-              {t.progressSaveError}
-            </Text>
+          {progress === 'save-error' && (
+            <Text accessibilityRole="alert">{t.progressSaveError}</Text>
           )}
           <Pressable
             accessibilityRole="button"
@@ -114,9 +116,7 @@ export function LessonCompletion({
             onPress={() => void completeLesson()}
             className="min-h-[44px] justify-center"
           >
-            <Text className="text-[#08766F] font-bold">
-              {t.markCompleted}
-            </Text>
+            <Text className="text-[#08766F] font-bold">{t.markCompleted}</Text>
           </Pressable>
         </>
       )}

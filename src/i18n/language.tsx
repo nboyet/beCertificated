@@ -13,21 +13,37 @@ let pendingWrite: Promise<void> = Promise.resolve();
 const listeners = new Set<() => void>();
 function notify(next: LessonLocale) {
   locale = next;
-  listeners.forEach(listener => listener());
+  listeners.forEach((listener) => listener());
 }
 export function useLanguage() {
-  const selected = useSyncExternalStore(listener => { listeners.add(listener); return () => { listeners.delete(listener); }; }, () => locale, () => 'fr' as const);
+  const selected = useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    () => locale,
+    () => 'fr' as const,
+  );
   useEffect(() => {
     const current = revision;
     let active = true;
-    void AsyncStorage.getItem(key).then(value => {
-      if (active && current === revision) notify(value === 'en' ? 'en' : 'fr');
-    }).catch(() => undefined);
-    return () => { active = false; };
+    void AsyncStorage.getItem(key)
+      .then((value) => {
+        if (active && current === revision)
+          notify(value === 'en' ? 'en' : 'fr');
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
   }, []);
   async function select(next: LessonLocale) {
     const request = ++revision;
-    const write = pendingWrite.catch(() => undefined).then(() => AsyncStorage.setItem(key, next));
+    const write = pendingWrite
+      .catch(() => undefined)
+      .then(() => AsyncStorage.setItem(key, next));
     pendingWrite = write;
     await write;
     if (request === revision) notify(next);
@@ -38,13 +54,48 @@ export function LanguageSelector({ disabled = false }: { disabled?: boolean }) {
   const { locale, select } = useLanguage();
   const [expanded, setExpanded] = useState(false);
   const [failed, setFailed] = useState(false);
-  return <View className="px-[24px] pt-[12px] gap-[8px]">
-    <Pressable accessibilityRole="button" accessibilityLabel={locale === 'fr' ? 'Langue' : 'Language'} disabled={disabled} accessibilityState={{ expanded, disabled }} aria-expanded={expanded} onPress={() => setExpanded(!expanded)} className="min-h-[44px] justify-center">
-      <Text>{locale === 'fr' ? '🇫🇷 Français' : '🇬🇧 English'} ⌄</Text>
-    </Pressable>
-    {expanded && <View>{(['fr', 'en'] as const).map(language => <Pressable key={language} accessibilityRole="button" accessibilityLabel={language === 'fr' ? 'Français' : 'English'} disabled={disabled} accessibilityState={{ selected: locale === language, disabled }} onPress={() => { setFailed(false); void select(language).then(() => setExpanded(false)).catch(() => setFailed(true)); }} className="min-h-[44px] justify-center">
-      <Text>{language === 'fr' ? '🇫🇷 Français' : '🇬🇧 English'}</Text>
-    </Pressable>)}</View>}
-    {failed && <Text accessibilityRole="alert">{locale === 'fr' ? 'Impossible d’enregistrer la langue. Réessayez.' : 'Unable to save the language. Try again.'}</Text>}
-  </View>;
+  return (
+    <View className="px-[24px] pt-[12px] gap-[8px]">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={locale === 'fr' ? 'Langue' : 'Language'}
+        disabled={disabled}
+        accessibilityState={{ expanded, disabled }}
+        aria-expanded={expanded}
+        onPress={() => setExpanded(!expanded)}
+        className="min-h-[44px] justify-center"
+      >
+        <Text>{locale === 'fr' ? '🇫🇷 Français' : '🇬🇧 English'} ⌄</Text>
+      </Pressable>
+      {expanded && (
+        <View>
+          {(['fr', 'en'] as const).map((language) => (
+            <Pressable
+              key={language}
+              accessibilityRole="button"
+              accessibilityLabel={language === 'fr' ? 'Français' : 'English'}
+              disabled={disabled}
+              accessibilityState={{ selected: locale === language, disabled }}
+              onPress={() => {
+                setFailed(false);
+                void select(language)
+                  .then(() => setExpanded(false))
+                  .catch(() => setFailed(true));
+              }}
+              className="min-h-[44px] justify-center"
+            >
+              <Text>{language === 'fr' ? '🇫🇷 Français' : '🇬🇧 English'}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
+      {failed && (
+        <Text accessibilityRole="alert">
+          {locale === 'fr'
+            ? 'Impossible d’enregistrer la langue. Réessayez.'
+            : 'Unable to save the language. Try again.'}
+        </Text>
+      )}
+    </View>
+  );
 }

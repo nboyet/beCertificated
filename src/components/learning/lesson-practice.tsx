@@ -1,9 +1,9 @@
 import { useLanguage } from '@/i18n/language';
-import { useId, useState } from "react";
-import { Platform, Pressable, TextInput, View } from "react-native";
-import { Text } from "@/components/ui/text";
-import type { LessonPractice as Practice } from "@/domain/learning/entities/lesson-practice";
-import { evaluateLessonPractice } from "@/application/learning/evaluate-lesson-practice.use-case";
+import { useId, useState } from 'react';
+import { Platform, Pressable, TextInput, View } from 'react-native';
+import { Text } from '@/components/ui/text';
+import type { LessonPractice as Practice } from '@/domain/learning/entities/lesson-practice';
+import { evaluateLessonPractice } from '@/application/learning/evaluate-lesson-practice.use-case';
 
 export function LessonPractice({
   practice,
@@ -13,7 +13,7 @@ export function LessonPractice({
   onReturn: () => void;
 }) {
   const { t } = useLanguage();
-  const [reference, setReference] = useState("");
+  const [reference, setReference] = useState('');
   const [selection, setSelection] = useState(() => new Map<string, string>());
   const [feedback, setFeedback] = useState<ReturnType<
     typeof evaluateLessonPractice
@@ -23,7 +23,7 @@ export function LessonPractice({
     reference.length > 0 &&
     practice.questions.every((question) => selection.has(question.id));
   function reset() {
-    setReference("");
+    setReference('');
     setSelection(new Map());
     setFeedback(null);
   }
@@ -50,19 +50,17 @@ export function LessonPractice({
       </Text>
       <Text>{practice.instruction}</Text>
       <View
-        accessible={Platform.OS === "web"}
+        accessible={Platform.OS === 'web'}
         accessibilityLabel={
-          Platform.OS === "web"
-            ? t.simulatedTagsDigests
-            : undefined
+          Platform.OS === 'web' ? t.simulatedTagsDigests : undefined
         }
         className="gap-[8px] bg-[#DFE8DA] p-[12px] rounded-[8px]"
       >
         {practice.tags.map((item) =>
-          Platform.OS === "web" ? (
+          Platform.OS === 'web' ? (
             <span
               key={item.tag}
-              style={{ overflowWrap: "anywhere", color: "#243E37" }}
+              style={{ overflowWrap: 'anywhere', color: '#243E37' }}
             >
               {item.tag} : {item.digest}
             </span>
@@ -73,13 +71,13 @@ export function LessonPractice({
           ),
         )}
       </View>
-      {Platform.OS === "web" ? (
+      {Platform.OS === 'web' ? (
         <label
           style={{
-            display: "flex",
-            flexDirection: "column",
+            display: 'flex',
+            flexDirection: 'column',
             gap: 8,
-            color: "#243E37",
+            color: '#243E37',
           }}
         >
           {t.imageReference}
@@ -92,10 +90,10 @@ export function LessonPractice({
             style={{
               minHeight: 44,
               padding: 10,
-              border: "1px solid #A5B4A4",
+              border: '1px solid #A5B4A4',
               borderRadius: 8,
-              width: "100%",
-              boxSizing: "border-box",
+              width: '100%',
+              boxSizing: 'border-box',
             }}
           />
         </label>
@@ -126,18 +124,18 @@ export function LessonPractice({
           >
             {question.options.map((option) => {
               const checked = selection.get(question.id) === option.id;
-              return Platform.OS === "web" ? (
+              return Platform.OS === 'web' ? (
                 <label
                   key={option.id}
                   style={{
                     minHeight: 44,
-                    display: "flex",
-                    alignItems: "center",
+                    display: 'flex',
+                    alignItems: 'center',
                     gap: 10,
                     borderRadius: 8,
-                    border: "1px solid #A5B4A4",
+                    border: '1px solid #A5B4A4',
                     padding: 10,
-                    color: "#243E37",
+                    color: '#243E37',
                   }}
                 >
                   <input
@@ -151,7 +149,7 @@ export function LessonPractice({
                         new Map(current).set(question.id, option.id),
                       )
                     }
-                    style={{ accentColor: "#08766F", flexShrink: 0 }}
+                    style={{ accentColor: '#08766F', flexShrink: 0 }}
                   />
                   <Text className="flex-1">{option.label}</Text>
                 </label>
@@ -170,7 +168,7 @@ export function LessonPractice({
                   className="min-h-[44px] flex-row items-center gap-[10px] rounded-[8px] border-[1px] border-[#A5B4A4] p-[10px]"
                 >
                   <Text aria-hidden className="text-[#08766F]">
-                    {checked ? "◉" : "○"}
+                    {checked ? '◉' : '○'}
                   </Text>
                   <Text className="flex-1">{option.label}</Text>
                 </Pressable>
@@ -182,9 +180,7 @@ export function LessonPractice({
       {responses}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={
-          feedback ? t.restartPractice : t.submitAnswers
-        }
+        accessibilityLabel={feedback ? t.restartPractice : t.submitAnswers}
         accessibilityState={{ disabled: !feedback && !ready }}
         disabled={!feedback && !ready}
         onPress={() => (feedback ? reset() : submit())}
@@ -204,15 +200,17 @@ export function LessonPractice({
         onPress={onReturn}
         className="min-h-[44px] justify-center"
       >
-        <Text className="text-[#08766F] font-bold">{t.returnToLessonButton}</Text>
+        <Text className="text-[#08766F] font-bold">
+          {t.returnToLessonButton}
+        </Text>
       </Pressable>
-      {Platform.OS === "web" ? (
+      {Platform.OS === 'web' ? (
         <form
           onSubmit={(event) => {
             event.preventDefault();
             submit();
           }}
-          style={{ display: "flex", flexDirection: "column", gap: 16 }}
+          style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
         >
           {fields}
         </form>

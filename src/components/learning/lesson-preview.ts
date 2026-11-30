@@ -7,7 +7,11 @@ import { bytesToHex } from '@noble/hashes/utils.js';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { CourseAccessReader, LessonSource, DownloadedLessonWriter } from '@/application/learning/save-course-offline.use-case';
+import type {
+  CourseAccessReader,
+  LessonSource,
+  DownloadedLessonWriter,
+} from '@/application/learning/save-course-offline.use-case';
 import { lessonSchema } from '@/domain/learning/entities/lesson';
 import type { DownloadedLessonReader } from '@/application/learning/open-downloaded-lesson.use-case';
 import type { Lesson, LessonLocale } from '@/domain/learning/entities/lesson';
@@ -17,7 +21,9 @@ export const previewLessonId = 'acr-images-tags';
 export const previewCourseId = 'ai-200';
 export const previewLessons = catalog;
 export const englishPreviewLessons = englishCatalog;
-export const unlockedIds: readonly string[] = previewLessons.map(lesson => lesson.id);
+export const unlockedIds: readonly string[] = previewLessons.map(
+  (lesson) => lesson.id,
+);
 export const previewAccess: CourseAccessReader = {
   async listUnlockedLessonIds(courseId) {
     return courseId === previewCourseId ? unlockedIds : [];
@@ -25,59 +31,115 @@ export const previewAccess: CourseAccessReader = {
 };
 function approvedScreenshot(base64: string): boolean {
   if (base64.length !== 160264) return false;
-  const bytes = Uint8Array.from(base64, character => character.charCodeAt(0));
-  return bytesToHex(sha256(bytes)) ===
-    'ff063f4c14bdcd49b93863ecd7fbfe37975e742db5720c1acdb0c24b5eae051c';
+  const bytes = Uint8Array.from(base64, (character) => character.charCodeAt(0));
+  return (
+    bytesToHex(sha256(bytes)) ===
+    'ff063f4c14bdcd49b93863ecd7fbfe37975e742db5720c1acdb0c24b5eae051c'
+  );
 }
 function validLesson(value: unknown): Lesson | undefined {
   const parsed = lessonSchema.safeParse(value);
   if (!parsed.success) return undefined;
   const lesson = parsed.data;
-  const completeExamples = ['bash', 'powershell'].every(language => {
-    const block = new RegExp('```' + language + '\\n([\\s\\S]*?)\\n```(?=\\n|$)', 'u').exec(lesson.content)?.[1];
-    return block !== undefined && block.trim().length > 0 && !block.includes('```');
+  const completeExamples = ['bash', 'powershell'].every((language) => {
+    const block = new RegExp(
+      '```' + language + '\\n([\\s\\S]*?)\\n```(?=\\n|$)',
+      'u',
+    ).exec(lesson.content)?.[1];
+    return (
+      block !== undefined && block.trim().length > 0 && !block.includes('```')
+    );
   });
-  const screenshotMarkers = lesson.content.split(lessonCodeBlocks)
+  const screenshotMarkers = lesson.content
+    .split(lessonCodeBlocks)
     .filter((_, index) => index % 2 === 0)
-    .flatMap(block => block.split(/\n\n/u))
-    .filter(paragraph => paragraph === '[[screenshot]]').length;
+    .flatMap((block) => block.split(/\n\n/u))
+    .filter((paragraph) => paragraph === '[[screenshot]]').length;
   const acr = lesson.id === previewLessonId;
-  const predictableFences = lesson.content.split(lessonCodeBlocks).every((block, index) =>
-    index % 2 === 1 ? /^```[a-z][a-z0-9-]*\n(?:(?!```)[\s\S])+\n```$/u.test(block) : !block.includes('```'),
-  );
-  return unlockedIds.includes(lesson.id) && (lesson.locale === 'fr' || lesson.locale === 'en') &&
-    lesson.content.trim().length > 0 && (acr || predictableFences) && (!acr || !['2', '3', '4', '5', '6'].includes(lesson.version) || completeExamples) &&
-    ((acr && !['3', '4', '5', '6'].includes(lesson.version)) || (lesson.quiz !== undefined && lesson.quiz.questions.length === 3)) &&
-    (!acr || !['4', '5', '6'].includes(lesson.version) || lesson.practice !== undefined) &&
+  const predictableFences = lesson.content
+    .split(lessonCodeBlocks)
+    .every((block, index) =>
+      index % 2 === 1
+        ? /^```[a-z][a-z0-9-]*\n(?:(?!```)[\s\S])+\n```$/u.test(block)
+        : !block.includes('```'),
+    );
+  return unlockedIds.includes(lesson.id) &&
+    (lesson.locale === 'fr' || lesson.locale === 'en') &&
+    lesson.content.trim().length > 0 &&
+    (acr || predictableFences) &&
+    (!acr ||
+      !['2', '3', '4', '5', '6'].includes(lesson.version) ||
+      completeExamples) &&
+    ((acr && !['3', '4', '5', '6'].includes(lesson.version)) ||
+      (lesson.quiz !== undefined && lesson.quiz.questions.length === 3)) &&
+    (!acr ||
+      !['4', '5', '6'].includes(lesson.version) ||
+      lesson.practice !== undefined) &&
     (!lesson.screenshot || approvedScreenshot(lesson.screenshot.pngBase64)) &&
-    (!acr || lesson.version !== '6' || (lesson.screenshot !== undefined && screenshotMarkers === 1)) &&
-    lesson.version.trim().length > 0 && /^\d{4}-\d{2}-\d{2}$/.test(lesson.verifiedOn) &&
-    lesson.sourceLinks.length > 0 && lesson.sourceLinks.every(link => {
+    (!acr ||
+      lesson.version !== '6' ||
+      (lesson.screenshot !== undefined && screenshotMarkers === 1)) &&
+    lesson.version.trim().length > 0 &&
+    /^\d{4}-\d{2}-\d{2}$/.test(lesson.verifiedOn) &&
+    lesson.sourceLinks.length > 0 &&
+    lesson.sourceLinks.every((link) => {
       try {
         const url = new URL(link);
-        return url.protocol === 'https:' && url.hostname === 'learn.microsoft.com' && !url.username && !url.password;
+        return (
+          url.protocol === 'https:' &&
+          url.hostname === 'learn.microsoft.com' &&
+          !url.username &&
+          !url.password
+        );
       } catch {
         return false;
       }
     })
-    ? lesson : undefined;
+    ? lesson
+    : undefined;
 }
 export function createPreviewSource(): LessonSource {
-  const publications = new Map<LessonLocale, Promise<readonly Lesson[] | undefined>>();
-  async function load(locale: LessonLocale): Promise<readonly Lesson[] | undefined> {
+  const publications = new Map<
+    LessonLocale,
+    Promise<readonly Lesson[] | undefined>
+  >();
+  async function load(
+    locale: LessonLocale,
+  ): Promise<readonly Lesson[] | undefined> {
     const configured = process.env.EXPO_PUBLIC_CONTENT_ORIGIN;
     const host = Constants.expoConfig?.hostUri;
-    const origin = configured ?? (Platform.OS === 'web' ? window.location.origin : __DEV__ && host ? `http://${host}` : undefined);
+    const origin =
+      configured ??
+      (Platform.OS === 'web'
+        ? window.location.origin
+        : __DEV__ && host
+          ? `http://${host}`
+          : undefined);
     if (!origin) return undefined;
     try {
-      if (configured && new URL(configured).protocol !== 'https:') return undefined;
-      const response = await fetch(new URL(`/courses/ai-200.${locale}.json`, origin).href);
+      if (configured && new URL(configured).protocol !== 'https:')
+        return undefined;
+      const response = await fetch(
+        new URL(`/courses/ai-200.${locale}.json`, origin).href,
+      );
       if (!response.ok) return undefined;
       const payload: unknown = await response.json();
-      if (!payload || typeof payload !== 'object' || !('lessons' in payload) || !Array.isArray(payload.lessons)) return undefined;
+      if (
+        !payload ||
+        typeof payload !== 'object' ||
+        !('lessons' in payload) ||
+        !Array.isArray(payload.lessons)
+      )
+        return undefined;
       const lessons = payload.lessons.map(validLesson);
-      if (lessons.length !== unlockedIds.length || !lessons.every((lesson): lesson is Lesson => lesson !== undefined) ||
-        new Set(lessons.map(lesson => lesson.id)).size !== unlockedIds.length || lessons.some(lesson => lesson.locale !== locale)) return undefined;
+      if (
+        lessons.length !== unlockedIds.length ||
+        !lessons.every((lesson): lesson is Lesson => lesson !== undefined) ||
+        new Set(lessons.map((lesson) => lesson.id)).size !==
+          unlockedIds.length ||
+        lessons.some((lesson) => lesson.locale !== locale)
+      )
+        return undefined;
       return lessons;
     } catch {
       return undefined;
@@ -87,13 +149,18 @@ export function createPreviewSource(): LessonSource {
     async fetch(id, locale) {
       if (!unlockedIds.includes(id)) return undefined;
       if (!publications.has(locale)) publications.set(locale, load(locale));
-      return (await publications.get(locale))?.find(lesson => lesson.id === id && lesson.locale === locale);
+      return (await publications.get(locale))?.find(
+        (lesson) => lesson.id === id && lesson.locale === locale,
+      );
     },
   };
 }
 const storagePrefix = '@beCertified/course-download/v1/';
-const storageKey = (id: string, locale: LessonLocale) => `${storagePrefix}${encodeURIComponent(id)}/${locale}`;
-export const previewDownloads: DownloadedLessonReader & DownloadedLessonWriter & DownloadedLessonRemover = {
+const storageKey = (id: string, locale: LessonLocale) =>
+  `${storagePrefix}${encodeURIComponent(id)}/${locale}`;
+export const previewDownloads: DownloadedLessonReader &
+  DownloadedLessonWriter &
+  DownloadedLessonRemover = {
   async remove(id, locale) {
     await AsyncStorage.removeItem(storageKey(id, locale));
   },
@@ -114,19 +181,25 @@ export const previewDownloads: DownloadedLessonReader & DownloadedLessonWriter &
     try {
       const parsed = validLesson(lesson);
       if (!parsed) return false;
-      await AsyncStorage.setItem(storageKey(lesson.id, lesson.locale), JSON.stringify(parsed));
+      await AsyncStorage.setItem(
+        storageKey(lesson.id, lesson.locale),
+        JSON.stringify(parsed),
+      );
       return true;
     } catch {
       return false;
     }
   },
 };
-export async function listPreviewDownloads(locale?: LessonLocale): Promise<readonly Lesson[]> {
+export async function listPreviewDownloads(
+  locale?: LessonLocale,
+): Promise<readonly Lesson[]> {
   const lessons: Lesson[] = [];
-  for (const language of locale ? [locale] : ['fr', 'en'] as const) {
+  for (const language of locale ? [locale] : (['fr', 'en'] as const)) {
     for (const id of unlockedIds) {
       const download = await previewDownloads.read(id, language);
-      if (download.status === LessonDownloadStatus.Complete) lessons.push(download.lesson);
+      if (download.status === LessonDownloadStatus.Complete)
+        lessons.push(download.lesson);
     }
   }
   return lessons;

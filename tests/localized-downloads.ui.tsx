@@ -1,25 +1,45 @@
 import { beforeEach, expect, jest, test } from '@jest/globals';
-import type { Lesson, LessonLocale } from '../src/domain/learning/entities/lesson';
+import type {
+  Lesson,
+  LessonLocale,
+} from '../src/domain/learning/entities/lesson';
 import { saveCourseOffline } from '../src/application/learning/save-course-offline.use-case';
 import { openDownloadedLesson } from '../src/application/learning/open-downloaded-lesson.use-case';
-import { createPreviewSource, previewAccess, previewCourseId, previewDownloads, listPreviewDownloads } from '../src/components/learning/lesson-preview';
+import {
+  createPreviewSource,
+  previewAccess,
+  previewCourseId,
+  previewDownloads,
+  listPreviewDownloads,
+} from '../src/components/learning/lesson-preview';
 
 const mockRecords = new Map<string, string>();
 let mockOnline = true;
 let mockEnglishAvailable = true;
 let mockDamage = '';
-const french: { lessons: Lesson[] } = require('../public/courses/ai-200.fr.json');
+const french: {
+  lessons: Lesson[];
+} = require('../public/courses/ai-200.fr.json');
 const english: { lessons: Lesson[] } = {
-  lessons: french.lessons.map(lesson => ({ ...lesson, locale: 'en', content: `English localization fixture.\n\n${lesson.content}` })),
+  lessons: french.lessons.map((lesson) => ({
+    ...lesson,
+    locale: 'en',
+    content: `English localization fixture.\n\n${lesson.content}`,
+  })),
 };
-const downloadKey = (id: string, locale: LessonLocale) => `@beCertified/course-download/v1/${id}/${locale}`;
+const downloadKey = (id: string, locale: LessonLocale) =>
+  `@beCertified/course-download/v1/${id}/${locale}`;
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
   default: {
     getItem: async (key: string) => mockRecords.get(key) ?? null,
-    setItem: async (key: string, value: string) => { mockRecords.set(key, value); },
-    removeItem: async (key: string) => { mockRecords.delete(key); },
+    setItem: async (key: string, value: string) => {
+      mockRecords.set(key, value);
+    },
+    removeItem: async (key: string) => {
+      mockRecords.delete(key);
+    },
   },
 }));
 
@@ -31,11 +51,24 @@ beforeEach(() => {
   process.env.EXPO_PUBLIC_CONTENT_ORIGIN = 'https://content.becertified.test';
   globalThis.fetch = async (url) => {
     if (!mockOnline) throw new Error('Offline');
-    if (url === 'https://content.becertified.test/courses/ai-200.en.json' && !mockEnglishAvailable) return new Response('', { status: 404 });
-    const publication = JSON.parse(JSON.stringify(url === 'https://content.becertified.test/courses/ai-200.en.json' ? english : french));
-    if (mockDamage === 'source') publication.lessons[0].sourceLinks = ['https://example.com/lesson'];
+    if (
+      url === 'https://content.becertified.test/courses/ai-200.en.json' &&
+      !mockEnglishAvailable
+    )
+      return new Response('', { status: 404 });
+    const publication = JSON.parse(
+      JSON.stringify(
+        url === 'https://content.becertified.test/courses/ai-200.en.json'
+          ? english
+          : french,
+      ),
+    );
+    if (mockDamage === 'source')
+      publication.lessons[0].sourceLinks = ['https://example.com/lesson'];
     if (mockDamage === 'quiz') delete publication.lessons[0].quiz;
-    if (mockDamage === 'screenshot') publication.lessons[0].screenshot.pngBase64 = publication.lessons[0].screenshot.pngBase64.slice(0, -5) + 'AAAA=';
+    if (mockDamage === 'screenshot')
+      publication.lessons[0].screenshot.pngBase64 =
+        publication.lessons[0].screenshot.pngBase64.slice(0, -5) + 'AAAA=';
     return new Response(JSON.stringify(publication));
   };
 });
@@ -56,11 +89,17 @@ test('télécharger en anglais conserve la copie française et permet de rouvrir
   mockOnline = false;
   for (const publication of [french, english]) {
     for (const lesson of publication.lessons) {
-      expect(await openDownloadedLesson(lesson.id, lesson.locale, previewDownloads)).toEqual({ status: 'opened', lesson });
+      expect(
+        await openDownloadedLesson(lesson.id, lesson.locale, previewDownloads),
+      ).toEqual({ status: 'opened', lesson });
     }
   }
-  expect(mockRecords.get(downloadKey(french.lessons[0].id, 'fr'))).toBe(frenchCopy);
-  expect(await listPreviewDownloads()).toHaveLength(french.lessons.length + english.lessons.length);
+  expect(mockRecords.get(downloadKey(french.lessons[0].id, 'fr'))).toBe(
+    frenchCopy,
+  );
+  expect(await listPreviewDownloads()).toHaveLength(
+    french.lessons.length + english.lessons.length,
+  );
 });
 
 test('une publication anglaise absente reste indisponible sans utiliser la copie française', async () => {
@@ -68,19 +107,28 @@ test('une publication anglaise absente reste indisponible sans utiliser la copie
   mockEnglishAvailable = false;
   expect(await download('en')).toEqual({ status: 'interrupted' });
   mockOnline = false;
-  expect(await openDownloadedLesson(french.lessons[0].id, 'en', previewDownloads)).toEqual({ status: 'connection-required' });
-  expect(await openDownloadedLesson(french.lessons[0].id, 'fr', previewDownloads)).toEqual({ status: 'opened', lesson: french.lessons[0] });
+  expect(
+    await openDownloadedLesson(french.lessons[0].id, 'en', previewDownloads),
+  ).toEqual({ status: 'connection-required' });
+  expect(
+    await openDownloadedLesson(french.lessons[0].id, 'fr', previewDownloads),
+  ).toEqual({ status: 'opened', lesson: french.lessons[0] });
 });
 
-test.each(['source', 'quiz', 'screenshot'])('mise à jour anglaise invalide (%s) conserve la dernière version lisible et la copie française', async damage => {
-  expect(await download('fr')).toEqual({ status: 'saved' });
-  expect(await download('en')).toEqual({ status: 'saved' });
-  const previous = new Map(mockRecords);
-  mockDamage = damage;
-  expect(await download('en', true)).toEqual({ status: 'interrupted' });
-  expect(mockRecords).toEqual(previous);
-  mockOnline = false;
-  for (const lesson of [english.lessons[0], french.lessons[0]]) {
-    expect(await openDownloadedLesson(lesson.id, lesson.locale, previewDownloads)).toEqual({ status: 'opened', lesson });
-  }
-});
+test.each(['source', 'quiz', 'screenshot'])(
+  'mise à jour anglaise invalide (%s) conserve la dernière version lisible et la copie française',
+  async (damage) => {
+    expect(await download('fr')).toEqual({ status: 'saved' });
+    expect(await download('en')).toEqual({ status: 'saved' });
+    const previous = new Map(mockRecords);
+    mockDamage = damage;
+    expect(await download('en', true)).toEqual({ status: 'interrupted' });
+    expect(mockRecords).toEqual(previous);
+    mockOnline = false;
+    for (const lesson of [english.lessons[0], french.lessons[0]]) {
+      expect(
+        await openDownloadedLesson(lesson.id, lesson.locale, previewDownloads),
+      ).toEqual({ status: 'opened', lesson });
+    }
+  },
+);

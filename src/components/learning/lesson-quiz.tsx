@@ -1,13 +1,30 @@
 import { useLanguage } from '@/i18n/language';
-import { useEffect, useRef, useState, type ComponentRef } from "react";
-import { AccessibilityInfo, findNodeHandle, Platform, Pressable, Text as RNText, View } from "react-native";
-import { Text } from "@/components/ui/text";
-import type { LessonQuiz as LessonQuizContent } from "@/domain/learning/entities/lesson-quiz";
-import type { LessonProgressStore } from "@/application/learning/record-lesson-completion.use-case";
-import { recordLessonQuizResult, type LessonQuizResult } from "@/application/learning/record-lesson-quiz-result.use-case";
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import {
+  AccessibilityInfo,
+  findNodeHandle,
+  Platform,
+  Pressable,
+  Text as RNText,
+  View,
+} from 'react-native';
+import { Text } from '@/components/ui/text';
+import type { LessonQuiz as LessonQuizContent } from '@/domain/learning/entities/lesson-quiz';
+import type { LessonProgressStore } from '@/application/learning/record-lesson-completion.use-case';
+import {
+  recordLessonQuizResult,
+  type LessonQuizResult,
+} from '@/application/learning/record-lesson-quiz-result.use-case';
 import { LearningXp } from './learning-xp';
 
-export function LessonQuiz({ lessonId, quiz, progressStore, onReturn, onQuestionChange, onSavingChange }: {
+export function LessonQuiz({
+  lessonId,
+  quiz,
+  progressStore,
+  onReturn,
+  onQuestionChange,
+  onSavingChange,
+}: {
   lessonId: string;
   quiz: LessonQuizContent;
   progressStore: LessonProgressStore;
@@ -28,10 +45,12 @@ export function LessonQuiz({ lessonId, quiz, progressStore, onReturn, onQuestion
   const answer = answers[index];
   useEffect(() => {
     mounted.current = true;
-    return () => { mounted.current = false; };
+    return () => {
+      mounted.current = false;
+    };
   }, []);
   useEffect(() => {
-    if (Platform.OS === "web") heading.current?.focus();
+    if (Platform.OS === 'web') heading.current?.focus();
     else {
       const node = findNodeHandle(heading.current);
       if (node) AccessibilityInfo.setAccessibilityFocus(node);
@@ -44,7 +63,12 @@ export function LessonQuiz({ lessonId, quiz, progressStore, onReturn, onQuestion
     setBusy(true);
     setError(false);
     try {
-      const saved = await recordLessonQuizResult(lessonId, quiz, answers, progressStore);
+      const saved = await recordLessonQuizResult(
+        lessonId,
+        quiz,
+        answers,
+        progressStore,
+      );
       if (mounted.current) setResult(saved);
     } catch {
       if (mounted.current) setError(true);
@@ -58,60 +82,148 @@ export function LessonQuiz({ lessonId, quiz, progressStore, onReturn, onQuestion
   }
   return (
     <View className="gap-[16px]">
-      <Pressable accessibilityRole="button" accessibilityLabel={t.returnToLesson} disabled={busy} accessibilityState={{ disabled: busy }} onPress={onReturn} className="min-h-[44px] justify-center">
-        <Text className="text-[#08766F] font-bold">{t.returnToLessonButton}</Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t.returnToLesson}
+        disabled={busy}
+        accessibilityState={{ disabled: busy }}
+        onPress={onReturn}
+        className="min-h-[44px] justify-center"
+      >
+        <Text className="text-[#08766F] font-bold">
+          {t.returnToLessonButton}
+        </Text>
       </Pressable>
-      <Text ref={heading} tabIndex={-1} accessibilityRole="header" className="text-[24px] font-bold">
+      <Text
+        ref={heading}
+        tabIndex={-1}
+        accessibilityRole="header"
+        className="text-[24px] font-bold"
+      >
         {question ? question.prompt : t.quizResult}
       </Text>
       {question ? (
         <>
           <Text>{t.questionCount(index + 1, quiz.questions.length)}</Text>
-          <View accessibilityRole="radiogroup" accessibilityLabel={question.prompt} className="gap-[6px]">
-            {question.options.map(option => Platform.OS === "web" ? (
-              <button key={option.id} type="button" role="radio" aria-checked={answer === option.id} disabled={!!answer}
-                onClick={() => setAnswers(current => current.length === index ? [...current, option.id] : current)}
-                style={{ minHeight: 44, display: "flex", alignItems: "center", gap: 10, borderRadius: 8, border: "1px solid #A5B4A4", padding: 10, color: "#243E37", background: "transparent", textAlign: "left" }}>
-                <Text aria-hidden className="text-[#08766F]">{answer === option.id ? "◉" : "○"}</Text>
-                <Text className="flex-1">{option.label}</Text>
-              </button>
-            ) : (
-              <Pressable key={option.id} accessibilityRole="radio" accessibilityLabel={option.label}
-                accessibilityState={{ checked: answer === option.id, disabled: !!answer }} disabled={!!answer}
-                onPress={() => setAnswers(current => current.length === index ? [...current, option.id] : current)}
-                className="min-h-[44px] flex-row items-center gap-[10px] rounded-[8px] border-[1px] border-[#A5B4A4] p-[10px]">
-                <Text aria-hidden className="text-[#08766F]">{answer === option.id ? "◉" : "○"}</Text>
-                <Text className="flex-1">{option.label}</Text>
-              </Pressable>
-            ))}
+          <View
+            accessibilityRole="radiogroup"
+            accessibilityLabel={question.prompt}
+            className="gap-[6px]"
+          >
+            {question.options.map((option) =>
+              Platform.OS === 'web' ? (
+                <button
+                  key={option.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={answer === option.id}
+                  disabled={!!answer}
+                  onClick={() =>
+                    setAnswers((current) =>
+                      current.length === index
+                        ? [...current, option.id]
+                        : current,
+                    )
+                  }
+                  style={{
+                    minHeight: 44,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 10,
+                    borderRadius: 8,
+                    border: '1px solid #A5B4A4',
+                    padding: 10,
+                    color: '#243E37',
+                    background: 'transparent',
+                    textAlign: 'left',
+                  }}
+                >
+                  <Text aria-hidden className="text-[#08766F]">
+                    {answer === option.id ? '◉' : '○'}
+                  </Text>
+                  <Text className="flex-1">{option.label}</Text>
+                </button>
+              ) : (
+                <Pressable
+                  key={option.id}
+                  accessibilityRole="radio"
+                  accessibilityLabel={option.label}
+                  accessibilityState={{
+                    checked: answer === option.id,
+                    disabled: !!answer,
+                  }}
+                  disabled={!!answer}
+                  onPress={() =>
+                    setAnswers((current) =>
+                      current.length === index
+                        ? [...current, option.id]
+                        : current,
+                    )
+                  }
+                  className="min-h-[44px] flex-row items-center gap-[10px] rounded-[8px] border-[1px] border-[#A5B4A4] p-[10px]"
+                >
+                  <Text aria-hidden className="text-[#08766F]">
+                    {answer === option.id ? '◉' : '○'}
+                  </Text>
+                  <Text className="flex-1">{option.label}</Text>
+                </Pressable>
+              ),
+            )}
           </View>
           {answer && (
             <View accessibilityLiveRegion="polite" className="gap-[6px]">
-              <Text className="font-bold">{answer === question.correctOptionId ? t.correctAnswer : t.incorrectAnswer}</Text>
+              <Text className="font-bold">
+                {answer === question.correctOptionId
+                  ? t.correctAnswer
+                  : t.incorrectAnswer}
+              </Text>
               <Text>{question.explanation}</Text>
             </View>
           )}
-          <Pressable accessibilityRole="button" accessibilityLabel={t.next} disabled={!answer} accessibilityState={{ disabled: !answer }}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t.next}
+            disabled={!answer}
+            accessibilityState={{ disabled: !answer }}
             onPress={() => {
               onQuestionChange();
               setIndex(index + 1);
               if (index + 1 === quiz.questions.length) void saveResult();
-            }} className="min-h-[44px] justify-center">
+            }}
+            className="min-h-[44px] justify-center"
+          >
             <Text className="text-[#08766F] font-bold">{t.next}</Text>
           </Pressable>
         </>
       ) : (
         <>
-          {result && <Text accessibilityLiveRegion="polite" className="font-bold">{t.score(result.correct, result.total)}</Text>}
+          {result && (
+            <Text accessibilityLiveRegion="polite" className="font-bold">
+              {t.score(result.correct, result.total)}
+            </Text>
+          )}
           {result && <LearningXp xp={result.xp} />}
-          {busy ? <Text accessibilityLiveRegion="polite">{t.progressSaving}</Text> : error ? (
+          {busy ? (
+            <Text accessibilityLiveRegion="polite">{t.progressSaving}</Text>
+          ) : error ? (
             <>
               <Text accessibilityRole="alert">{t.progressSaveError}</Text>
-              <Pressable accessibilityRole="button" accessibilityLabel={t.retryResultSave} onPress={() => void saveResult()} className="min-h-[44px] justify-center">
-                <Text className="text-[#08766F] font-bold">{t.retryResultSave}</Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t.retryResultSave}
+                onPress={() => void saveResult()}
+                className="min-h-[44px] justify-center"
+              >
+                <Text className="text-[#08766F] font-bold">
+                  {t.retryResultSave}
+                </Text>
               </Pressable>
             </>
-          ) : <Text accessibilityLiveRegion="polite">{result?.validated ? t.lessonCompleted : t.rereadBeforeRetry}</Text>}
+          ) : (
+            <Text accessibilityLiveRegion="polite">
+              {result?.validated ? t.lessonCompleted : t.rereadBeforeRetry}
+            </Text>
+          )}
         </>
       )}
     </View>

@@ -5,8 +5,12 @@ import type { CourseMastery as Mastery } from '@/application/learning/read-cours
 
 export function CourseMastery({ mastery }: { mastery: Mastery }) {
   const { t } = useLanguage();
-  return <View className="gap-[4px]">
-    <Text accessibilityLiveRegion="polite">{t.courseMastery(mastery.validated, mastery.total, mastery.percent)}</Text>
-    <Text>{t.masteryDisclaimer}</Text>
-  </View>;
+  return (
+    <View className="gap-[4px]">
+      <Text accessibilityLiveRegion="polite">
+        {t.courseMastery(mastery.validated, mastery.total, mastery.percent)}
+      </Text>
+      <Text>{t.masteryDisclaimer}</Text>
+    </View>
+  );
 }

@@ -1,14 +1,14 @@
 import { useLanguage } from '@/i18n/language';
-import { useCallback, useEffect, useRef, useState } from "react";
-import { removeDownloadedLesson } from "@/application/learning/remove-downloaded-lesson.use-case";
-import { useFocusEffect } from "expo-router";
-import { saveCourseOffline } from "@/application/learning/save-course-offline.use-case";
-import { Linking } from "react-native";
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { removeDownloadedLesson } from '@/application/learning/remove-downloaded-lesson.use-case';
+import { useFocusEffect } from 'expo-router';
+import { saveCourseOffline } from '@/application/learning/save-course-offline.use-case';
+import { Linking } from 'react-native';
 import {
   openDownloadedLesson,
   type OpenDownloadedLessonResult,
-} from "@/application/learning/open-downloaded-lesson.use-case";
-import type { Lesson, LessonLocale } from "@/domain/learning/entities/lesson";
+} from '@/application/learning/open-downloaded-lesson.use-case';
+import type { Lesson, LessonLocale } from '@/domain/learning/entities/lesson';
 import {
   listPreviewDownloads,
   previewAccess,
@@ -18,7 +18,7 @@ import {
   englishPreviewLessons,
   createPreviewSource,
   unlockedIds,
-} from "./lesson-preview";
+} from './lesson-preview';
 
 export function useLearningScreen(downloads: boolean) {
   const { t, locale } = useLanguage();
@@ -72,14 +72,21 @@ export function useLearningScreen(downloads: boolean) {
       const opened = await openDownloadedLesson(id, language, previewDownloads);
       if (version === openVersion.current) setResult(opened);
     } catch {
-      if (version === openVersion.current)
-        setStorageError(t.lessonReadError);
+      if (version === openVersion.current) setStorageError(t.lessonReadError);
     }
   }
   async function remove(id: string, language: LessonLocale) {
-    const removed = await removeDownloadedLesson(id, language, previewDownloads);
+    const removed = await removeDownloadedLesson(
+      id,
+      language,
+      previewDownloads,
+    );
     if (removed) {
-      setSaved(previous => previous.filter(lesson => lesson.id !== id || lesson.locale !== language));
+      setSaved((previous) =>
+        previous.filter(
+          (lesson) => lesson.id !== id || lesson.locale !== language,
+        ),
+      );
       await refresh();
     }
     return removed;
@@ -98,16 +105,16 @@ export function useLearningScreen(downloads: boolean) {
         downloads: previewDownloads,
       });
       await refresh();
-      if (language === languageVersion.current && outcome.status === "interrupted") {
-        setStorageError(
-          t.downloadInterrupted,
-        );
+      if (
+        language === languageVersion.current &&
+        outcome.status === 'interrupted'
+      ) {
+        setStorageError(t.downloadInterrupted);
       }
     } catch {
       await refresh();
-      if (language === languageVersion.current) setStorageError(
-        t.downloadInterrupted,
-      );
+      if (language === languageVersion.current)
+        setStorageError(t.downloadInterrupted);
     } finally {
       savePending.current = false;
       setSaving(false);
@@ -127,10 +134,14 @@ export function useLearningScreen(downloads: boolean) {
 
   const rows = downloads
     ? saved.flatMap((lesson) => {
-        const preview = (locale === "en" ? englishPreviewLessons : previewLessons).find((item) => item.id === lesson.id);
+        const preview = (
+          locale === 'en' ? englishPreviewLessons : previewLessons
+        ).find((item) => item.id === lesson.id);
         return preview ? [{ ...preview, locale: lesson.locale }] : [];
       })
-    : (locale === "en" ? englishPreviewLessons : previewLessons).map((lesson) => ({ ...lesson, locale }));
+    : (locale === 'en' ? englishPreviewLessons : previewLessons).map(
+        (lesson) => ({ ...lesson, locale }),
+      );
   const lessonRows = rows.map((lesson) => ({
     ...lesson,
     locked: !downloads && !unlockedIds.includes(lesson.id),
@@ -154,9 +165,11 @@ export function useLearningScreen(downloads: boolean) {
     try {
       await Linking.openURL(link);
     } catch {
-      if (language === languageVersion.current && reader === openVersion.current) setSourceError(
-        t.sourceOpenError,
-      );
+      if (
+        language === languageVersion.current &&
+        reader === openVersion.current
+      )
+        setSourceError(t.sourceOpenError);
     }
   }
   return {

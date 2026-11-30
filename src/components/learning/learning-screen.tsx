@@ -2,9 +2,9 @@ import { LanguageSelector } from '@/i18n/language';
 import { ai200FullMockQuestionsEn } from '@/infrastructure/learning/ai-200-full-mock.en';
 import { ai200MockQuestionsEn } from '@/infrastructure/learning/ai-200-mock.en';
 import { useLanguage } from '@/i18n/language';
-import { Text } from "@/components/ui/text";
-import { cn } from "@/lib/utils";
-import { useEffect, useRef, useState, type ComponentRef } from "react";
+import { Text } from '@/components/ui/text';
+import { cn } from '@/lib/utils';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
   AccessibilityInfo,
   findNodeHandle,
@@ -14,22 +14,25 @@ import {
   ScrollView,
   View,
   useWindowDimensions,
-} from "react-native";
-import { SafeAreaView as NativeSafeAreaView } from "react-native-safe-area-context";
-import { withUniwind } from "uniwind";
-import { useLearningScreen } from "./use-learning-screen";
-import { CourseHero } from "./course-hero";
-import { CourseCard } from "./course-card";
-import { LessonReaderModal } from "./lesson-reader-modal";
-import { useCourseProgress } from "./use-course-progress";
+} from 'react-native';
+import { SafeAreaView as NativeSafeAreaView } from 'react-native-safe-area-context';
+import { withUniwind } from 'uniwind';
+import { useLearningScreen } from './use-learning-screen';
+import { CourseHero } from './course-hero';
+import { CourseCard } from './course-card';
+import { LessonReaderModal } from './lesson-reader-modal';
+import { useCourseProgress } from './use-course-progress';
 import { LearningXp } from './learning-xp';
 import { CourseMastery } from './course-mastery';
 import { ProfileColors } from './profile-colors';
-import { lessonProgressStore } from "@/infrastructure/learning/lesson-progress-store";
-import { fullMockExamStore, mockExamStore } from "@/infrastructure/learning/mock-exam-store";
-import { ai200FullMockQuestions } from "@/infrastructure/learning/ai-200-full-mock";
-import { ai200MockQuestions } from "@/infrastructure/learning/ai-200-mock";
-import { MockExam } from "./mock-exam";
+import { lessonProgressStore } from '@/infrastructure/learning/lesson-progress-store';
+import {
+  fullMockExamStore,
+  mockExamStore,
+} from '@/infrastructure/learning/mock-exam-store';
+import { ai200FullMockQuestions } from '@/infrastructure/learning/ai-200-full-mock';
+import { ai200MockQuestions } from '@/infrastructure/learning/ai-200-mock';
+import { MockExam } from './mock-exam';
 
 const SafeAreaView = withUniwind(NativeSafeAreaView);
 
@@ -39,11 +42,11 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
   const focusPending = useRef(false);
   const pageHeading = useRef<ComponentRef<typeof RNText>>(null);
   const [coursePage, setCoursePage] = useState(false);
-  const [examPage, setExamPage] = useState<"short" | "full" | null>(null);
+  const [examPage, setExamPage] = useState<'short' | 'full' | null>(null);
   const { width } = useWindowDimensions();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  const compact = (Platform.OS !== "web" || mounted) && width <= 740;
+  const compact = (Platform.OS !== 'web' || mounted) && width <= 740;
   const {
     sourceError,
     result,
@@ -60,13 +63,17 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
     rows,
     openSource,
   } = useLearningScreen(downloads);
-  const progress = useCourseProgress(coursePage && !downloads, result !== null, lessonProgressStore);
+  const progress = useCourseProgress(
+    coursePage && !downloads,
+    result !== null,
+    lessonProgressStore,
+  );
   useEffect(() => {
     if (!focusPending.current) return;
     focusPending.current = false;
     const frame = requestAnimationFrame(() => {
       const target = pageHeading.current;
-      if (Platform.OS === "web") target?.focus();
+      if (Platform.OS === 'web') target?.focus();
       else {
         const heading = findNodeHandle(target);
         if (heading) AccessibilityInfo.setAccessibilityFocus(heading);
@@ -79,35 +86,53 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
     setCoursePage(show);
     scroll.current?.scrollTo({ y: 0, animated: false });
   }
-  if (examPage) return (
-    <SafeAreaView className="flex-1 bg-background" edges={["top", "left", "right"]}>
-      <LanguageSelector />
-      <MockExam
-        store={examPage === "full" ? fullMockExamStore : mockExamStore}
-        key={locale}
-        questions={examPage === "full" ? (locale === "en" ? ai200FullMockQuestionsEn : ai200FullMockQuestions) : (locale === "en" ? ai200MockQuestionsEn : ai200MockQuestions)}
-        full={examPage === "full"}
-        close={() => { focusPending.current = true; setExamPage(null); }}
-      />
-    </SafeAreaView>
-  );
+  if (examPage)
+    return (
+      <SafeAreaView
+        className="flex-1 bg-background"
+        edges={['top', 'left', 'right']}
+      >
+        <LanguageSelector />
+        <MockExam
+          store={examPage === 'full' ? fullMockExamStore : mockExamStore}
+          key={locale}
+          questions={
+            examPage === 'full'
+              ? locale === 'en'
+                ? ai200FullMockQuestionsEn
+                : ai200FullMockQuestions
+              : locale === 'en'
+                ? ai200MockQuestionsEn
+                : ai200MockQuestions
+          }
+          full={examPage === 'full'}
+          close={() => {
+            focusPending.current = true;
+            setExamPage(null);
+          }}
+        />
+      </SafeAreaView>
+    );
   return (
     <SafeAreaView
       className="flex-1 bg-background"
-      edges={["top", "left", "right"]}
+      edges={['top', 'left', 'right']}
     >
       <LanguageSelector />
-      <ScrollView ref={scroll} contentContainerClassName="items-center pb-[120px]">
+      <ScrollView
+        ref={scroll}
+        contentContainerClassName="items-center pb-[120px]"
+      >
         <View
           className={cn(
-            "w-[100%] max-w-[1120px] px-[24px] pt-[92px]",
-            compact && "px-[18px] pt-[80px]",
+            'w-[100%] max-w-[1120px] px-[24px] pt-[92px]',
+            compact && 'px-[18px] pt-[80px]',
           )}
         >
           <View
             className={cn(
-              "flex-row items-center justify-between flex-wrap gap-[12px] mb-[42px]",
-              compact && "mb-[20px]",
+              'flex-row items-center justify-between flex-wrap gap-[12px] mb-[42px]',
+              compact && 'mb-[20px]',
             )}
           >
             <Text className="text-[25px] font-extrabold tracking-[-1px] text-[#172D30]">
@@ -122,8 +147,8 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
           </View>
           <View
             className={cn(
-              "flex-row items-end flex-wrap gap-[20px] mb-[30px]",
-              compact && "mb-[20px]",
+              'flex-row items-end flex-wrap gap-[20px] mb-[30px]',
+              compact && 'mb-[20px]',
             )}
           >
             <View className="flex-1 min-w-[230px]">
@@ -133,7 +158,11 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                 accessibilityRole="header"
                 className="text-[43px] leading-[56px] pb-[4px] tracking-[-1.9px] font-extrabold text-[#183332]"
               >
-                {downloads ? t.downloads : coursePage ? t.courseJourney : t.lessons}
+                {downloads
+                  ? t.downloads
+                  : coursePage
+                    ? t.courseJourney
+                    : t.lessons}
               </Text>
               {downloads && (
                 <Text className="text-[15px] leading-[23px] text-[#657270] mt-[14px]">
@@ -141,74 +170,146 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                 </Text>
               )}
             </View>
-
           </View>
-          {!downloads && !coursePage && <CourseHero compact={compact} open={() => showCourse(true)} />}
+          {!downloads && !coursePage && (
+            <CourseHero compact={compact} open={() => showCourse(true)} />
+          )}
           {coursePage && !downloads && (
             <View className="gap-[12px] mb-[20px]">
-              <Pressable accessibilityRole="button" accessibilityLabel={t.back} onPress={() => showCourse(false)} className="min-h-[44px] justify-center">
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t.back}
+                onPress={() => showCourse(false)}
+                className="min-h-[44px] justify-center"
+              >
                 <Text>{t.backButton}</Text>
               </Pressable>
               {progress.completed !== null ? (
                 <View className="gap-[8px]">
-                <Text accessibilityLiveRegion="polite">{t.courseProgressCount(progress.completed.length, rows.length)}</Text>
-                {progress.xp && !result && <LearningXp xp={progress.xp} />}
-                {progress.mastery && !result && <CourseMastery mastery={progress.mastery} />}
-                {progress.profile && !result && <ProfileColors profile={progress.profile} saving={progress.colorSaving} error={progress.colorError} equip={progress.equipColor} />}
-                <View accessible accessibilityRole="progressbar" accessibilityLabel={t.courseProgress} accessibilityValue={{ min: 0, max: rows.length, now: progress.completed.length }} aria-valuemin={0} aria-valuemax={rows.length} aria-valuenow={progress.completed.length} className="h-[10px] rounded-full bg-secondary overflow-hidden">
-                  <View className="h-full bg-[#08766F]" style={{ width: `${rows.length ? progress.completed.length / rows.length * 100 : 0}%` }} />
-                </View>
+                  <Text accessibilityLiveRegion="polite">
+                    {t.courseProgressCount(
+                      progress.completed.length,
+                      rows.length,
+                    )}
+                  </Text>
+                  {progress.xp && !result && <LearningXp xp={progress.xp} />}
+                  {progress.mastery && !result && (
+                    <CourseMastery mastery={progress.mastery} />
+                  )}
+                  {progress.profile && !result && (
+                    <ProfileColors
+                      profile={progress.profile}
+                      saving={progress.colorSaving}
+                      error={progress.colorError}
+                      equip={progress.equipColor}
+                    />
+                  )}
+                  <View
+                    accessible
+                    accessibilityRole="progressbar"
+                    accessibilityLabel={t.courseProgress}
+                    accessibilityValue={{
+                      min: 0,
+                      max: rows.length,
+                      now: progress.completed.length,
+                    }}
+                    aria-valuemin={0}
+                    aria-valuemax={rows.length}
+                    aria-valuenow={progress.completed.length}
+                    className="h-[10px] rounded-full bg-secondary overflow-hidden"
+                  >
+                    <View
+                      className="h-full bg-[#08766F]"
+                      style={{
+                        width: `${rows.length ? (progress.completed.length / rows.length) * 100 : 0}%`,
+                      }}
+                    />
+                  </View>
                 </View>
               ) : progress.error ? (
                 <View>
                   <Text accessibilityRole="alert">{t.progressReadError}</Text>
-                  <Pressable accessibilityRole="button" accessibilityLabel={t.retryProgressRead} onPress={() => void progress.refresh()} className="min-h-[44px] justify-center">
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t.retryProgressRead}
+                    onPress={() => void progress.refresh()}
+                    className="min-h-[44px] justify-center"
+                  >
                     <Text>{t.retryProgressRead}</Text>
                   </Pressable>
                 </View>
-              ) : <Text accessibilityLiveRegion="polite">{t.progressLoading}</Text>}
-              <Pressable accessibilityRole="button" accessibilityLabel={t.shortExam} accessibilityHint={t.shortExamHint} onPress={() => setExamPage("short")} className="min-h-[44px] justify-center items-center rounded-[9px] border border-[#08766F] bg-secondary px-[16px] py-[12px]">
-                <Text className="text-[#08766F] font-bold">{t.shortExamButton}</Text>
+              ) : (
+                <Text accessibilityLiveRegion="polite">
+                  {t.progressLoading}
+                </Text>
+              )}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t.shortExam}
+                accessibilityHint={t.shortExamHint}
+                onPress={() => setExamPage('short')}
+                className="min-h-[44px] justify-center items-center rounded-[9px] border border-[#08766F] bg-secondary px-[16px] py-[12px]"
+              >
+                <Text className="text-[#08766F] font-bold">
+                  {t.shortExamButton}
+                </Text>
               </Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel={t.fullExam} accessibilityHint={t.fullExamHint} onPress={() => setExamPage("full")} className="min-h-[44px] justify-center items-center rounded-[9px] border border-[#08766F] bg-secondary px-[16px] py-[12px]">
-                <Text className="text-[#08766F] font-bold">{t.fullExamButton}</Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t.fullExam}
+                accessibilityHint={t.fullExamHint}
+                onPress={() => setExamPage('full')}
+                className="min-h-[44px] justify-center items-center rounded-[9px] border border-[#08766F] bg-secondary px-[16px] py-[12px]"
+              >
+                <Text className="text-[#08766F] font-bold">
+                  {t.fullExamButton}
+                </Text>
               </Pressable>
             </View>
           )}
-          {(downloads || coursePage) && <>
-          <View className="flex-row items-center gap-[14px] mb-[20px]">
-            <View className="flex-1">
-              <Text className="text-[10px] tracking-[1.8px] font-extrabold text-[#08766F] mb-[10px]">
-                {downloads ? t.offlineBadge : t.courseBadge}
-              </Text>
-              <Text
-                accessibilityRole="header"
-                className="text-[24px] tracking-[-0.6px] font-bold text-foreground"
-              >
-                AI-200 · Azure
-              </Text>
-            </View>
-            <Text className="text-[#53654F] border-[#D7DFCD] border-[1px] rounded-[8px] p-[10px] text-[11px] font-bold">
-              AI-200
-            </Text>
-          </View>
-          <CourseCard
-            downloads={downloads}
-            progressAvailable={progress.completed !== null}
-            savedCount={saved.length}
-            saving={saving}
-            loading={loading}
-            courseSaved={courseSaved}
-            save={save}
-            storageError={storageError}
-            refresh={refresh}
-            rows={rows.map((row) => ({ ...row, completed: coursePage && !downloads && progress.completed?.includes(row.id) === true }))}
-            open={open}
-            remove={remove}
-          />
-          </>}
+          {(downloads || coursePage) && (
+            <>
+              <View className="flex-row items-center gap-[14px] mb-[20px]">
+                <View className="flex-1">
+                  <Text className="text-[10px] tracking-[1.8px] font-extrabold text-[#08766F] mb-[10px]">
+                    {downloads ? t.offlineBadge : t.courseBadge}
+                  </Text>
+                  <Text
+                    accessibilityRole="header"
+                    className="text-[24px] tracking-[-0.6px] font-bold text-foreground"
+                  >
+                    AI-200 · Azure
+                  </Text>
+                </View>
+                <Text className="text-[#53654F] border-[#D7DFCD] border-[1px] rounded-[8px] p-[10px] text-[11px] font-bold">
+                  AI-200
+                </Text>
+              </View>
+              <CourseCard
+                downloads={downloads}
+                progressAvailable={progress.completed !== null}
+                savedCount={saved.length}
+                saving={saving}
+                loading={loading}
+                courseSaved={courseSaved}
+                save={save}
+                storageError={storageError}
+                refresh={refresh}
+                rows={rows.map((row) => ({
+                  ...row,
+                  completed:
+                    coursePage &&
+                    !downloads &&
+                    progress.completed?.includes(row.id) === true,
+                }))}
+                open={open}
+                remove={remove}
+              />
+            </>
+          )}
           {result && (
-            <LessonReaderModal key={locale}
+            <LessonReaderModal
+              key={locale}
               result={result}
               closeReader={closeReader}
               openSource={openSource}
@@ -216,14 +317,16 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
               progressStore={lessonProgressStore}
             />
           )}
-          {(downloads || coursePage) && <View className="flex-row gap-[12px] items-center py-[24px]">
-            <View className="w-[25px] h-[25px] rounded-[13px] border-[1px] border-[#A5B4A4] items-center justify-center">
-              <Text className="text-[#71856C] text-[13px]">i</Text>
+          {(downloads || coursePage) && (
+            <View className="flex-row gap-[12px] items-center py-[24px]">
+              <View className="w-[25px] h-[25px] rounded-[13px] border-[1px] border-[#A5B4A4] items-center justify-center">
+                <Text className="text-[#71856C] text-[13px]">i</Text>
+              </View>
+              <Text className="flex-1 text-[#758071] text-[11px] leading-[18px]">
+                {t.downloadGuidance}
+              </Text>
             </View>
-            <Text className="flex-1 text-[#758071] text-[11px] leading-[18px]">
-              {t.downloadGuidance}
-            </Text>
-          </View>}
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>

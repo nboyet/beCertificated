@@ -11,7 +11,12 @@ export const lessonDownloadStatusSchema = z.enum({
 export const LessonDownloadStatus = lessonDownloadStatusSchema.enum;
 
 export const lessonDownloadSchema = z.discriminatedUnion('status', [
-  z.object({ status: z.literal(LessonDownloadStatus.Complete), lesson: lessonSchema }).readonly(),
+  z
+    .object({
+      status: z.literal(LessonDownloadStatus.Complete),
+      lesson: lessonSchema,
+    })
+    .readonly(),
   z.object({ status: z.literal(LessonDownloadStatus.Incomplete) }).readonly(),
   z.object({ status: z.literal(LessonDownloadStatus.Missing) }).readonly(),
 ]);

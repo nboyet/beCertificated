@@ -6,26 +6,55 @@ import type { ProfileColor } from '@/domain/learning/entities/learning-progress'
 
 const colors = { neutral: '#536563', blue: '#175CD3', gold: '#856000' };
 
-export function ProfileColors({ profile, saving, error, equip }: {
+export function ProfileColors({
+  profile,
+  saving,
+  error,
+  equip,
+}: {
   profile: Profile;
   saving: boolean;
   error: boolean;
   equip: (color: ProfileColor) => Promise<void>;
 }) {
   const { t } = useLanguage();
-  return <View className="gap-[8px]">
-    <Text accessibilityLiveRegion="polite" style={{ color: colors[profile.selected] }}>{t.equippedColor(t.profileColorNames[profile.selected])}</Text>
-    <View className="flex-row flex-wrap gap-[12px]">
-      {(['neutral', 'blue', 'gold'] as const).map(color => {
-        const unlocked = profile.unlocked.includes(color);
-        return <Pressable key={color} accessibilityRole="button" accessibilityLabel={t.equipColor(t.profileColorNames[color])}
-          disabled={saving || !unlocked} accessibilityState={{ disabled: saving || !unlocked, selected: profile.selected === color, busy: saving }}
-          onPress={() => void equip(color)} className="min-h-[44px] justify-center rounded-[8px] border border-border px-[12px]">
-          <Text>{t.profileColorNames[color]}{unlocked ? '' : ` · ${color === 'blue' ? 100 : 200} XP`}</Text>
-        </Pressable>;
-      })}
+  return (
+    <View className="gap-[8px]">
+      <Text
+        accessibilityLiveRegion="polite"
+        style={{ color: colors[profile.selected] }}
+      >
+        {t.equippedColor(t.profileColorNames[profile.selected])}
+      </Text>
+      <View className="flex-row flex-wrap gap-[12px]">
+        {(['neutral', 'blue', 'gold'] as const).map((color) => {
+          const unlocked = profile.unlocked.includes(color);
+          return (
+            <Pressable
+              key={color}
+              accessibilityRole="button"
+              accessibilityLabel={t.equipColor(t.profileColorNames[color])}
+              disabled={saving || !unlocked}
+              accessibilityState={{
+                disabled: saving || !unlocked,
+                selected: profile.selected === color,
+                busy: saving,
+              }}
+              onPress={() => void equip(color)}
+              className="min-h-[44px] justify-center rounded-[8px] border border-border px-[12px]"
+            >
+              <Text>
+                {t.profileColorNames[color]}
+                {unlocked ? '' : ` · ${color === 'blue' ? 100 : 200} XP`}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      {saving && (
+        <Text accessibilityLiveRegion="polite">{t.progressSaving}</Text>
+      )}
+      {error && <Text accessibilityRole="alert">{t.colorSaveError}</Text>}
     </View>
-    {saving && <Text accessibilityLiveRegion="polite">{t.progressSaving}</Text>}
-    {error && <Text accessibilityRole="alert">{t.colorSaveError}</Text>}
-  </View>;
+  );
 }

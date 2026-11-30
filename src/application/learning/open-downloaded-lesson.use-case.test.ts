@@ -24,7 +24,9 @@ const french: Lesson = {
   content: 'Exemple de leçon en français.',
 };
 
-function readerWith(downloads: Record<string, LessonDownload>): DownloadedLessonReader {
+function readerWith(
+  downloads: Record<string, LessonDownload>,
+): DownloadedLessonReader {
   return {
     async read(id, locale) {
       return downloads[`${id}:${locale}`] ?? { status: 'missing' };
@@ -34,7 +36,9 @@ function readerWith(downloads: Record<string, LessonDownload>): DownloadedLesson
 
 describe('Open a downloaded lesson', () => {
   it('requires a connection with zero downloads', async () => {
-    expect(await openDownloadedLesson('acr-lesson', 'en', readerWith({}))).toEqual({
+    expect(
+      await openDownloadedLesson('acr-lesson', 'en', readerWith({})),
+    ).toEqual({
       status: 'connection-required',
     });
   });
@@ -57,7 +61,11 @@ describe('Open a downloaded lesson', () => {
         'acr-lesson:fr': { status: 'complete', lesson: french },
       });
 
-      const result = await openDownloadedLesson('acr-lesson', lesson.locale, reader);
+      const result = await openDownloadedLesson(
+        'acr-lesson',
+        lesson.locale,
+        reader,
+      );
 
       expect(result).toEqual({
         status: 'opened',
