@@ -1,6 +1,8 @@
 import type { LearningTranslations } from "../fr/learning";
 
 export const learning: LearningTranslations = {
+  xpTotal: (total: number) => `Total: ${total} XP`,
+  xpNext: (next: number) => `Next milestone: ${next} XP`,
   contentUnavailable: "Content unavailable offline in this language. Download the course.",
   lessons: "Lessons",
   downloads: "Downloads",

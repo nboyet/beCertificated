@@ -3,6 +3,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
 import { Pressable, View } from "react-native";
 import { Text } from "@/components/ui/text";
+import type { LearningXp as Xp } from '@/application/learning/award-learning-xp.use-case';
+import { LearningXp } from './learning-xp';
 import {
   recordLessonCompletion,
   type LessonProgressStore,
@@ -16,6 +18,7 @@ export function LessonCompletion({
   progressStore: LessonProgressStore;
 }) {
   const { t } = useLanguage();
+  const [xp, setXp] = useState<Xp | null>(null);
   const [progress, setProgress] = useState<
     "loading" | "incomplete" | "completed" | "saving" | "read-error" | "save-error"
   >("loading");
@@ -58,8 +61,11 @@ export function LessonCompletion({
     readVersion.current++;
     setProgress("saving");
     try {
-      await recordLessonCompletion(lessonId, progressStore);
-      if (mounted.current) setProgress("completed");
+      const savedXp = await recordLessonCompletion(lessonId, progressStore);
+      if (mounted.current) {
+        setXp(savedXp);
+        setProgress("completed");
+      }
     } catch {
       if (mounted.current) setProgress("save-error");
     } finally {
@@ -68,6 +74,7 @@ export function LessonCompletion({
   }
   return (
     <View className="gap-[8px]">
+      {xp && <LearningXp xp={xp} />}
       {progress === "completed" ? (
         <Text accessibilityLiveRegion="polite" className="text-[#08766F] font-bold">
           {t.lessonCompleted}

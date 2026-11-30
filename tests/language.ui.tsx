@@ -1,3 +1,4 @@
+import { lessonProgressStore } from '../src/infrastructure/learning/lesson-progress-store';
 import { beforeEach, expect, jest, test } from '@jest/globals';
 import { act, cleanup, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import Lessons from '../src/app/index';
@@ -66,7 +67,7 @@ test('une validation acquise par quiz et une validation existante restent valide
   await selectLanguage('Français');
   await fireEvent.press(screen.getByRole('button', { name: 'Voir les leçons du cours AI-200' }));
   expect(await screen.findByText(`Progression : 2/${lessons.length} leçons terminées`)).toBeTruthy();
-  expect(mockRecords.get(`@beCertified/lesson-progress/v1/${lesson.id}`)).toBe('completed');
+  expect(await lessonProgressStore.read(lesson.id)).toBe(true);
   expect(mockRecords.get(`@beCertified/lesson-progress/v1/${lessons[1].id}`)).toBe('completed');
 });
 

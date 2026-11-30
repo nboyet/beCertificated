@@ -1,4 +1,4 @@
-import catalog from './ai-200-catalog.json';
+import catalog from '@/infrastructure/learning/ai-200-catalog.json';
 import englishCatalog from './ai-200-catalog.en.json';
 import type { DownloadedLessonRemover } from '@/application/learning/remove-downloaded-lesson.use-case';
 import { lessonCodeBlocks } from './lesson-content';

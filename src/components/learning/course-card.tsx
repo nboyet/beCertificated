@@ -1,6 +1,6 @@
 import { useLanguage } from '@/i18n/language';
 import { useState } from "react";
-import catalog from "./ai-200-catalog.json";
+import catalog from "@/infrastructure/learning/ai-200-catalog.json";
 import type { LessonLocale } from "@/domain/learning/entities/lesson";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";

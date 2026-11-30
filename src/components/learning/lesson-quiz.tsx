@@ -5,6 +5,7 @@ import { Text } from "@/components/ui/text";
 import type { LessonQuiz as LessonQuizContent } from "@/domain/learning/entities/lesson-quiz";
 import type { LessonProgressStore } from "@/application/learning/record-lesson-completion.use-case";
 import { recordLessonQuizResult, type LessonQuizResult } from "@/application/learning/record-lesson-quiz-result.use-case";
+import { LearningXp } from './learning-xp';
 
 export function LessonQuiz({ lessonId, quiz, progressStore, onReturn, onQuestionChange, onSavingChange }: {
   lessonId: string;
@@ -102,6 +103,7 @@ export function LessonQuiz({ lessonId, quiz, progressStore, onReturn, onQuestion
       ) : (
         <>
           {result && <Text accessibilityLiveRegion="polite" className="font-bold">{t.score(result.correct, result.total)}</Text>}
+          {result && <LearningXp xp={result.xp} />}
           {busy ? <Text accessibilityLiveRegion="polite">{t.progressSaving}</Text> : error ? (
             <>
               <Text accessibilityRole="alert">{t.progressSaveError}</Text>

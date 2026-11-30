@@ -187,7 +187,7 @@ test('examen complet présente quarante questions originales couvrant les vingt-
   await openExam(true);
   await press('Commencer sans chrono');
   const questions = fullQuestions();
-  const catalog = require('../src/components/learning/ai-200-catalog.json') as { objective: string }[];
+  const catalog = require('../src/infrastructure/learning/ai-200-catalog.json') as { objective: string }[];
   expect(questions).toHaveLength(40);
   expect(new Set(questions.map(question => question.id)).size).toBe(40);
   expect(new Set(questions.map(question => question.prompt)).size).toBe(40);

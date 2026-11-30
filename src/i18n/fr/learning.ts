@@ -1,4 +1,6 @@
 export const learning = {
+  xpTotal: (total: number) => `Total : ${total} XP`,
+  xpNext: (next: number) => `Prochain palier : ${next} XP`,
   contentUnavailable: "Contenu indisponible hors ligne dans cette langue. Téléchargez le cours.",
   lessons: "Leçons",
   downloads: "Téléchargements",

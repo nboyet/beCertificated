@@ -297,7 +297,7 @@ test('nouvelle leçon code hors Bash quiz et total publié persistent après red
   expect(publication.lessons).toHaveLength(28);
   const item = publication.lessons.slice(1).find(lesson => /```(?:yaml|python|sql|kql)\n/.test(lesson.content));
   expect(item).toBeTruthy();
-  const catalog = JSON.parse(await readFile(new URL('../../src/components/learning/ai-200-catalog.json', import.meta.url)));
+  const catalog = JSON.parse(await readFile(new URL('../../src/infrastructure/learning/ai-200-catalog.json', import.meta.url)));
   const title = catalog.find(lesson => lesson.id === item.id).title;
   const [, language, code] = item.content.match(/```(yaml|python|sql|kql)\n([\s\S]*?)\n```/);
   let page = await session.context.newPage();

@@ -348,6 +348,45 @@ async function finishQuiz(answers: boolean[]) {
   }
 }
 
+test('premier quiz échoué hors ligne affiche XP après sauvegarde puis reprise garde total', async () => {
+  await downloadAndOpen();
+  await openQuiz();
+  mockProgressWriteFails = true;
+  await finishQuiz([false, false, false]);
+  await screen.findByText('Impossible d’enregistrer la progression. Réessayez.');
+  expect(screen.queryByText('+10 XP')).toBeNull();
+  mockProgressWriteFails = false;
+  await press('Réessayer l’enregistrement du résultat');
+  expect(await screen.findByText('+10 XP')).toBeTruthy();
+  expect(screen.getByText('Total : 10 XP')).toBeTruthy();
+  expect(screen.getByText('Prochain palier : 100 XP')).toBeTruthy();
+  await cleanup();
+  await openRoute();
+  await press('Voir les leçons du cours AI-200');
+  expect(await screen.findByText('Total : 10 XP')).toBeTruthy();
+  expect(screen.getByText('Prochain palier : 100 XP')).toBeTruthy();
+  await press(saved);
+  await openQuiz();
+  await finishQuiz([false, false, false]);
+  expect(await screen.findByText('Score : 0/3')).toBeTruthy();
+  expect(screen.queryByText('+10 XP')).toBeNull();
+  expect(screen.getByText('Total : 10 XP')).toBeTruthy();
+});
+
+test('dernière leçon validée affiche gain quiz et cours, progression existante préservée', async () => {
+  const publication: { lessons: Lesson[] } = require('../public/courses/ai-200.fr.json');
+  for (const lesson of publication.lessons.slice(1)) mockRecords.set(`@beCertified/lesson-progress/v1/${lesson.id}`, 'completed');
+  await downloadAndOpen();
+  await openQuiz();
+  await finishQuiz([true, true, true]);
+  expect(await screen.findByText('+60 XP')).toBeTruthy();
+  expect(screen.getByText('Total : 60 XP')).toBeTruthy();
+  await press('Fermer la leçon');
+  await press('Voir les leçons du cours AI-200');
+  expect(await screen.findByText('Progression : 28/28 leçons terminées')).toBeTruthy();
+  expect(screen.getByText('Total : 60 XP')).toBeTruthy();
+});
+
 test('lecture ACR exige une nouvelle fin de contenu à chaque ouverture sans complétion manuelle', async () => {
   await downloadAndOpen();
   expect(screen.queryByRole('button', { name: complete })).toBeNull();
@@ -403,7 +442,7 @@ test.each([[true, 2, 'completed'], [false, 1, 'incomplete']] as const)('résulta
     expect(StyleSheet.flatten(row.props.style).borderColor).toBe('#087A61');
     expect(screen.getByText('✓  Terminée')).toBeTruthy();
   } else expect(screen.queryByRole('button', { name: `${saved}, terminée` })).toBeNull();
-  expect(mockRecords.get(progressKey) === 'completed').toBe(state === 'completed');
+  expect(await lessonProgressStore.read('acr-images-tags')).toBe(state === 'completed');
 });
 
 test('tentative interrompue préserve validation et réouverture hors ligne repart vide à question un', async () => {
@@ -412,7 +451,7 @@ test('tentative interrompue préserve validation et réouverture hors ligne repa
   await openQuiz();
   await answer(1, false);
   await press('Suivant');
-  expect(mockRecords.get(progressKey)).toBe('completed');
+  expect(await lessonProgressStore.read('acr-images-tags')).toBe(true);
   await cleanup();
   await openRoute('/explore');
   await press(saved);
@@ -421,7 +460,7 @@ test('tentative interrompue préserve validation et réouverture hors ligne repa
   expect(screen.getByRole('radio', { name: correctOptions[0], checked: false })).toBeTruthy();
   expect(screen.queryAllByRole('radio', { checked: true })).toHaveLength(0);
   expect(screen.queryByText('Réponse incorrecte', { exact: true })).toBeNull();
-  expect(mockRecords.get(progressKey)).toBe('completed');
+  expect(await lessonProgressStore.read('acr-images-tags')).toBe(true);
 });
 
 test.each([true, false])('échec de résultat %s conserve progression précédente puis réessaie même résultat', async passes => {
@@ -431,10 +470,10 @@ test.each([true, false])('échec de résultat %s conserve progression précéden
   mockProgressWriteFails = true;
   await finishQuiz([true, passes, false]);
   await screen.findByText('Impossible d’enregistrer la progression. Réessayez.');
-  expect(mockRecords.get(progressKey) === 'completed').toBe(!passes);
+  expect(await lessonProgressStore.read('acr-images-tags')).toBe(!passes);
   mockProgressWriteFails = false;
   await press('Réessayer l’enregistrement du résultat');
-  await waitFor(() => expect(mockRecords.get(progressKey) === 'completed').toBe(passes));
+  await act(async () => { expect(await lessonProgressStore.read('acr-images-tags')).toBe(passes); });
   expect(screen.queryByText('Impossible d’enregistrer la progression. Réessayez.')).toBeNull();
   await cleanup();
   await openRoute();
@@ -588,7 +627,7 @@ test('seuil inclus valide exactement une réponse correcte sur deux sans changer
   await openQuiz();
   await finishQuiz([true, false]);
   await screen.findByText('Score : 1/2');
-  await waitFor(() => expect(mockRecords.get(progressKey)).toBe('completed'));
+  await act(async () => { expect(await lessonProgressStore.read('acr-images-tags')).toBe(true); });
 });
 
 
@@ -611,7 +650,7 @@ test.each([false, true])('résultat en attente protège sa sauvegarde avec éche
     mockProgressWriteFails = false;
     await press('Réessayer l’enregistrement du résultat');
   }
-  await waitFor(() => expect(mockRecords.get(progressKey)).toBe('completed'));
+  await act(async () => { expect(await lessonProgressStore.read('acr-images-tags')).toBe(true); });
   await screen.findByRole('button', { name: 'Fermer la leçon', disabled: false });
   await press('Fermer la leçon');
   await cleanup();
@@ -642,7 +681,7 @@ test('mise à jour de même identité préserve validation existante et autre le
   expect(await screen.findByText('Progression : 1/28 leçons terminées')).toBeTruthy();
   await press(`${saved}, terminée`);
   expect(screen.getByText('Version 6 · Vérifié le 2026-11-28')).toBeTruthy();
-  expect(mockRecords.get(progressKey)).toBe('completed');
+  expect(await lessonProgressStore.read('acr-images-tags')).toBe(true);
   expect(mockRecords.get('@beCertified/lesson-progress/v1/autre-lecon')).toBe('completed');
 });
 
@@ -654,7 +693,7 @@ test('parcours complet publie 28 leçons françaises et 27 objectifs avec quiz e
   expect(publication.lessons[0].id).toBe('acr-images-tags');
   expect(publication.lessons[1].id).toBe('acr-cycle-publication');
   expect(publication.lessons[27].id).toBe('kql-latence-erreurs');
-  const catalog: { id: string; title: string; objective: string }[] = require('../src/components/learning/ai-200-catalog.json');
+  const catalog: { id: string; title: string; objective: string }[] = require('../src/infrastructure/learning/ai-200-catalog.json');
   expect(publication.lessons.map((lesson) => lesson.id)).toEqual(catalog.map((lesson) => lesson.id));
   expect(catalog.map((lesson) => lesson.objective)).toEqual(['C1', 'C1', ...Array.from({ length: 6 }, (_, i) => `C${i + 2}`), ...Array.from({ length: 12 }, (_, i) => `D${i + 1}`), ...Array.from({ length: 4 }, (_, i) => `I${i + 1}`), ...Array.from({ length: 4 }, (_, i) => `S${i + 1}`)]);
   for (const lesson of publication.lessons.slice(1)) {
@@ -683,7 +722,7 @@ test('28 publications téléchargées restent toutes lisibles avec provenance ap
   mockOnline = false;
   await openRoute('/explore');
   for (const lesson of publication.lessons) {
-    const catalog: { id: string; title: string }[] = require('../src/components/learning/ai-200-catalog.json');
+    const catalog: { id: string; title: string }[] = require('../src/infrastructure/learning/ai-200-catalog.json');
     await press(`${catalog.find(entry => entry.id === lesson.id)!.title}, FR, disponible hors ligne`);
     expect(await screen.findByText(`Identifiant : ${lesson.id}`)).toBeTruthy();
     expect(screen.getByText(`Version ${lesson.version} · Vérifié le ${lesson.verifiedOn}`)).toBeTruthy();
@@ -745,14 +784,14 @@ test.each(['source externe', 'identité dupliquée'])('publication invalide %s c
   await fireEvent.press(screen.getByRole('button', { name: /(?:Télécharger|Mettre à jour) le cours en français/ }));
   expect(await screen.findByText('Téléchargement interrompu. Les leçons enregistrées sont conservées. Réessayez pour terminer.')).toBeTruthy();
   expect(JSON.parse(mockRecords.get(key)!)).toEqual(previous);
-  expect(mockRecords.get(progressKey)).toBe('completed');
+  expect(await lessonProgressStore.read('acr-images-tags')).toBe(true);
   await press(saved);
   expect(await screen.findByText('Identifiant : acr-images-tags')).toBeTruthy();
   await press('Fermer la leçon');
   mockContentDamage = '';
   await press(save);
   await screen.findByRole('button', { name: 'Cours disponible hors ligne. Mettre à jour le cours en français' });
-  expect(mockRecords.get(progressKey)).toBe('completed');
+  expect(await lessonProgressStore.read('acr-images-tags')).toBe(true);
 });
 
 const removeDownload = 'Supprimer le téléchargement : Images et étiquettes dans Azure Container Registry';
