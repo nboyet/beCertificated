@@ -1,4 +1,5 @@
 import { beforeEach, expect, jest, test } from '@jest/globals';
+import { readProfileColors } from '../src/application/learning/read-profile-colors.use-case';
 import { createLessonProgressStore } from '../src/infrastructure/learning/lesson-progress-store';
 import { recordLessonQuizResult } from '../src/application/learning/record-lesson-quiz-result.use-case';
 import { recordLessonCompletion } from '../src/application/learning/record-lesson-completion.use-case';
@@ -92,4 +93,72 @@ test('échec rétroactivité conserve preuves et réessai attribue une seule foi
 test('finalisations simultanées sur même stockage ne doublent ni quiz ni cours', async () => {
   await Promise.all([recordLessonQuizResult('one', quiz, ['yes'], restart()), recordLessonQuizResult('one', quiz, ['yes'], restart()), recordLessonQuizResult('two', quiz, ['yes'], restart())]);
   expect(await restart().readXp()).toMatchObject({ total: 70 });
+});
+
+
+test('maîtrise conserve les validations distinctes hors ligne et ignore simples finalisations', async () => {
+  const ids = ['one', 'two', 'three', 'four'];
+  const restartMastery = () => createLessonProgressStore(storage, [{ id: 'course', lessonIds: ids }]);
+  expect(await restartMastery().readMastery(ids)).toEqual({ validated: 0, total: 4, percent: 0 });
+  await recordLessonQuizResult('one', quiz, ['yes'], restartMastery());
+  expect(await restartMastery().readMastery(ids)).toEqual({ validated: 1, total: 4, percent: 25 });
+  await recordLessonQuizResult('one', quiz, ['no'], restartMastery());
+  await recordLessonQuizResult('two', quiz, ['no'], restartMastery());
+  expect(await restartMastery().readMastery(ids)).toEqual({ validated: 1, total: 4, percent: 25 });
+  await recordLessonQuizResult('two', quiz, ['yes'], restartMastery());
+  expect(await restartMastery().readMastery([...ids, 'one'])).toEqual({ validated: 2, total: 4, percent: 50 });
+  expect(await restartMastery().readMastery([])).toEqual({ validated: 0, total: 0, percent: null });
+});
+
+test('maîtrise rétroactive requiert preuve explicite et sauvegarde échouée ne valide rien', async () => {
+  records.set('@beCertified/lesson-progress/v1/one', 'completed');
+  expect(await restart().readMastery(['one', 'two'])).toMatchObject({ validated: 0 });
+  records.set('@beCertified/lesson-progress/v1/xp-snapshot', JSON.stringify({ completed: { one: true }, finalizedQuizzes: ['one'], completedCourses: [], validatedQuizzes: ['one'] }));
+  expect(await restart().readMastery(['one', 'two'])).toMatchObject({ validated: 1 });
+  fails = true;
+  await expect(recordLessonQuizResult('two', quiz, ['yes'], restart())).rejects.toThrow();
+  expect(await restart().readMastery(['one', 'two'])).toMatchObject({ validated: 1 });
+  fails = false;
+  await recordLessonQuizResult('two', quiz, ['yes'], restart());
+  expect(await restart().readMastery(['one', 'two'])).toMatchObject({ validated: 2 });
+});
+
+test.each([[0, ['neutral']], [90, ['neutral']], [100, ['neutral', 'blue']], [190, ['neutral', 'blue']], [200, ['neutral', 'blue', 'gold']]] as const)('couleurs au total sauvegardé %i sans dépense ni équipement automatique', async (total, unlocked) => {
+  records.set('@beCertified/lesson-progress/v1/xp-snapshot', JSON.stringify({ completed: {}, finalizedQuizzes: Array.from({ length: total / 10 }, (_, index) => String(index)), completedCourses: [] }));
+  expect(await restart().readProfile()).toEqual({ selected: 'neutral', unlocked });
+});
+
+test('couleur équipée explicitement persiste, refus verrouillé et échec préservent sélection et XP', async () => {
+  records.set('@beCertified/lesson-progress/v1/xp-snapshot', JSON.stringify({ completed: {}, finalizedQuizzes: [], completedCourses: ['a', 'b', 'c', 'd'] }));
+  await restart().equipColor('blue');
+  expect(await restart().readProfile()).toMatchObject({ selected: 'blue' });
+  fails = true;
+  await expect(restart().equipColor('gold')).rejects.toThrow();
+  expect(await restart().readProfile()).toMatchObject({ selected: 'blue' });
+  fails = false;
+  await restart().equipColor('gold');
+  expect(await restart().readProfile()).toMatchObject({ selected: 'gold' });
+  await restart().equipColor('neutral');
+  expect(await restart().readProfile()).toMatchObject({ selected: 'neutral' });
+  expect(await restart().readXp()).toMatchObject({ total: 200 });
+  records.clear();
+  await expect(restart().equipColor('gold')).rejects.toThrow();
+  expect(await restart().readProfile()).toEqual({ selected: 'neutral', unlocked: ['neutral'] });
+});
+
+
+test.each([[0, ['neutral']], [99, ['neutral']], [100, ['neutral', 'blue']], [199, ['neutral', 'blue']], [200, ['neutral', 'blue', 'gold']]] as const)('contrat couleurs à %i XP', (total, unlocked) => {
+  expect(readProfileColors(total, 'neutral')).toEqual({ selected: 'neutral', unlocked });
+});
+
+
+test('échec XP au seuil ne débloque rien avant sauvegarde réussie et ne change pas couleur équipée', async () => {
+  records.set('@beCertified/lesson-progress/v1/xp-snapshot', JSON.stringify({ completed: {}, finalizedQuizzes: Array.from({ length: 9 }, (_, index) => `old-${index}`), completedCourses: [] }));
+  fails = true;
+  await expect(recordLessonQuizResult('one', quiz, ['no'], restart())).rejects.toThrow();
+  expect(await restart().readProfile()).toEqual({ selected: 'neutral', unlocked: ['neutral'] });
+  fails = false;
+  await recordLessonQuizResult('one', quiz, ['no'], restart());
+  expect(await restart().readProfile()).toEqual({ selected: 'neutral', unlocked: ['neutral', 'blue'] });
+  expect(await restart().readMastery(['one', 'two'])).toMatchObject({ validated: 0 });
 });

@@ -1,6 +1,12 @@
 import type { LearningTranslations } from "../fr/learning";
 
 export const learning: LearningTranslations = {
+  courseMastery: (validated: number, total: number, percent: number | null) => `Mastery: ${validated}/${total} quizzes passed (${percent === null ? 'unavailable' : `${percent}%`})`,
+  masteryDisclaimer: "Indicative mastery, not a certification.",
+  profileColorNames: { neutral: 'Neutral', blue: 'Blue', gold: 'Gold' },
+  equippedColor: (name: string) => `Equipped color: ${name}`,
+  equipColor: (name: string) => `Equip ${name}`,
+  colorSaveError: "Unable to save color. Try again.",
   xpTotal: (total: number) => `Total: ${total} XP`,
   xpNext: (next: number) => `Next milestone: ${next} XP`,
   contentUnavailable: "Content unavailable offline in this language. Download the course.",

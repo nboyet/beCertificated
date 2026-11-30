@@ -1,7 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { LessonProgressStore } from '@/application/learning/record-lesson-completion.use-case';
 import { awardLearningXp, learningXp, type CourseLessons, type LearningXp } from '@/application/learning/award-learning-xp.use-case';
-import { learningProgressSchema, type LearningProgress } from '@/domain/learning/entities/learning-progress';
+import { learningProgressSchema, profileColorSchema, type LearningProgress } from '@/domain/learning/entities/learning-progress';
+import { readCourseMastery } from '@/application/learning/read-course-mastery.use-case';
+import { readProfileColors } from '@/application/learning/read-profile-colors.use-case';
+import { equipProfileColor } from '@/application/learning/equip-profile-color.use-case';
 import catalog from './ai-200-catalog.json';
 
 type ProgressStorage = {
@@ -23,7 +26,7 @@ export function createLessonProgressStore(storage: ProgressStorage, courses: rea
   }
   async function readSnapshot(): Promise<LearningProgress> {
     const raw = await storage.getItem(snapshotKey);
-    return raw === null ? { completed: {}, finalizedQuizzes: [], completedCourses: [] } : learningProgressSchema.parse(JSON.parse(raw));
+    return learningProgressSchema.parse(raw === null ? { completed: {}, finalizedQuizzes: [], completedCourses: [] } : JSON.parse(raw));
   }
   async function load(): Promise<LearningProgress> {
     const state = await readSnapshot();
@@ -35,7 +38,11 @@ export function createLessonProgressStore(storage: ProgressStorage, courses: rea
   async function save(completion?: { id: string; completed: boolean }, quizId?: string): Promise<LearningXp> {
     const previous = await load();
     const earned = awardLearningXp(previous, courses);
-    const next = awardLearningXp({ ...earned, completed: completion ? { ...previous.completed, [completion.id]: completion.completed } : previous.completed }, courses, quizId);
+    const next = awardLearningXp({
+      ...earned,
+      completed: completion ? { ...previous.completed, [completion.id]: completion.completed } : previous.completed,
+      validatedQuizzes: quizId && completion?.completed ? [...new Set([...previous.validatedQuizzes, quizId])] : previous.validatedQuizzes,
+    }, courses, quizId);
     const gain = learningXp(next).total - learningXp(previous).total;
     if (completion || gain > 0) await storage.setItem(snapshotKey, JSON.stringify(next));
     return learningXp(next, gain);
@@ -49,6 +56,18 @@ export function createLessonProgressStore(storage: ProgressStorage, courses: rea
     setCompleted: (id, completed) => serialize(() => save({ id, completed })),
     finalizeQuiz: (id, completed) => serialize(() => save({ id, completed }, id)),
     readXp: () => serialize(() => save()),
+    readMastery: ids => serialize(async () => readCourseMastery(ids, (await readSnapshot()).validatedQuizzes)),
+    readProfile: () => serialize(async () => {
+      const state = await readSnapshot();
+      return readProfileColors(learningXp(state).total, state.profileColor);
+    }),
+    equipColor: color => serialize(async () => {
+      const selected = profileColorSchema.parse(color);
+      const state = await readSnapshot();
+      const profile = equipProfileColor(learningXp(state).total, selected);
+      await storage.setItem(snapshotKey, JSON.stringify({ ...state, profileColor: selected }));
+      return profile;
+    }),
   };
 }
 

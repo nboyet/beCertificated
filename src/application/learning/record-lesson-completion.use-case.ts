@@ -1,4 +1,7 @@
 import type { LearningXp } from './award-learning-xp.use-case';
+import type { ProfileColor } from '../../domain/learning/entities/learning-progress';
+import type { CourseMastery } from './read-course-mastery.use-case';
+import type { ProfileColors } from './read-profile-colors.use-case';
 
 export interface LessonProgressStore {
   read(lessonId: string): Promise<boolean>;
@@ -7,6 +10,9 @@ export interface LessonProgressStore {
   setCompleted(lessonId: string, completed: boolean): Promise<LearningXp>;
   finalizeQuiz(lessonId: string, completed: boolean): Promise<LearningXp>;
   readXp(): Promise<LearningXp>;
+  readMastery(quizIds: readonly string[]): Promise<CourseMastery>;
+  readProfile(): Promise<ProfileColors>;
+  equipColor(color: ProfileColor): Promise<ProfileColors>;
 }
 
 export async function recordLessonCompletion(

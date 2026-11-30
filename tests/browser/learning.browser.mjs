@@ -399,3 +399,22 @@ test('examen complet hors ligne reprend réponses et échéance après redémarr
   await page.clock.fastForward(45 * 60 * 1000);
   await expect(page.getByRole('heading', { name: 'Corrections', exact: true })).toBeVisible();
 });
+
+
+test('couleur équipée et preuve de maîtrise persistent après redémarrage sans contenu réseau', async ({ session }) => {
+  let page = await session.context.newPage();
+  await page.goto('/');
+  await page.evaluate(id => localStorage.setItem('@beCertified/lesson-progress/v1/xp-snapshot', JSON.stringify({
+    completed: {}, finalizedQuizzes: [], completedCourses: ['a', 'b', 'c', 'd'], validatedQuizzes: [id],
+  })), publication.lessons[0].id);
+  await openCourse(page);
+  await page.getByRole('button', { name: 'Équiper Doré', exact: true }).click();
+  await expect(page.getByText('Couleur équipée : Doré', { exact: true })).toBeVisible();
+  await session.restart();
+  await session.context.route('**/courses/ai-200.fr.json', route => route.abort('internetdisconnected'));
+  page = await session.context.newPage();
+  await page.goto('/');
+  await openCourse(page);
+  await expect(page.getByText('Couleur équipée : Doré', { exact: true })).toBeVisible();
+  await expect(page.getByText('Maîtrise : 1/28 quiz validés (4 %)', { exact: true })).toBeVisible();
+});

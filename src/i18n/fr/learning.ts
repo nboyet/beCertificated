@@ -1,4 +1,11 @@
 export const learning = {
+  courseMastery: (validated: number, total: number, percent: number | null) => `Maîtrise : ${validated}/${total} quiz validés (${percent === null ? 'indisponible' : `${percent} %`})`,
+  masteryDisclaimer: "Indication de maîtrise, sans valeur de certification.",
+  profileColorNames: { neutral: 'Neutre', blue: 'Bleu', gold: 'Doré' },
+  equippedColor: (name: string) => `Couleur équipée : ${name}`,
+  equipColor: (name: string) => `Équiper ${name}`,
+  colorSaveError: "Impossible d’enregistrer la couleur. Réessayez.",
+
   xpTotal: (total: number) => `Total : ${total} XP`,
   xpNext: (next: number) => `Prochain palier : ${next} XP`,
   contentUnavailable: "Contenu indisponible hors ligne dans cette langue. Téléchargez le cours.",

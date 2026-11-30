@@ -23,6 +23,8 @@ import { CourseCard } from "./course-card";
 import { LessonReaderModal } from "./lesson-reader-modal";
 import { useCourseProgress } from "./use-course-progress";
 import { LearningXp } from './learning-xp';
+import { CourseMastery } from './course-mastery';
+import { ProfileColors } from './profile-colors';
 import { lessonProgressStore } from "@/infrastructure/learning/lesson-progress-store";
 import { fullMockExamStore, mockExamStore } from "@/infrastructure/learning/mock-exam-store";
 import { ai200FullMockQuestions } from "@/infrastructure/learning/ai-200-full-mock";
@@ -151,6 +153,8 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                 <View className="gap-[8px]">
                 <Text accessibilityLiveRegion="polite">{t.courseProgressCount(progress.completed.length, rows.length)}</Text>
                 {progress.xp && !result && <LearningXp xp={progress.xp} />}
+                {progress.mastery && !result && <CourseMastery mastery={progress.mastery} />}
+                {progress.profile && !result && <ProfileColors profile={progress.profile} saving={progress.colorSaving} error={progress.colorError} equip={progress.equipColor} />}
                 <View accessible accessibilityRole="progressbar" accessibilityLabel={t.courseProgress} accessibilityValue={{ min: 0, max: rows.length, now: progress.completed.length }} aria-valuemin={0} aria-valuemax={rows.length} aria-valuenow={progress.completed.length} className="h-[10px] rounded-full bg-secondary overflow-hidden">
                   <View className="h-full bg-[#08766F]" style={{ width: `${rows.length ? progress.completed.length / rows.length * 100 : 0}%` }} />
                 </View>

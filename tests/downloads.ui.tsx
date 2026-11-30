@@ -131,7 +131,7 @@ function seedRemainingDownloads() {
 
 test('première ouverture hors ligne demande une connexion en français sans verrou ni connexion au compte', async () => {
   await openRoute();
-  expect(screen.queryAllByRole('button', { disabled: true })).toHaveLength(0);
+  expect(screen.queryAllByRole('button', { name: /FR, non téléchargée/, disabled: true })).toHaveLength(0);
   await press(unsaved);
   expect(await screen.findByText('CONNEXION NÉCESSAIRE')).toBeTruthy();
   expect(screen.getByText('Connectez-vous à Internet puis téléchargez le cours depuis Leçons pour lire cette leçon hors ligne.')).toBeTruthy();
@@ -384,6 +384,7 @@ test('dernière leçon validée affiche gain quiz et cours, progression existant
   await press('Fermer la leçon');
   await press('Voir les leçons du cours AI-200');
   expect(await screen.findByText('Progression : 28/28 leçons terminées')).toBeTruthy();
+  expect(screen.getByText('Maîtrise : 1/28 quiz validés (4 %)')).toBeTruthy();
   expect(screen.getByText('Total : 60 XP')).toBeTruthy();
 });
 
@@ -992,4 +993,36 @@ test('App Configuration conserve ancienne copie et validation après échec puis
   await openAppConfiguration();
   await expectAppConfigurationScenario();
   expect(mockRecords.get(appConfigurationProgress)).toBe('completed');
+});
+
+
+test('maîtrise et profil hors ligne affichent preuves et conservent couleur choisie après redémarrage', async () => {
+  const publication = require('../public/courses/ai-200.fr.json');
+  const total = publication.lessons.length;
+  mockRecords.set('@beCertified/lesson-progress/v1/xp-snapshot', JSON.stringify({ completed: {}, finalizedQuizzes: [], completedCourses: ['a', 'b', 'c', 'd'], validatedQuizzes: [publication.lessons[0].id] }));
+  await openRoute();
+  expect(await screen.findByText(`Maîtrise : 1/${total} quiz validés (${Math.round(100 / total)} %)`)).toBeTruthy();
+  expect(screen.getByText('Indication de maîtrise, sans valeur de certification.')).toBeTruthy();
+  expect(screen.getByText('Couleur équipée : Neutre')).toBeTruthy();
+  await press('Équiper Bleu');
+  expect(await screen.findByText('Couleur équipée : Bleu')).toBeTruthy();
+  await cleanup();
+  await openRoute();
+  expect(await screen.findByText('Couleur équipée : Bleu')).toBeTruthy();
+  expect(screen.getByText('Total : 200 XP')).toBeTruthy();
+});
+
+test('échec équipement conserve couleur et permet réessai sans dépenser XP', async () => {
+  mockRecords.set('@beCertified/lesson-progress/v1/xp-snapshot', JSON.stringify({ completed: {}, finalizedQuizzes: [], completedCourses: ['a', 'b'] }));
+  await openRoute();
+  await screen.findByText('Couleur équipée : Neutre');
+  expect(screen.getByRole('button', { name: 'Équiper Doré' }).props.accessibilityState.disabled).toBe(true);
+  mockProgressWriteFails = true;
+  await press('Équiper Bleu');
+  expect(await screen.findByText('Impossible d’enregistrer la couleur. Réessayez.')).toBeTruthy();
+  expect(screen.getByText('Couleur équipée : Neutre')).toBeTruthy();
+  mockProgressWriteFails = false;
+  await press('Équiper Bleu');
+  expect(await screen.findByText('Couleur équipée : Bleu')).toBeTruthy();
+  expect(screen.getByText('Total : 100 XP')).toBeTruthy();
 });
