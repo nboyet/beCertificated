@@ -19,14 +19,20 @@ Every behavior change starts with a collaboratively agreed use case, followed by
 
 ## Run locally
 
-Install dependencies with `npm ci`, then start the development server with `npm start`. Open the app through Expo, or run `npm run web` for the browser. Follow the [official Expo setup guide](https://docs.expo.dev/get-started/create-a-project/) for device and emulator setup.
+Use pnpm 12.6.0 (see `packageManager` in `package.json`). Install dependencies with `pnpm install --frozen-lockfile`, then start the development server with `pnpm start`. Open the app through Expo, or run `pnpm web` for the browser. Follow the [official Expo setup guide](https://docs.expo.dev/get-started/create-a-project/) for device and emulator setup.
 
-Run `npm test` for application tests, `npm run test:ui` for React Native UI tests, and `npm run test:browser` for the course navigation and download/restart/copy-paste flows at 390px. Browser tests require installed Google Chrome (`npx playwright install chrome` if needed); they export the web app once, start a temporary server on an available port, and close the server and isolated browser sessions afterward.
+Run `pnpm test` for application tests, `pnpm test:ui` for React Native UI tests, and `pnpm test:browser` for the course navigation and download/restart/copy-paste flows at 390px. Browser tests require installed Google Chrome (`pnpm exec playwright install chrome` if needed); they export the web app once, start a temporary server on an available port, and close the server and isolated browser sessions afterward.
+
+`pnpm lint` checks code with oxlint. `pnpm format` formats files with Prettier; `pnpm format:check` checks formatting. Existing files have formatting differences; `format:check` currently reports 79 files. Formatting is opt-in to avoid an unrelated repository-wide rewrite. Dependency installation configures Husky automatically; every Git push runs application tests, UI tests, and lint, stopping on failure. `pnpm build` exports Android, iOS, and web.
 
 For actual Android glyph rendering, start the app at the top of **Leçons** on a test emulator, then run `ANDROID_SERIAL=emulator-5554 node --test tests/native-cedilla.acceptance.mjs` (adjust the emulator serial). This test requires `adb`, rejects physical devices, checks 360dp and 390dp using raw screenshot pixels and the title’s native bounds, and restores display size and density afterward. It requires at least 4dp below the title’s lowest ink pixel; it does not compare the full glyph shape or verify iOS rendering.
 
 Expo serves the static French course from `public/courses/ai-200.fr.json` at `/courses/ai-200.fr.json`. Web uses the current origin; native development uses the Expo development server host and port. A physical device must reach that server over the local network. No separate content server is needed.
 
-For an installed native build, set `EXPO_PUBLIC_CONTENT_ORIGIN=https://your-host.example` before building. This HTTPS host must serve `/courses/ai-200.fr.json`, for example from a deployed Expo web export (`npx expo export --platform web`). The override requires HTTPS; local native development resolves its HTTP development origin automatically.
+For an installed native build, set `EXPO_PUBLIC_CONTENT_ORIGIN=https://your-host.example` before building. This HTTPS host must serve `/courses/ai-200.fr.json`, for example from a deployed Expo web export (`pnpm exec expo export --platform web`). The override requires HTTPS; local native development resolves its HTTP development origin automatically.
 
 In **Leçons**, explicitly download the course while connected. Then restart offline and open it from **Téléchargements**. Downloaded content persists locally; a fresh installation has no downloaded lesson. Expo development still needs its JavaScript bundle available, and the user has confirmed a successful fully disconnected cold launch of the installed app.
+
+## Tooling verification — 2026-11-30
+
+pnpm migration verified with frozen offline installation, 11 application tests, 119 UI tests, TypeScript, oxlint, and Android/iOS/web exports. Husky hook installation was verified; four isolated checks confirmed command order and rejection at each failed stage, without pushing. Explicit Jest dependencies preserve matcher typing under pnpm. Browser/device checks were not repeated for this tooling change. Formatting differences remain as documented above. Next step: use pnpm for local development and subsequent pushes.
