@@ -1,0 +1,142 @@
+[
+  {
+    "id": "acr-images-tags",
+    "title": "Images and tags in Azure Container Registry",
+    "objective": "C1"
+  },
+  {
+    "id": "acr-cycle-publication",
+    "title": "Build and retain an ACR release",
+    "objective": "C1"
+  },
+  {
+    "id": "acr-tasks-construction",
+    "title": "Build an image with ACR Tasks",
+    "objective": "C2"
+  },
+  {
+    "id": "app-service-conteneur-configuration",
+    "title": "Host a containerized API in App Service",
+    "objective": "C3"
+  },
+  {
+    "id": "container-apps-revisions",
+    "title": "Deploy a new Container Apps revision",
+    "objective": "C4"
+  },
+  {
+    "id": "container-apps-keda-file",
+    "title": "Scale replicas for a queue with KEDA",
+    "objective": "C5"
+  },
+  {
+    "id": "aks-manifestes-application",
+    "title": "Describe an AKS application with manifests",
+    "objective": "C6"
+  },
+  {
+    "id": "conteneurs-diagnostic-connectivite",
+    "title": "Find where a containerized request fails",
+    "objective": "C7"
+  },
+  {
+    "id": "cosmos-sdk-requetes",
+    "title": "Query Cosmos DB documents with the SDK",
+    "objective": "D1"
+  },
+  {
+    "id": "cosmos-indexation-coherence-ru",
+    "title": "Control indexing, consistency, and request units",
+    "objective": "D2"
+  },
+  {
+    "id": "cosmos-embeddings-recherche-vectorielle",
+    "title": "Retrieve passages using vectors in Cosmos DB",
+    "objective": "D3"
+  },
+  {
+    "id": "cosmos-traitement-change-feed",
+    "title": "React to Cosmos DB changes without duplicates",
+    "objective": "D4"
+  },
+  {
+    "id": "postgresql-acces-sdk",
+    "title": "Access PostgreSQL from an Azure application",
+    "objective": "D5"
+  },
+  {
+    "id": "postgresql-schema-types-index",
+    "title": "Model PostgreSQL documents, metadata, and indexes",
+    "objective": "D6"
+  },
+  {
+    "id": "pgvector-efficacite-index",
+    "title": "Reduce pgvector search costs",
+    "objective": "D7"
+  },
+  {
+    "id": "postgresql-capacite-vectorielle",
+    "title": "Size a server for vectors",
+    "objective": "D8"
+  },
+  {
+    "id": "postgresql-rag-recherche-filtree",
+    "title": "Build filtered RAG retrieval with PostgreSQL",
+    "objective": "D9"
+  },
+  {
+    "id": "postgresql-pool-connexions",
+    "title": "Reuse PostgreSQL connections efficiently",
+    "objective": "D10"
+  },
+  {
+    "id": "redis-cache-expiration-invalidation",
+    "title": "Cache with expiration and invalidation",
+    "objective": "D11"
+  },
+  {
+    "id": "redis-index-vectoriels",
+    "title": "Index and search vectors in Redis",
+    "objective": "D12"
+  },
+  {
+    "id": "service-bus-traitement-fiabilite",
+    "title": "Process a request reliably in Service Bus",
+    "objective": "I1"
+  },
+  {
+    "id": "event-grid-routage-reprises",
+    "title": "Route an event and handle redelivery",
+    "objective": "I2"
+  },
+  {
+    "id": "functions-api-declencheurs-liaisons",
+    "title": "Connect a Functions API to asynchronous processing",
+    "objective": "I3"
+  },
+  {
+    "id": "functions-configuration-deploiement",
+    "title": "Deploy a Function App with its configuration",
+    "objective": "I4"
+  },
+  {
+    "id": "key-vault-secrets-rotation",
+    "title": "Read and rotate a secret without exposing it",
+    "objective": "S1"
+  },
+  {
+    "id": "app-configuration-parametres",
+    "title": "Centralize AI application settings",
+    "objective": "S2"
+  },
+  {
+    "id": "opentelemetry-traces-distribuees",
+    "title": "Trace a request across API and search",
+    "objective": "S3"
+  },
+  {
+    "id": "kql-latence-erreurs",
+    "title": "Explain a slowdown with KQL",
+    "objective": "S4"
+  }
+]

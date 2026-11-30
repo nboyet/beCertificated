@@ -1,12 +1,14 @@
+import { useLanguage } from '@/i18n/language';
 import { Text } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
 import { Pressable, View } from "react-native";
 
 export function CourseHero({ compact, open }: { compact: boolean; open: () => void }) {
+  const { t, locale } = useLanguage();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Voir les leçons du cours AI-200"
+      accessibilityLabel={t.viewCourse}
       onPress={open}
       className={cn(
         "flex-row flex-wrap bg-[#153E3B] rounded-[24px] overflow-hidden mb-[36px]",
@@ -20,14 +22,14 @@ export function CourseHero({ compact, open }: { compact: boolean; open: () => vo
         )}
       >
         <Text className="text-[10px] tracking-[1.8px] text-[#B4D9CD] font-bold">
-          VOTRE PARCOURS AI-200
+          {t.courseJourneyBadge}
         </Text>
         <Text className="text-[#FFFCEB] text-[36px] leading-[41px] font-bold tracking-[-1.1px] mt-[20px]">
           AI-200 · Azure
         </Text>
         <View className="flex-row flex-wrap gap-[8px] mt-[25px]">
           <Text className="text-[9px] tracking-[1px] text-[#DDEDD9] border-[1px] border-[#5F8272] rounded-[6px] p-[8px]">
-            FRANÇAIS
+            {locale === "fr" ? t.french : t.english}
           </Text>
         </View>
       </View>

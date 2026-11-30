@@ -1,3 +1,4 @@
+import { useLanguage } from '@/i18n/language';
 import { useId, useState } from "react";
 import { Platform, Pressable, TextInput, View } from "react-native";
 import { Text } from "@/components/ui/text";
@@ -11,6 +12,7 @@ export function LessonPractice({
   practice: Practice;
   onReturn: () => void;
 }) {
+  const { t } = useLanguage();
   const [reference, setReference] = useState("");
   const [selection, setSelection] = useState(() => new Map<string, string>());
   const [feedback, setFeedback] = useState<ReturnType<
@@ -34,7 +36,7 @@ export function LessonPractice({
       {feedback.map((answer, index) => (
         <View key={index} className="gap-[6px]">
           <Text className="font-bold">
-            {answer.correct ? "Bonne réponse" : "Réponse incorrecte"}
+            {answer.correct ? t.correctAnswer : t.incorrectAnswer}
           </Text>
           <Text>{answer.explanation}</Text>
         </View>
@@ -44,14 +46,14 @@ export function LessonPractice({
   const fields = (
     <>
       <Text accessibilityRole="header" className="text-[24px] font-bold">
-        S’entraîner
+        {t.practice}
       </Text>
       <Text>{practice.instruction}</Text>
       <View
         accessible={Platform.OS === "web"}
         accessibilityLabel={
           Platform.OS === "web"
-            ? "Étiquettes et empreintes simulées"
+            ? t.simulatedTagsDigests
             : undefined
         }
         className="gap-[8px] bg-[#DFE8DA] p-[12px] rounded-[8px]"
@@ -80,7 +82,7 @@ export function LessonPractice({
             color: "#243E37",
           }}
         >
-          Référence de l’image
+          {t.imageReference}
           <input
             value={reference}
             disabled={!!feedback}
@@ -99,9 +101,9 @@ export function LessonPractice({
         </label>
       ) : (
         <View className="gap-[8px]">
-          <Text nativeID={`${group}-reference`}>Référence de l’image</Text>
+          <Text nativeID={`${group}-reference`}>{t.imageReference}</Text>
           <TextInput
-            accessibilityLabel="Référence de l’image"
+            accessibilityLabel={t.imageReference}
             accessibilityLabelledBy={`${group}-reference`}
             value={reference}
             onChangeText={setReference}
@@ -181,7 +183,7 @@ export function LessonPractice({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={
-          feedback ? "Recommencer l’exercice" : "Valider mes réponses"
+          feedback ? t.restartPractice : t.submitAnswers
         }
         accessibilityState={{ disabled: !feedback && !ready }}
         disabled={!feedback && !ready}
@@ -189,7 +191,7 @@ export function LessonPractice({
         className="min-h-[44px] justify-center"
       >
         <Text className="text-[#08766F] font-bold">
-          {feedback ? "Recommencer l’exercice" : "Valider mes réponses"}
+          {feedback ? t.restartPractice : t.submitAnswers}
         </Text>
       </Pressable>
     </>
@@ -198,11 +200,11 @@ export function LessonPractice({
     <View className="gap-[16px]">
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Retour à la leçon"
+        accessibilityLabel={t.returnToLesson}
         onPress={onReturn}
         className="min-h-[44px] justify-center"
       >
-        <Text className="text-[#08766F] font-bold">‹ Retour à la leçon</Text>
+        <Text className="text-[#08766F] font-bold">{t.returnToLessonButton}</Text>
       </Pressable>
       {Platform.OS === "web" ? (
         <form

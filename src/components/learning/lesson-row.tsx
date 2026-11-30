@@ -1,3 +1,4 @@
+import { useLanguage } from '@/i18n/language';
 import { Text } from "@/components/ui/text";
 import { Pressable, View } from "react-native";
 import type { LessonLocale } from "@/domain/learning/entities/lesson";
@@ -20,11 +21,12 @@ export function LessonRow({
   index: number;
   open: (id: string, language: LessonLocale) => Promise<void>;
 }) {
+  const { t } = useLanguage();
   const { locked, downloaded } = lesson;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${lesson.title}, ${lesson.locale.toUpperCase()}, ${locked ? "locked sample" : downloaded ? "disponible hors ligne" : "non téléchargée"}${lesson.completed ? ", terminée" : ""}`}
+      accessibilityLabel={t.lessonLabel(lesson.title, lesson.locale, locked ? t.lockedSample : downloaded ? t.offlineAvailable : t.notDownloaded, !!lesson.completed)}
       accessibilityState={{ disabled: locked }}
       disabled={locked}
       onPress={() => void open(lesson.id, lesson.locale)}
@@ -43,9 +45,9 @@ export function LessonRow({
         <Text className="text-muted-foreground text-[12px] leading-[19px]">
           {locked
             ? "Locked · sample access state"
-            : `Leçon · ${lesson.locale.toUpperCase()}`}
+            : t.lessonLanguage(lesson.locale)}
         </Text>
-        {lesson.completed && <Text className="text-[#087A61] text-[11px] font-semibold">✓  Terminée</Text>}
+        {lesson.completed && <Text className="text-[#087A61] text-[11px] font-semibold">{t.completedBadge}</Text>}
         {!locked && (
           <Text
             className={
@@ -54,7 +56,7 @@ export function LessonRow({
                 : "text-muted-foreground text-[12px] leading-[19px]"
             }
           >
-            {downloaded ? "✓  Disponible hors ligne" : "Non téléchargée sur cet appareil"}
+            {downloaded ? t.offlineAvailableBadge : t.notDownloadedOnDevice}
           </Text>
         )}
       </View>

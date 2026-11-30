@@ -1,18 +1,21 @@
+import { useLanguage } from '@/i18n/language';
 import { Tabs, TabList, TabTrigger, TabSlot, type TabTriggerSlotProps } from 'expo-router/ui';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 export default function AppTabs() {
+  const { t } = useLanguage();
+  const { width } = useWindowDimensions();
   return (
     <Tabs style={{ flex: 1 }}>
-      <TabSlot style={{ flex: 1 }} />
+      <TabSlot style={{ flex: 1, marginTop: width <= 740 ? 78 : 0 }} />
       <TabList asChild>
         <View style={styles.nav}>
           <Text style={styles.brand}>bC<Text style={{ color: '#EF9A65' }}>.</Text></Text>
           <TabTrigger name="lessons" href="/" asChild>
-            <TabButton>Leçons</TabButton>
+            <TabButton>{t.lessons}</TabButton>
           </TabTrigger>
           <TabTrigger name="downloads" href="/explore" asChild>
-            <TabButton>Téléchargements</TabButton>
+            <TabButton>{t.downloads}</TabButton>
           </TabTrigger>
         </View>
       </TabList>

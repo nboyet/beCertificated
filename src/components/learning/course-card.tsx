@@ -1,3 +1,4 @@
+import { useLanguage } from '@/i18n/language';
 import { useState } from "react";
 import catalog from "./ai-200-catalog.json";
 import type { LessonLocale } from "@/domain/learning/entities/lesson";
@@ -34,18 +35,19 @@ export function CourseCard({
   open: (id: string, language: LessonLocale) => Promise<void>;
   remove: (id: string, language: LessonLocale) => Promise<boolean>;
 }) {
+  const { t, locale } = useLanguage();
   const [expanded, setExpanded] = useState<string[]>([]);
   return (
     <Card className="gap-0 bg-card border-border border-[1px] rounded-[18px] px-[22px] py-0 shadow-none">
       <View className="flex-row flex-wrap items-center gap-[18px] py-[24px]">
         <View className="flex-1 gap-[8px]">
           <Text className="text-foreground text-[18px] font-bold">
-            {downloads ? "Leçons enregistrées" : "Leçons du cours"}
+            {downloads ? t.savedLessons : t.courseLessons}
           </Text>
           <Text className="text-muted-foreground text-[12px] leading-[19px]">
             {downloads
-              ? `${savedCount} leçon${savedCount > 1 ? "s" : ""} enregistrée${savedCount > 1 ? "s" : ""} · français`
-              : "Toutes les leçons publiées sont accessibles"}
+              ? t.savedCount(savedCount, locale === "fr" ? "français" : "English")
+              : t.publishedAccess}
           </Text>
         </View>
         {!downloads && (
@@ -57,15 +59,16 @@ export function CourseCard({
           />
         )}
       </View>
+      {!loading && !downloads && locale === "en" && rows.every(row => !row.downloaded) && <Text>{t.contentUnavailable}</Text>}
       {loading && (
         <Text
           accessibilityLiveRegion="polite"
           className="text-muted-foreground text-[12px] leading-[19px]"
         >
-          Chargement des leçons enregistrées…
+          {t.savedLessonsLoading}
         </Text>
       )}
-      {storageError && (
+      {!!storageError && (
         <View accessibilityLiveRegion="polite">
           <Text
             accessibilityRole="alert"
@@ -79,20 +82,20 @@ export function CourseCard({
             className="min-h-[44px] justify-center"
           >
             <Text className="text-[#315D51] text-[12px]">
-              Actualiser les leçons enregistrées
+              {t.refreshSavedLessons}
             </Text>
           </Pressable>
         </View>
       )}
       {downloads && !loading && !savedCount && (
         <Text className="text-muted-foreground text-[12px] leading-[19px]">
-          Aucune leçon téléchargée. Téléchargez le cours depuis Leçons pour le lire hors ligne.
+          {t.noDownloads}
         </Text>
       )}
       {downloads ? rows.map((lesson, index) => (
         <DownloadedLesson key={`${lesson.id}/${lesson.locale}`} lesson={lesson} index={index} open={open} remove={remove} />
       )) : [
-        ["C", "Conteneurs"], ["D", "Données"], ["I", "Intégration"], ["S", "Sécurité et supervision"],
+        ["C", t.containers], ["D", t.data], ["I", t.integration], ["S", t.securityMonitoring],
       ].map(([prefix, title]) => {
         const lessons = rows.filter((row) => catalog.find((entry) => entry.id === row.id)?.objective.startsWith(prefix));
         const completed = lessons.filter((lesson) => lesson.completed).length;
@@ -104,11 +107,11 @@ export function CourseCard({
               <Text>{isExpanded ? "⌃" : "⌄"}</Text>
             </Pressable>
             {progressAvailable ? <>
-            <Text>{`${completed}/${lessons.length} leçons terminées`}</Text>
-            <View accessible accessibilityRole="progressbar" accessibilityLabel={`Progression : ${title}`} accessibilityValue={{ min: 0, max: lessons.length, now: completed }} aria-valuemin={0} aria-valuemax={lessons.length} aria-valuenow={completed} className="h-[8px] rounded-full bg-secondary overflow-hidden">
+            <Text>{t.progress(completed, lessons.length)}</Text>
+            <View accessible accessibilityRole="progressbar" accessibilityLabel={t.sectionProgress(title)} accessibilityValue={{ min: 0, max: lessons.length, now: completed }} aria-valuemin={0} aria-valuemax={lessons.length} aria-valuenow={completed} className="h-[8px] rounded-full bg-secondary overflow-hidden">
               <View className="h-full bg-[#08766F]" style={{ width: `${lessons.length ? completed / lessons.length * 100 : 0}%` }} />
             </View>
-            </> : <Text className="text-muted-foreground text-[12px]">Progression indisponible</Text>}
+            </> : <Text className="text-muted-foreground text-[12px]">{t.progressUnavailable}</Text>}
             {isExpanded && lessons.map((lesson, index) => <LessonRow key={`${lesson.id}/${lesson.locale}`} lesson={lesson} index={index} open={open} />)}
           </View>
         );
@@ -123,6 +126,7 @@ function DownloadedLesson({ lesson, index, open, remove }: {
   open: (id: string, language: LessonLocale) => Promise<void>;
   remove: (id: string, language: LessonLocale) => Promise<boolean>;
 }) {
+  const { t } = useLanguage();
   const [confirming, setConfirming] = useState(false);
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -137,17 +141,17 @@ function DownloadedLesson({ lesson, index, open, remove }: {
   return (
     <View>
       <LessonRow lesson={lesson} index={index} open={open} />
-      {failed && <Text accessibilityRole="alert">Impossible de supprimer cette leçon. Réessayez.</Text>}
+      {failed && <Text accessibilityRole="alert">{t.removeError}</Text>}
       {confirming ? <View>
-        <Text>{`Supprimer le téléchargement de « ${lesson.title} » ? La progression sera conservée.`}</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel="Annuler la suppression" disabled={pending} onPress={() => setConfirming(false)} className="min-h-[44px] justify-center">
-          <Text>Annuler la suppression</Text>
+        <Text>{t.confirmDownloadRemoval(lesson.title)}</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel={t.cancelRemoval} disabled={pending} onPress={() => setConfirming(false)} className="min-h-[44px] justify-center">
+          <Text>{t.cancelRemoval}</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Confirmer la suppression" disabled={pending} accessibilityState={{ disabled: pending, busy: pending }} onPress={() => void confirm()} className="min-h-[44px] justify-center">
-          <Text>{pending ? "Suppression…" : "Confirmer la suppression"}</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel={t.confirmRemoval} disabled={pending} accessibilityState={{ disabled: pending, busy: pending }} onPress={() => void confirm()} className="min-h-[44px] justify-center">
+          <Text>{pending ? t.removing : t.confirmRemoval}</Text>
         </Pressable>
-      </View> : <Pressable accessibilityRole="button" accessibilityLabel={`Supprimer le téléchargement : ${lesson.title}`} onPress={() => setConfirming(true)} className="min-h-[44px] justify-center">
-        <Text>Supprimer le téléchargement</Text>
+      </View> : <Pressable accessibilityRole="button" accessibilityLabel={t.removeDownloadLabel(lesson.title)} onPress={() => setConfirming(true)} className="min-h-[44px] justify-center">
+        <Text>{t.removeDownload}</Text>
       </Pressable>}
     </View>
   );
@@ -164,22 +168,23 @@ function CourseSaveButton({
   courseSaved: boolean;
   save: () => Promise<void>;
 }) {
+  const { t, locale } = useLanguage();
   return (
     <Button
       variant="secondary"
       disabled={saving || loading}
       onPress={() => void save()}
       accessibilityRole="button"
-      accessibilityLabel={`${courseSaved ? "Cours disponible hors ligne. Mettre à jour" : "Télécharger"} le cours en français`}
+      accessibilityLabel={t.saveCourseLabel(courseSaved, locale === "fr" ? "français" : "English")}
       accessibilityState={{ disabled: saving || loading, busy: saving }}
       className="h-auto py-0 sm:h-auto bg-secondary px-[14px] min-h-[44px] justify-center rounded-[9px]"
     >
       <Text className="text-[12px] text-secondary-foreground font-bold">
         {saving
-          ? "Téléchargement…"
+          ? t.downloading
           : courseSaved
-            ? "✓  Mettre à jour"
-            : "↓  Télécharger"}
+            ? t.updateCourse
+            : t.downloadCourse}
       </Text>
     </Button>
   );

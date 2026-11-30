@@ -1,3 +1,7 @@
+import { LanguageSelector } from '@/i18n/language';
+import { ai200FullMockQuestionsEn } from '@/infrastructure/learning/ai-200-full-mock.en';
+import { ai200MockQuestionsEn } from '@/infrastructure/learning/ai-200-mock.en';
+import { useLanguage } from '@/i18n/language';
 import { Text } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
@@ -27,6 +31,7 @@ import { MockExam } from "./mock-exam";
 const SafeAreaView = withUniwind(NativeSafeAreaView);
 
 export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
+  const { t, locale } = useLanguage();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const focusPending = useRef(false);
   const pageHeading = useRef<ComponentRef<typeof RNText>>(null);
@@ -73,9 +78,11 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
   }
   if (examPage) return (
     <SafeAreaView className="flex-1 bg-background" edges={["top", "left", "right"]}>
+      <LanguageSelector />
       <MockExam
         store={examPage === "full" ? fullMockExamStore : mockExamStore}
-        questions={examPage === "full" ? ai200FullMockQuestions : ai200MockQuestions}
+        key={locale}
+        questions={examPage === "full" ? (locale === "en" ? ai200FullMockQuestionsEn : ai200FullMockQuestions) : (locale === "en" ? ai200MockQuestionsEn : ai200MockQuestions)}
         full={examPage === "full"}
         close={() => { focusPending.current = true; setExamPage(null); }}
       />
@@ -86,6 +93,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
       className="flex-1 bg-background"
       edges={["top", "left", "right"]}
     >
+      <LanguageSelector />
       <ScrollView ref={scroll} contentContainerClassName="items-center pb-[120px]">
         <View
           className={cn(
@@ -105,7 +113,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
             </Text>
             <View className="bg-[#E9EBDD] rounded-[6px] p-[8px]">
               <Text className="text-[#4D594C] text-[10px] font-bold tracking-[1.2px]">
-                ÉTUDE PERSONNELLE
+                {t.personalStudy}
               </Text>
             </View>
           </View>
@@ -122,11 +130,11 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                 accessibilityRole="header"
                 className="text-[43px] leading-[56px] pb-[4px] tracking-[-1.9px] font-extrabold text-[#183332]"
               >
-                {downloads ? "Téléchargements" : coursePage ? "Votre parcours AI-200" : "Leçons"}
+                {downloads ? t.downloads : coursePage ? t.courseJourney : t.lessons}
               </Text>
               {downloads && (
                 <Text className="text-[15px] leading-[23px] text-[#657270] mt-[14px]">
-                  Leçons disponibles hors ligne sur cet appareil.
+                  {t.offlineLessonsDescription}
                 </Text>
               )}
             </View>
@@ -135,29 +143,29 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
           {!downloads && !coursePage && <CourseHero compact={compact} open={() => showCourse(true)} />}
           {coursePage && !downloads && (
             <View className="gap-[12px] mb-[20px]">
-              <Pressable accessibilityRole="button" accessibilityLabel="Retour" onPress={() => showCourse(false)} className="min-h-[44px] justify-center">
-                <Text>‹ Retour</Text>
+              <Pressable accessibilityRole="button" accessibilityLabel={t.back} onPress={() => showCourse(false)} className="min-h-[44px] justify-center">
+                <Text>{t.backButton}</Text>
               </Pressable>
               {progress.completed !== null ? (
                 <View className="gap-[8px]">
-                <Text accessibilityLiveRegion="polite">{`Progression : ${progress.completed.length}/${rows.length} leçon${rows.length > 1 ? "s" : ""} terminée${rows.length > 1 ? "s" : ""}`}</Text>
-                <View accessible accessibilityRole="progressbar" accessibilityLabel="Progression du cours" accessibilityValue={{ min: 0, max: rows.length, now: progress.completed.length }} aria-valuemin={0} aria-valuemax={rows.length} aria-valuenow={progress.completed.length} className="h-[10px] rounded-full bg-secondary overflow-hidden">
+                <Text accessibilityLiveRegion="polite">{t.courseProgressCount(progress.completed.length, rows.length)}</Text>
+                <View accessible accessibilityRole="progressbar" accessibilityLabel={t.courseProgress} accessibilityValue={{ min: 0, max: rows.length, now: progress.completed.length }} aria-valuemin={0} aria-valuemax={rows.length} aria-valuenow={progress.completed.length} className="h-[10px] rounded-full bg-secondary overflow-hidden">
                   <View className="h-full bg-[#08766F]" style={{ width: `${rows.length ? progress.completed.length / rows.length * 100 : 0}%` }} />
                 </View>
                 </View>
               ) : progress.error ? (
                 <View>
-                  <Text accessibilityRole="alert">Impossible de lire la progression. Réessayez.</Text>
-                  <Pressable accessibilityRole="button" accessibilityLabel="Réessayer la lecture de la progression" onPress={() => void progress.refresh()} className="min-h-[44px] justify-center">
-                    <Text>Réessayer la lecture de la progression</Text>
+                  <Text accessibilityRole="alert">{t.progressReadError}</Text>
+                  <Pressable accessibilityRole="button" accessibilityLabel={t.retryProgressRead} onPress={() => void progress.refresh()} className="min-h-[44px] justify-center">
+                    <Text>{t.retryProgressRead}</Text>
                   </Pressable>
                 </View>
-              ) : <Text accessibilityLiveRegion="polite">Chargement de la progression…</Text>}
-              <Pressable accessibilityRole="button" accessibilityLabel="Examen blanc" accessibilityHint="8 questions, chronomètre facultatif de 12 minutes" onPress={() => setExamPage("short")} className="min-h-[44px] justify-center items-center rounded-[9px] border border-[#08766F] bg-secondary px-[16px] py-[12px]">
-                <Text className="text-[#08766F] font-bold">Examen blanc · 8 questions</Text>
+              ) : <Text accessibilityLiveRegion="polite">{t.progressLoading}</Text>}
+              <Pressable accessibilityRole="button" accessibilityLabel={t.shortExam} accessibilityHint={t.shortExamHint} onPress={() => setExamPage("short")} className="min-h-[44px] justify-center items-center rounded-[9px] border border-[#08766F] bg-secondary px-[16px] py-[12px]">
+                <Text className="text-[#08766F] font-bold">{t.shortExamButton}</Text>
               </Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel="Examen blanc complet" accessibilityHint="40 questions, chronomètre facultatif de 60 minutes" onPress={() => setExamPage("full")} className="min-h-[44px] justify-center items-center rounded-[9px] border border-[#08766F] bg-secondary px-[16px] py-[12px]">
-                <Text className="text-[#08766F] font-bold">Examen blanc complet · 40 questions</Text>
+              <Pressable accessibilityRole="button" accessibilityLabel={t.fullExam} accessibilityHint={t.fullExamHint} onPress={() => setExamPage("full")} className="min-h-[44px] justify-center items-center rounded-[9px] border border-[#08766F] bg-secondary px-[16px] py-[12px]">
+                <Text className="text-[#08766F] font-bold">{t.fullExamButton}</Text>
               </Pressable>
             </View>
           )}
@@ -165,7 +173,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
           <View className="flex-row items-center gap-[14px] mb-[20px]">
             <View className="flex-1">
               <Text className="text-[10px] tracking-[1.8px] font-extrabold text-[#08766F] mb-[10px]">
-                {downloads ? "HORS LIGNE" : "VOTRE COURS"}
+                {downloads ? t.offlineBadge : t.courseBadge}
               </Text>
               <Text
                 accessibilityRole="header"
@@ -194,7 +202,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
           />
           </>}
           {result && (
-            <LessonReaderModal
+            <LessonReaderModal key={locale}
               result={result}
               closeReader={closeReader}
               openSource={openSource}
@@ -207,7 +215,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
               <Text className="text-[#71856C] text-[13px]">i</Text>
             </View>
             <Text className="flex-1 text-[#758071] text-[11px] leading-[18px]">
-              Téléchargez le cours avec une connexion Internet, puis lisez les leçons hors ligne.
+              {t.downloadGuidance}
             </Text>
           </View>}
         </View>

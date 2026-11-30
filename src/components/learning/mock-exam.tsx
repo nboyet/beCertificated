@@ -1,3 +1,4 @@
+import { useLanguage } from '@/i18n/language';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { AccessibilityInfo, AppState, findNodeHandle, Platform, Pressable, ScrollView, Text as RNText, View } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -5,6 +6,7 @@ import { createMockExam, type MockExamStore } from '@/application/learning/run-m
 import type { LessonQuiz } from '@/domain/learning/entities/lesson-quiz';
 
 export function MockExam({ store, questions, full = false, close }: { store: MockExamStore; questions: LessonQuiz['questions']; full?: boolean; close: () => void }) {
+  const { t } = useLanguage();
   const durationMinutes = full ? 60 : 12;
   const [exam] = useState(() => createMockExam(store, questions, Date.now, durationMinutes));
   const [state, setState] = useState(exam.snapshot);
@@ -49,44 +51,44 @@ export function MockExam({ store, questions, full = false, close }: { store: Moc
     <View className="flex-1">
       {state.error && (
         <View className="gap-[8px] bg-[#F3E5CB] p-[12px]">
-          <Text accessibilityRole="alert">Impossible de lire ou d’enregistrer l’examen. Réessayez.</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="Réessayer" disabled={state.busy} accessibilityState={{ disabled: state.busy }} onPress={() => void exam.retry()} className={buttonClass}>
-            <Text className="text-[#08766F] font-bold">Réessayer</Text>
+          <Text accessibilityRole="alert">{t.examStorageError}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={t.retry} disabled={state.busy} accessibilityState={{ disabled: state.busy }} onPress={() => void exam.retry()} className={buttonClass}>
+            <Text className="text-[#08766F] font-bold">{t.retry}</Text>
           </Pressable>
         </View>
       )}
-      {state.attempt && !result && remaining !== null && <View className="items-center bg-[#EDF3E6] p-[12px]"><Text className="text-[20px] font-bold">Temps restant : {`${Math.floor(remaining / 60)}`.padStart(2, '0')}:{`${remaining % 60}`.padStart(2, '0')}</Text></View>}
+      {state.attempt && !result && remaining !== null && <View className="items-center bg-[#EDF3E6] p-[12px]"><Text className="text-[20px] font-bold">{t.timeRemaining(`${Math.floor(remaining / 60)}`.padStart(2, '0') + ":" + `${remaining % 60}`.padStart(2, '0'))}</Text></View>}
       <ScrollView ref={scroll} contentContainerClassName="items-center pb-[120px]">
       <View className="w-[100%] max-w-[900px] px-[24px] pt-[48px] gap-[20px]">
-        <Pressable accessibilityRole="button" accessibilityLabel="Retour au cours" disabled={state.busy} accessibilityState={{ disabled: state.busy }} onPress={() => { if (!exam.snapshot().busy) close(); }} className="min-h-[44px] justify-center">
-          <Text className="text-[#08766F] font-bold">‹ Retour au cours</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel={t.returnToCourse} disabled={state.busy} accessibilityState={{ disabled: state.busy }} onPress={() => { if (!exam.snapshot().busy) close(); }} className="min-h-[44px] justify-center">
+          <Text className="text-[#08766F] font-bold">{t.returnToCourseButton}</Text>
         </Pressable>
-        <Text ref={heading} tabIndex={-1} accessibilityRole="header" className="text-[32px] font-extrabold text-[#183332]">{full ? 'Examen blanc complet AI-200' : 'Examen blanc AI-200'}</Text>
-        <Text className="text-[15px] leading-[23px] text-[#657270]">{full ? 'Quarante questions originales couvrant les 27 objectifs AI-200.' : 'Huit questions originales, deux par domaine.'}</Text>
-        {!state.loaded && !state.error && <Text>Chargement de l’examen…</Text>}
+        <Text ref={heading} tabIndex={-1} accessibilityRole="header" className="text-[32px] font-extrabold text-[#183332]">{full ? t.fullExamTitle : t.shortExamTitle}</Text>
+        <Text className="text-[15px] leading-[23px] text-[#657270]">{full ? t.fullExamDescription : t.shortExamDescription}</Text>
+        {!state.loaded && !state.error && <Text>{t.examLoading}</Text>}
         {state.loaded && (!state.attempt || result) && (
           <View className="gap-[12px]">
-            {result && <Text ref={resultHeading} tabIndex={-1} accessibilityRole="header" accessibilityLiveRegion="polite" className="text-[24px] font-bold">Score : {result.correct}/{result.total}</Text>}
-            {result && <Text accessibilityRole="header" className="text-[20px] font-bold">Nouvel examen</Text>}
-            <Pressable accessibilityRole="button" accessibilityLabel="Commencer sans chrono" disabled={state.busy} accessibilityState={{ disabled: state.busy }} onPress={() => { scroll.current?.scrollTo({ y: 0, animated: false }); void exam.start(false); }} className={buttonClass}>
-              <Text className="text-[#08766F] font-bold">Commencer sans chrono</Text>
+            {result && <Text ref={resultHeading} tabIndex={-1} accessibilityRole="header" accessibilityLiveRegion="polite" className="text-[24px] font-bold">{t.score(result.correct, result.total)}</Text>}
+            {result && <Text accessibilityRole="header" className="text-[20px] font-bold">{t.newExam}</Text>}
+            <Pressable accessibilityRole="button" accessibilityLabel={t.startUntimed} disabled={state.busy} accessibilityState={{ disabled: state.busy }} onPress={() => { scroll.current?.scrollTo({ y: 0, animated: false }); void exam.start(false); }} className={buttonClass}>
+              <Text className="text-[#08766F] font-bold">{t.startUntimed}</Text>
             </Pressable>
             <View className="rounded-[8px] bg-[#F3E5CB] p-[12px] gap-[6px]">
-              <Text>Le chronomètre continue même si vous fermez l’application.</Text>
-              <Text className="text-[12px]">Durée : {durationMinutes} minutes. L’heure de l’appareil détermine le temps restant.</Text>
+              <Text>{t.timerContinues}</Text>
+              <Text className="text-[12px]">{t.duration(durationMinutes)}</Text>
             </View>
-            <Pressable accessibilityRole="button" accessibilityLabel="Commencer avec chrono" disabled={state.busy} accessibilityState={{ disabled: state.busy }} onPress={() => { scroll.current?.scrollTo({ y: 0, animated: false }); void exam.start(true); }} className={buttonClass}>
-              <Text className="text-[#08766F] font-bold">Commencer avec chrono</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel={t.startTimed} disabled={state.busy} accessibilityState={{ disabled: state.busy }} onPress={() => { scroll.current?.scrollTo({ y: 0, animated: false }); void exam.start(true); }} className={buttonClass}>
+              <Text className="text-[#08766F] font-bold">{t.startTimed}</Text>
             </Pressable>
           </View>
         )}
         {state.attempt && !result && (
           <>
-            {state.locked && <Text>L’examen est terminé. Enregistrement du résultat requis.</Text>}
+            {state.locked && <Text>{t.examFinishedSavingRequired}</Text>}
             {questions.map((question, index) => (
               <View key={question.id} className="gap-[10px] rounded-[12px] bg-[#EDF3E6] p-[18px]">
-                <Text className="font-bold text-[18px]">Question {index + 1} · {question.prompt}</Text>
-                <View accessible={Platform.OS === 'web'} accessibilityRole="radiogroup" accessibilityLabel={`Question ${index + 1} · ${question.prompt}`} className="gap-[8px]">
+                <Text className="font-bold text-[18px]">{t.examQuestion(index + 1, question.prompt)}</Text>
+                <View accessible={Platform.OS === 'web'} accessibilityRole="radiogroup" accessibilityLabel={t.examQuestion(index + 1, question.prompt)} className="gap-[8px]">
                   {question.options.map((option, optionIndex) => {
                     const checked = state.attempt?.answers[index] === option.id;
                     return Platform.OS === 'web' ? (
@@ -117,19 +119,19 @@ export function MockExam({ store, questions, full = false, close }: { store: Moc
                 </View>
               </View>
             ))}
-            <Pressable accessibilityRole="button" accessibilityLabel="Terminer l’examen" disabled={disabled} accessibilityState={{ disabled }} onPress={() => void exam.finish()} className={buttonClass}>
-              <Text className="text-[#08766F] font-bold">Terminer l’examen</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel={t.finishExam} disabled={disabled} accessibilityState={{ disabled }} onPress={() => void exam.finish()} className={buttonClass}>
+              <Text className="text-[#08766F] font-bold">{t.finishExam}</Text>
             </Pressable>
           </>
         )}
         {result && (
           <View className="gap-[20px]">
-            <Text accessibilityRole="header" className="text-[24px] font-bold">Corrections</Text>
+            <Text accessibilityRole="header" className="text-[24px] font-bold">{t.corrections}</Text>
             {questions.map((question, index) => (
               <View key={question.id} className="gap-[8px] rounded-[12px] bg-[#EDF3E6] p-[18px]">
-                <Text className="font-bold">Question {index + 1} · {question.prompt}</Text>
-                <Text>Votre réponse : {question.options.find(option => option.id === state.attempt?.answers[index])?.label ?? 'Sans réponse'}</Text>
-                <Text className="font-bold">Bonne réponse : {question.options.find(option => option.id === question.correctOptionId)?.label}</Text>
+                <Text className="font-bold">{t.examQuestion(index + 1, question.prompt)}</Text>
+                <Text>{t.yourAnswer(question.options.find(option => option.id === state.attempt?.answers[index])?.label ?? t.unanswered)}</Text>
+                <Text className="font-bold">{t.correctAnswerLabel(question.options.find(option => option.id === question.correctOptionId)?.label ?? "")}</Text>
                 <Text>{question.explanation}</Text>
               </View>
             ))}

@@ -1957,34 +1957,34 @@
       "id": "app-configuration-parametres",
       "locale": "fr",
       "content": "Trois services Azure utilisent le même seuil de recherche sémantique. Une valeur recopiée dans chaque déploiement finit par diverger. Azure App Configuration centralise ces paramètres dans un magasin existant, tandis que Key Vault conserve les secrets.\n\n## Donner un sens aux clés\n\nUne clé telle que `Recherche:NombreResultats` exprime un réglage lisible. Une étiquette, par exemple `production`, distingue une variante de la même clé ; elle ne remplace pas l’autorisation d’accès. Le consommateur choisit explicitement clés et étiquettes, puis transforme les chaînes obtenues en valeurs validées.\n\n```bash\n# Bash : écrire puis lire un réglage non secret dans le magasin autorisé.\naz appconfig kv set --name configuration-existante --auth-mode login \\\n  --key Recherche:NombreResultats --label production --value 5 --yes --output none\naz appconfig kv show --name configuration-existante --auth-mode login \\\n  --key Recherche:NombreResultats --label production --query value --output tsv\n```\n\nSi la valeur vaut `5`, le programme demande cinq résultats. Une chaîne `beaucoup` doit être rejetée par la validation ; centraliser un paramètre ne le rend pas automatiquement correct.\n\n## Prévoir rafraîchissement et panne\n\nUn fournisseur de configuration peut conserver une copie en mémoire et rechercher les changements selon une stratégie explicite. Modifier le magasin ne signifie donc pas que tous les processus changent simultanément. Des réglages interdépendants nécessitent une mise à jour cohérente et une stratégie de rafraîchissement définie.\n\nUne indisponibilité après démarrage et une absence totale de configuration au premier démarrage sont deux cas différents. L’application doit savoir quels paramètres sont indispensables et quels réglages déjà validés elle peut conserver. Les références Key Vault gardent les valeurs secrètes dans le coffre ; leur résolution demande les droits nécessaires sur celui-ci, en plus de l’accès au magasin.",
-      "version": "1",
+      "version": "2",
       "verifiedOn": "2026-11-29",
       "sourceLinks": [
         "https://learn.microsoft.com/en-us/azure/azure-app-configuration/overview",
         "https://learn.microsoft.com/en-us/azure/azure-app-configuration/concept-key-value"
       ],
       "quiz": {
-        "revision": "1",
+        "revision": "2",
         "questions": [
           {
             "id": "question-1",
-            "prompt": "Où conserver les secrets ?",
+            "prompt": "Votre application d’IA utilise un nombre maximal de résultats de recherche non secret et une clé API. Où conserver ces deux valeurs ?",
             "options": [
               {
                 "id": "option-1",
-                "label": "Dans Key Vault"
+                "label": "Le nombre de résultats dans App Configuration ; la clé API dans Key Vault"
               },
               {
                 "id": "option-2",
-                "label": "Dans des titres de clés publics"
+                "label": "Le nombre de résultats dans Key Vault ; la clé API dans App Configuration"
               },
               {
                 "id": "option-3",
-                "label": "Dans un tag Docker"
+                "label": "Les deux valeurs dans App Configuration comme paramètres ordinaires"
               }
             ],
             "correctOptionId": "option-1",
-            "explanation": "Dans Key Vault. Ce choix correspond au fonctionnement décrit dans la leçon."
+            "explanation": "Le nombre de résultats est un paramètre de configuration non secret : App Configuration le centralise. La clé API est un identifiant confidentiel : elle reste dans Key Vault, pas dans les paramètres ordinaires."
           },
           {
             "id": "question-2",

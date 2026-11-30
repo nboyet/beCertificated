@@ -1,3 +1,4 @@
+import { LanguageSelector, useLanguage } from '@/i18n/language';
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { Fonts } from "@/constants/theme";
 import { Text } from "@/components/ui/text";
@@ -18,7 +19,7 @@ import { LessonPractice } from "./lesson-practice";
 import { LessonQuiz } from "./lesson-quiz";
 import { LessonCompletion } from "./lesson-completion";
 import { lessonCodeBlocks } from "./lesson-content";
-import { previewLessonId, previewLessons } from "./lesson-preview";
+import { previewLessonId, previewLessons, englishPreviewLessons } from "./lesson-preview";
 
 export function LessonReaderModal({
   result,
@@ -33,6 +34,7 @@ export function LessonReaderModal({
   sourceError: string | null;
   progressStore: LessonProgressStore;
 }) {
+  const { t, locale } = useLanguage();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const heading = useRef<ComponentRef<typeof RNText>>(null);
   const [sourcesExpanded, setSourcesExpanded] = useState(false);
@@ -69,6 +71,7 @@ export function LessonReaderModal({
           className="bg-[#EDF3E6] rounded-[18px] p-[24px] w-[100%] max-w-[760px] max-h-[90%] gap-[12px]"
           accessibilityViewIsModal
         >
+          <LanguageSelector disabled={savingResult} />
           <View className="flex-row items-center justify-between gap-[12px]">
             <Text
               ref={heading}
@@ -77,22 +80,22 @@ export function LessonReaderModal({
               className="text-[10px] tracking-[1.8px] font-extrabold text-[#08766F] mb-[10px]"
             >
               {result.status === "opened"
-                ? practiceVisible ? "EXERCICE" : quizVisible ? "QUIZ" : "LEÇON"
-                : "CONNEXION NÉCESSAIRE"}
+                ? practiceVisible ? t.practiceBadge : quizVisible ? t.quizBadge : t.lessonBadge
+                : t.connectionRequired}
             </Text>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Fermer la leçon"
+              accessibilityLabel={t.closeLesson}
               disabled={savingResult}
               accessibilityState={{ disabled: savingResult }}
               onPress={closeReader}
               className="min-h-[44px] justify-center"
             >
-              <Text className="text-[#315D51] text-[12px]">Fermer ×</Text>
+              <Text className="text-[#315D51] text-[12px]">{t.close}</Text>
             </Pressable>
           </View>
           <ScrollView ref={scroll} contentContainerClassName="gap-[12px]"
-            accessibilityLabel={readingLesson ? "Contenu de la leçon" : undefined}
+            accessibilityLabel={readingLesson ? t.lessonContent : undefined}
             onLayout={event => { if (!readingLesson) return; viewportHeight.current = event.nativeEvent.layout.height; checkEnd(); }}
             onContentSizeChange={(_width, height) => { if (!readingLesson) return; contentHeight.current = height; checkEnd(); }}
             onScroll={event => {
@@ -116,7 +119,7 @@ export function LessonReaderModal({
                   className="text-[24px] tracking-[-0.6px] font-bold text-foreground"
                 >
                   {
-                    previewLessons.find(
+                    (locale === "en" ? englishPreviewLessons : previewLessons).find(
                       (lesson) => lesson.id === result.lesson.id,
                     )?.title
                   }
@@ -127,7 +130,7 @@ export function LessonReaderModal({
                     <View key={index} className="gap-[6px] bg-[#DFE8DA] rounded-[8px] p-[12px]">
                       <Text className="text-[12px] font-bold">{code[1] === "bash" ? "Bash" : code[1] === "powershell" ? "PowerShell" : code[1]}</Text>
                       <ScrollView horizontal>
-                        <Text selectable accessibilityLabel={`Commandes ${code[1]}`} style={{ fontFamily: Fonts.mono }} className="text-[#243E37] text-[13px] leading-[22px]">{code[2]}</Text>
+                        <Text selectable accessibilityLabel={t.commands(code[1])} style={{ fontFamily: Fonts.mono }} className="text-[#243E37] text-[13px] leading-[22px]">{code[2]}</Text>
                       </ScrollView>
                     </View>
                   ) : (
@@ -167,46 +170,44 @@ export function LessonReaderModal({
                 {result.lesson.practice ? (
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel="S’entraîner"
+                    accessibilityLabel={t.practice}
                     onPress={() => setPracticeVisible(true)}
                     className="min-h-[44px] justify-center"
                   >
                     <Text className="text-[#08766F] font-bold">
-                      S’entraîner
+                      {t.practice}
                     </Text>
                   </Pressable>
                 ) : result.lesson.id === previewLessonId ? (
                   <Text>
-                    Mettez à jour le cours dans Leçons pour télécharger
-                    l’exercice.
+                    {t.practiceUpdateGuidance}
                   </Text>
                 ) : null}
                 {result.lesson.id !== previewLessonId && !result.lesson.quiz && (
                   <LessonCompletion key={result.lesson.id} lessonId={result.lesson.id} progressStore={progressStore} />
                 )}
-                {!result.lesson.quiz && <Text>Mettez à jour le cours dans Leçons pour télécharger le quiz.</Text>}
+                {!result.lesson.quiz && <Text>{t.quizUpdateGuidance}</Text>}
                 <View className="gap-[6px] border-t-[1px] border-[#D1DDC9] pt-[15px]">
                   <Text className="text-muted-foreground text-[12px] leading-[19px]">
-                    Version {result.lesson.version} · Vérifié le{" "}
-                    {result.lesson.verifiedOn}
+                    {t.versionVerified(result.lesson.version, result.lesson.verifiedOn)}
                   </Text>
                   <Text className="text-muted-foreground text-[12px] leading-[19px]">
-                    Identifiant : {result.lesson.id}
+                    {t.identifier(result.lesson.id)}
                   </Text>
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel="Sources"
+                    accessibilityLabel={t.sources}
                     aria-expanded={sourcesExpanded}
                     onPress={() => setSourcesExpanded(expanded => !expanded)}
                     className="min-h-[44px] justify-center"
                   >
-                    <Text className="text-[#08766F] font-bold">Sources {sourcesExpanded ? "−" : "+"}</Text>
+                    <Text className="text-[#08766F] font-bold">{t.sources} {sourcesExpanded ? "−" : "+"}</Text>
                   </Pressable>
                   {sourcesExpanded && result.lesson.sourceLinks.map((link) => (
                     <Pressable
                       key={link}
                       accessibilityRole="link"
-                      accessibilityLabel={`Source Microsoft : ${link}`}
+                      accessibilityLabel={t.microsoftSource(link)}
                       onPress={() => void openSource(link)}
                       className="min-h-[44px] justify-center"
                     >
@@ -227,16 +228,16 @@ export function LessonReaderModal({
               </>
             ) : (
               <Text className="text-[#243E37] leading-[27px] text-[16px]">
-                Connectez-vous à Internet puis téléchargez le cours depuis Leçons pour lire cette leçon hors ligne.
+                {t.connectToDownload}
               </Text>
             )}
           </ScrollView>
           {result.status === "opened" && result.lesson.quiz && readingLesson && (
-            <Pressable accessibilityRole="button" accessibilityLabel="Quiz"
+            <Pressable accessibilityRole="button" accessibilityLabel={t.quiz}
               disabled={!reachedEnd || attemptStarted} accessibilityState={{ disabled: !reachedEnd || attemptStarted }}
               onPress={() => { setAttemptStarted(true); setQuizVisible(true); }}
               className="min-h-[44px] justify-center border-t-[1px] border-[#D1DDC9]">
-              <Text className={!reachedEnd || attemptStarted ? "text-muted-foreground font-bold" : "text-[#08766F] font-bold"}>Quiz</Text>
+              <Text className={!reachedEnd || attemptStarted ? "text-muted-foreground font-bold" : "text-[#08766F] font-bold"}>{t.quiz}</Text>
             </Pressable>
           )}
         </View>

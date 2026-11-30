@@ -1,4 +1,5 @@
 import catalog from './ai-200-catalog.json';
+import englishCatalog from './ai-200-catalog.en.json';
 import type { DownloadedLessonRemover } from '@/application/learning/remove-downloaded-lesson.use-case';
 import { lessonCodeBlocks } from './lesson-content';
 import { sha256 } from '@noble/hashes/sha2.js';
@@ -15,6 +16,7 @@ import { LessonDownloadStatus } from '@/domain/learning/value-objects/lesson-dow
 export const previewLessonId = 'acr-images-tags';
 export const previewCourseId = 'ai-200';
 export const previewLessons = catalog;
+export const englishPreviewLessons = englishCatalog;
 export const unlockedIds: readonly string[] = previewLessons.map(lesson => lesson.id);
 export const previewAccess: CourseAccessReader = {
   async listUnlockedLessonIds(courseId) {
@@ -43,7 +45,7 @@ function validLesson(value: unknown): Lesson | undefined {
   const predictableFences = lesson.content.split(lessonCodeBlocks).every((block, index) =>
     index % 2 === 1 ? /^```[a-z][a-z0-9-]*\n(?:(?!```)[\s\S])+\n```$/u.test(block) : !block.includes('```'),
   );
-  return unlockedIds.includes(lesson.id) && lesson.locale === 'fr' &&
+  return unlockedIds.includes(lesson.id) && (lesson.locale === 'fr' || lesson.locale === 'en') &&
     lesson.content.trim().length > 0 && (acr || predictableFences) && (!acr || !['2', '3', '4', '5', '6'].includes(lesson.version) || completeExamples) &&
     ((acr && !['3', '4', '5', '6'].includes(lesson.version)) || (lesson.quiz !== undefined && lesson.quiz.questions.length === 3)) &&
     (!acr || !['4', '5', '6'].includes(lesson.version) || lesson.practice !== undefined) &&
@@ -61,21 +63,21 @@ function validLesson(value: unknown): Lesson | undefined {
     ? lesson : undefined;
 }
 export function createPreviewSource(): LessonSource {
-  let publication: Promise<readonly Lesson[] | undefined> | undefined;
-  async function load(): Promise<readonly Lesson[] | undefined> {
+  const publications = new Map<LessonLocale, Promise<readonly Lesson[] | undefined>>();
+  async function load(locale: LessonLocale): Promise<readonly Lesson[] | undefined> {
     const configured = process.env.EXPO_PUBLIC_CONTENT_ORIGIN;
     const host = Constants.expoConfig?.hostUri;
     const origin = configured ?? (Platform.OS === 'web' ? window.location.origin : __DEV__ && host ? `http://${host}` : undefined);
     if (!origin) return undefined;
     try {
       if (configured && new URL(configured).protocol !== 'https:') return undefined;
-      const response = await fetch(new URL('/courses/ai-200.fr.json', origin).href);
+      const response = await fetch(new URL(`/courses/ai-200.${locale}.json`, origin).href);
       if (!response.ok) return undefined;
       const payload: unknown = await response.json();
       if (!payload || typeof payload !== 'object' || !('lessons' in payload) || !Array.isArray(payload.lessons)) return undefined;
       const lessons = payload.lessons.map(validLesson);
       if (lessons.length !== unlockedIds.length || !lessons.every((lesson): lesson is Lesson => lesson !== undefined) ||
-        new Set(lessons.map(lesson => lesson.id)).size !== unlockedIds.length) return undefined;
+        new Set(lessons.map(lesson => lesson.id)).size !== unlockedIds.length || lessons.some(lesson => lesson.locale !== locale)) return undefined;
       return lessons;
     } catch {
       return undefined;
@@ -83,9 +85,9 @@ export function createPreviewSource(): LessonSource {
   }
   return {
     async fetch(id, locale) {
-      if (!unlockedIds.includes(id) || locale !== 'fr') return undefined;
-      publication ??= load();
-      return (await publication)?.find(lesson => lesson.id === id && lesson.locale === locale);
+      if (!unlockedIds.includes(id)) return undefined;
+      if (!publications.has(locale)) publications.set(locale, load(locale));
+      return (await publications.get(locale))?.find(lesson => lesson.id === id && lesson.locale === locale);
     },
   };
 }
@@ -119,11 +121,13 @@ export const previewDownloads: DownloadedLessonReader & DownloadedLessonWriter &
     }
   },
 };
-export async function listPreviewDownloads(): Promise<readonly Lesson[]> {
+export async function listPreviewDownloads(locale?: LessonLocale): Promise<readonly Lesson[]> {
   const lessons: Lesson[] = [];
-  for (const id of unlockedIds) {
-    const download = await previewDownloads.read(id, 'fr');
-    if (download.status === LessonDownloadStatus.Complete) lessons.push(download.lesson);
+  for (const language of locale ? [locale] : ['fr', 'en'] as const) {
+    for (const id of unlockedIds) {
+      const download = await previewDownloads.read(id, language);
+      if (download.status === LessonDownloadStatus.Complete) lessons.push(download.lesson);
+    }
   }
   return lessons;
 }

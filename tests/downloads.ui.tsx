@@ -861,3 +861,96 @@ test('supprimer pendant une actualisation conserve les autres copies nouvellemen
   expect(screen.queryByRole('button', { name: saved })).toBeNull();
   expect(screen.getAllByRole('button', { name: /disponible hors ligne/ })).toHaveLength(27);
 });
+
+
+const appConfigurationSaved = 'Centraliser les paramètres d’une application d’IA, FR, disponible hors ligne';
+const appConfigurationKey = '@beCertified/course-download/v1/app-configuration-parametres/fr';
+const appConfigurationProgress = '@beCertified/lesson-progress/v1/app-configuration-parametres';
+const appConfigurationAnswer = 'Le nombre de résultats dans App Configuration ; la clé API dans Key Vault';
+
+async function openAppConfiguration() {
+  await openRoute('/explore');
+  await press(appConfigurationSaved);
+  await screen.findByText('Identifiant : app-configuration-parametres');
+}
+
+async function expectAppConfigurationScenario() {
+  expect(screen.getByRole('button', { name: 'Quiz', disabled: true })).toBeTruthy();
+  await reachLessonEnd();
+  await press('Quiz');
+  expect(await screen.findByText('Votre application d’IA utilise un nombre maximal de résultats de recherche non secret et une clé API. Où conserver ces deux valeurs ?')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('radio', { name: appConfigurationAnswer }));
+  expect(await screen.findByText('Bonne réponse', { exact: true })).toBeTruthy();
+  expect(screen.getByText('Le nombre de résultats est un paramètre de configuration non secret : App Configuration le centralise. La clé API est un identifiant confidentiel : elle reste dans Key Vault, pas dans les paramètres ordinaires.')).toBeTruthy();
+  await press('Suivant');
+  expect(screen.getByText('Que faire de beaucoup comme nombre de résultats ?')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('radio', { name: 'Rejeter la valeur par validation' }));
+  await press('Suivant');
+  expect(screen.getByText('Un changement du magasin met-il tous les processus à jour ensemble ?')).toBeTruthy();
+}
+
+test('App Configuration téléchargé explicitement propose le scénario expliqué après réouverture hors ligne', async () => {
+  mockOnline = true;
+  await openRoute();
+  await press(save);
+  await screen.findByRole('button', { name: 'Cours disponible hors ligne. Mettre à jour le cours en français' });
+  await cleanup();
+  mockOnline = false;
+  await openAppConfiguration();
+  expect(screen.getByText(/Une chaîne/)).toBeTruthy();
+  await expectAppConfigurationScenario();
+});
+
+test('App Configuration conserve ancienne copie et validation après échec puis publie scénario sur mise à jour explicite', async () => {
+  seedRemainingDownloads();
+  mockRecords.set('@beCertified/course-download/v1/acr-images-tags/fr', JSON.stringify(require('../public/courses/ai-200.fr.json').lessons[0]));
+  const legacy = { ...require('../public/courses/ai-200.fr.json').lessons.find((lesson: Lesson) => lesson.id === 'app-configuration-parametres'), version: '1' };
+  legacy.quiz = { ...legacy.quiz, revision: '1', questions: [{
+    id: 'question-1',
+    prompt: 'Où conserver les secrets ?',
+    options: [
+      { id: 'option-1', label: 'Dans Key Vault' },
+      { id: 'option-2', label: 'Dans des titres de clés publics' },
+      { id: 'option-3', label: 'Dans un tag Docker' },
+    ],
+    correctOptionId: 'option-1',
+    explanation: 'Dans Key Vault. Ce choix correspond au fonctionnement décrit dans la leçon.',
+  }, ...legacy.quiz.questions.slice(1)] };
+  mockRecords.set(appConfigurationKey, JSON.stringify(legacy));
+  mockRecords.set(appConfigurationProgress, 'completed');
+  await openAppConfiguration();
+  await reachLessonEnd();
+  await press('Quiz');
+  expect(await screen.findByText('Où conserver les secrets ?')).toBeTruthy();
+  expect(screen.getByRole('radio', { name: 'Dans des titres de clés publics' })).toBeTruthy();
+  expect(screen.getByRole('radio', { name: 'Dans un tag Docker' })).toBeTruthy();
+  await fireEvent.press(screen.getByRole('radio', { name: 'Dans Key Vault' }));
+  expect(screen.getByText('Dans Key Vault. Ce choix correspond au fonctionnement décrit dans la leçon.')).toBeTruthy();
+  await cleanup();
+  await openRoute();
+  await press('Cours disponible hors ligne. Mettre à jour le cours en français');
+  await screen.findByText('Téléchargement interrompu. Les leçons enregistrées sont conservées. Réessayez pour terminer.');
+  expect(JSON.parse(mockRecords.get(appConfigurationKey)!).version).toBe('1');
+  expect(mockRecords.get(appConfigurationProgress)).toBe('completed');
+  await cleanup();
+  await openAppConfiguration();
+  await reachLessonEnd();
+  await press('Quiz');
+  expect(await screen.findByText('Où conserver les secrets ?')).toBeTruthy();
+  expect(screen.getByRole('radio', { name: 'Dans des titres de clés publics' })).toBeTruthy();
+  expect(screen.getByRole('radio', { name: 'Dans un tag Docker' })).toBeTruthy();
+  await fireEvent.press(screen.getByRole('radio', { name: 'Dans Key Vault' }));
+  expect(screen.getByText('Dans Key Vault. Ce choix correspond au fonctionnement décrit dans la leçon.')).toBeTruthy();
+  await cleanup();
+  mockOnline = true;
+  await openRoute();
+  await press('Cours disponible hors ligne. Mettre à jour le cours en français');
+  await waitFor(() => expect(JSON.parse(mockRecords.get(appConfigurationKey)!).version).toBe('2'));
+  expect(JSON.parse(mockRecords.get(appConfigurationKey)!).quiz.revision).toBe('2');
+  expect(mockRecords.get(appConfigurationProgress)).toBe('completed');
+  await cleanup();
+  mockOnline = false;
+  await openAppConfiguration();
+  await expectAppConfigurationScenario();
+  expect(mockRecords.get(appConfigurationProgress)).toBe('completed');
+});

@@ -1,3 +1,4 @@
+import { useLanguage } from '@/i18n/language';
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { AccessibilityInfo, findNodeHandle, Platform, Pressable, Text as RNText, View } from "react-native";
 import { Text } from "@/components/ui/text";
@@ -13,6 +14,7 @@ export function LessonQuiz({ lessonId, quiz, progressStore, onReturn, onQuestion
   onQuestionChange: () => void;
   onSavingChange: (saving: boolean) => void;
 }) {
+  const { t } = useLanguage();
   const [answers, setAnswers] = useState<string[]>([]);
   const [index, setIndex] = useState(0);
   const [result, setResult] = useState<LessonQuizResult | null>(null);
@@ -55,15 +57,15 @@ export function LessonQuiz({ lessonId, quiz, progressStore, onReturn, onQuestion
   }
   return (
     <View className="gap-[16px]">
-      <Pressable accessibilityRole="button" accessibilityLabel="Retour à la leçon" disabled={busy} accessibilityState={{ disabled: busy }} onPress={onReturn} className="min-h-[44px] justify-center">
-        <Text className="text-[#08766F] font-bold">‹ Retour à la leçon</Text>
+      <Pressable accessibilityRole="button" accessibilityLabel={t.returnToLesson} disabled={busy} accessibilityState={{ disabled: busy }} onPress={onReturn} className="min-h-[44px] justify-center">
+        <Text className="text-[#08766F] font-bold">{t.returnToLessonButton}</Text>
       </Pressable>
       <Text ref={heading} tabIndex={-1} accessibilityRole="header" className="text-[24px] font-bold">
-        {question ? question.prompt : "Résultat du quiz"}
+        {question ? question.prompt : t.quizResult}
       </Text>
       {question ? (
         <>
-          <Text>Question {index + 1}/{quiz.questions.length}</Text>
+          <Text>{t.questionCount(index + 1, quiz.questions.length)}</Text>
           <View accessibilityRole="radiogroup" accessibilityLabel={question.prompt} className="gap-[6px]">
             {question.options.map(option => Platform.OS === "web" ? (
               <button key={option.id} type="button" role="radio" aria-checked={answer === option.id} disabled={!!answer}
@@ -84,30 +86,30 @@ export function LessonQuiz({ lessonId, quiz, progressStore, onReturn, onQuestion
           </View>
           {answer && (
             <View accessibilityLiveRegion="polite" className="gap-[6px]">
-              <Text className="font-bold">{answer === question.correctOptionId ? "Bonne réponse" : "Réponse incorrecte"}</Text>
+              <Text className="font-bold">{answer === question.correctOptionId ? t.correctAnswer : t.incorrectAnswer}</Text>
               <Text>{question.explanation}</Text>
             </View>
           )}
-          <Pressable accessibilityRole="button" accessibilityLabel="Suivant" disabled={!answer} accessibilityState={{ disabled: !answer }}
+          <Pressable accessibilityRole="button" accessibilityLabel={t.next} disabled={!answer} accessibilityState={{ disabled: !answer }}
             onPress={() => {
               onQuestionChange();
               setIndex(index + 1);
               if (index + 1 === quiz.questions.length) void saveResult();
             }} className="min-h-[44px] justify-center">
-            <Text className="text-[#08766F] font-bold">Suivant</Text>
+            <Text className="text-[#08766F] font-bold">{t.next}</Text>
           </Pressable>
         </>
       ) : (
         <>
-          {result && <Text accessibilityLiveRegion="polite" className="font-bold">Score : {result.correct}/{result.total}</Text>}
-          {busy ? <Text accessibilityLiveRegion="polite">Enregistrement de la progression…</Text> : error ? (
+          {result && <Text accessibilityLiveRegion="polite" className="font-bold">{t.score(result.correct, result.total)}</Text>}
+          {busy ? <Text accessibilityLiveRegion="polite">{t.progressSaving}</Text> : error ? (
             <>
-              <Text accessibilityRole="alert">Impossible d’enregistrer la progression. Réessayez.</Text>
-              <Pressable accessibilityRole="button" accessibilityLabel="Réessayer l’enregistrement du résultat" onPress={() => void saveResult()} className="min-h-[44px] justify-center">
-                <Text className="text-[#08766F] font-bold">Réessayer l’enregistrement du résultat</Text>
+              <Text accessibilityRole="alert">{t.progressSaveError}</Text>
+              <Pressable accessibilityRole="button" accessibilityLabel={t.retryResultSave} onPress={() => void saveResult()} className="min-h-[44px] justify-center">
+                <Text className="text-[#08766F] font-bold">{t.retryResultSave}</Text>
               </Pressable>
             </>
-          ) : <Text accessibilityLiveRegion="polite">{result?.validated ? "Leçon terminée" : "Prenez le temps de relire la leçon avant de réessayer."}</Text>}
+          ) : <Text accessibilityLiveRegion="polite">{result?.validated ? t.lessonCompleted : t.rereadBeforeRetry}</Text>}
         </>
       )}
     </View>

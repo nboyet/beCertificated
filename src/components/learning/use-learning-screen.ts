@@ -1,4 +1,5 @@
-import { useCallback, useRef, useState } from "react";
+import { useLanguage } from '@/i18n/language';
+import { useCallback, useEffect, useRef, useState } from "react";
 import { removeDownloadedLesson } from "@/application/learning/remove-downloaded-lesson.use-case";
 import { useFocusEffect } from "expo-router";
 import { saveCourseOffline } from "@/application/learning/save-course-offline.use-case";
@@ -14,26 +15,33 @@ import {
   previewCourseId,
   previewDownloads,
   previewLessons,
+  englishPreviewLessons,
   createPreviewSource,
   unlockedIds,
 } from "./lesson-preview";
 
 export function useLearningScreen(downloads: boolean) {
-  const locale: LessonLocale = "fr";
+  const { t, locale } = useLanguage();
   const [sourceError, setSourceError] = useState<string | null>(null);
   const [result, setResult] = useState<OpenDownloadedLessonResult | null>(null);
   const [saved, setSaved] = useState<readonly Lesson[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [storageError, setStorageError] = useState<string | null>(null);
+  const currentLocale = useRef(locale);
+  const languageVersion = useRef(0);
+  if (currentLocale.current !== locale) languageVersion.current++;
+  currentLocale.current = locale;
   const refreshVersion = useRef(0);
   const openVersion = useRef(0);
+  const activeLesson = useRef<string | null>(null);
   const savePending = useRef(false);
   const refresh = useCallback(async () => {
+    if (locale !== currentLocale.current) return;
     const version = ++refreshVersion.current;
     setLoading(true);
     try {
-      const lessons = await listPreviewDownloads();
+      const lessons = await listPreviewDownloads(locale);
       if (version === refreshVersion.current) {
         setSaved(lessons);
         setStorageError(null);
@@ -41,12 +49,12 @@ export function useLearningScreen(downloads: boolean) {
     } catch {
       if (version === refreshVersion.current) {
         setSaved([]);
-        setStorageError("Impossible de lire les leçons enregistrées. Réessayez.");
+        setStorageError(t.savedLessonsReadError);
       }
     } finally {
       if (version === refreshVersion.current) setLoading(false);
     }
-  }, []);
+  }, [locale, t]);
   useFocusEffect(
     useCallback(() => {
       void refresh();
@@ -57,6 +65,7 @@ export function useLearningScreen(downloads: boolean) {
     }, [refresh]),
   );
   async function open(id: string, language = locale) {
+    activeLesson.current = id;
     const version = ++openVersion.current;
     setSourceError(null);
     try {
@@ -64,7 +73,7 @@ export function useLearningScreen(downloads: boolean) {
       if (version === openVersion.current) setResult(opened);
     } catch {
       if (version === openVersion.current)
-        setStorageError("Impossible de lire cette leçon. Réessayez.");
+        setStorageError(t.lessonReadError);
     }
   }
   async function remove(id: string, language: LessonLocale) {
@@ -77,6 +86,7 @@ export function useLearningScreen(downloads: boolean) {
   }
   async function save() {
     if (savePending.current) return;
+    const language = languageVersion.current;
     savePending.current = true;
     setSaving(true);
     setStorageError(null);
@@ -88,15 +98,15 @@ export function useLearningScreen(downloads: boolean) {
         downloads: previewDownloads,
       });
       await refresh();
-      if (outcome.status === "interrupted") {
+      if (language === languageVersion.current && outcome.status === "interrupted") {
         setStorageError(
-          "Téléchargement interrompu. Les leçons enregistrées sont conservées. Réessayez pour terminer.",
+          t.downloadInterrupted,
         );
       }
     } catch {
       await refresh();
-      setStorageError(
-        "Téléchargement interrompu. Les leçons enregistrées sont conservées. Réessayez pour terminer.",
+      if (language === languageVersion.current) setStorageError(
+        t.downloadInterrupted,
       );
     } finally {
       savePending.current = false;
@@ -110,16 +120,17 @@ export function useLearningScreen(downloads: boolean) {
     );
 
   function closeReader() {
+    activeLesson.current = null;
     openVersion.current++;
     setResult(null);
   }
 
   const rows = downloads
     ? saved.flatMap((lesson) => {
-        const preview = previewLessons.find((item) => item.id === lesson.id);
+        const preview = (locale === "en" ? englishPreviewLessons : previewLessons).find((item) => item.id === lesson.id);
         return preview ? [{ ...preview, locale: lesson.locale }] : [];
       })
-    : previewLessons.map((lesson) => ({ ...lesson, locale }));
+    : (locale === "en" ? englishPreviewLessons : previewLessons).map((lesson) => ({ ...lesson, locale }));
   const lessonRows = rows.map((lesson) => ({
     ...lesson,
     locked: !downloads && !unlockedIds.includes(lesson.id),
@@ -128,13 +139,23 @@ export function useLearningScreen(downloads: boolean) {
     ),
   }));
 
+  useEffect(() => {
+    openVersion.current++;
+    setResult(null);
+    setSourceError(null);
+    setStorageError(null);
+    if (activeLesson.current) void open(activeLesson.current, locale);
+  }, [locale]);
+
   async function openSource(link: string) {
+    const language = languageVersion.current;
+    const reader = openVersion.current;
     setSourceError(null);
     try {
       await Linking.openURL(link);
     } catch {
-      setSourceError(
-        "Impossible d’ouvrir la source. Vérifiez votre connexion puis réessayez.",
+      if (language === languageVersion.current && reader === openVersion.current) setSourceError(
+        t.sourceOpenError,
       );
     }
   }

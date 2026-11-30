@@ -1,3 +1,4 @@
+import { useLanguage } from '@/i18n/language';
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
 import { Pressable, View } from "react-native";
@@ -14,6 +15,7 @@ export function LessonCompletion({
   lessonId: string;
   progressStore: LessonProgressStore;
 }) {
+  const { t } = useLanguage();
   const [progress, setProgress] = useState<
     "loading" | "incomplete" | "completed" | "saving" | "read-error" | "save-error"
   >("loading");
@@ -68,27 +70,27 @@ export function LessonCompletion({
     <View className="gap-[8px]">
       {progress === "completed" ? (
         <Text accessibilityLiveRegion="polite" className="text-[#08766F] font-bold">
-          Leçon terminée
+          {t.lessonCompleted}
         </Text>
       ) : progress === "loading" || progress === "saving" ? (
         <Text accessibilityLiveRegion="polite">
           {progress === "loading"
-            ? "Chargement de la progression…"
-            : "Enregistrement de la progression…"}
+            ? t.progressLoading
+            : t.progressSaving}
         </Text>
       ) : progress === "read-error" ? (
         <>
           <Text accessibilityRole="alert">
-            Impossible de lire la progression. Réessayez.
+            {t.progressReadError}
           </Text>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Réessayer la lecture de la progression"
+            accessibilityLabel={t.retryProgressRead}
             onPress={() => void readProgress()}
             className="min-h-[44px] justify-center"
           >
             <Text className="text-[#08766F] font-bold">
-              Réessayer la lecture de la progression
+              {t.retryProgressRead}
             </Text>
           </Pressable>
         </>
@@ -96,17 +98,17 @@ export function LessonCompletion({
         <>
           {progress === "save-error" && (
             <Text accessibilityRole="alert">
-              Impossible d’enregistrer la progression. Réessayez.
+              {t.progressSaveError}
             </Text>
           )}
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Marquer comme terminée"
+            accessibilityLabel={t.markCompleted}
             onPress={() => void completeLesson()}
             className="min-h-[44px] justify-center"
           >
             <Text className="text-[#08766F] font-bold">
-              Marquer comme terminée
+              {t.markCompleted}
             </Text>
           </Pressable>
         </>

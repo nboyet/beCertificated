@@ -47,7 +47,6 @@ For `acr-images-tags`, the reading-gate and quiz-validation contract below super
 - **Execution and boundaries.** Implement these agreed examples test-first using the existing Vitest application, Jest UI and Playwright browser tooling as applicable. Native installed-device restart acceptance remains a separate check; simulated or browser restart cannot establish it. No XP, synchronization, quiz gate, mastery or streak calculation. Preserve existing download/opening behavior. Implemented with automated acceptance below.
 - **Verified implementation status.** Test-first checks demonstrated three new UI examples and the browser flow failing on the missing completion action; a delayed cross-route example also failed on stale progress before its fix. Final checks passed: 11 application tests, 17 UI tests, 2 browser tests, and TypeScript (`tsc`). Browser server setup took approximately 6.2 seconds; test execution took approximately 2.4 seconds. The publication endpoint was blocked during browser completion/restart checks. No physical device was connected; installed-device offline restart acceptance remains unverified.
 
-
 ### First local ACR quiz — agreed contract and examples
 
 **Superseded for the French local ACR reader by the agreed reading-gate and quiz-validation contract below.** Earlier examples remain historical evidence; manual completion, persisted answer resume, independent completion, direct retry and reread acknowledgement no longer apply to ACR. Other lesson contracts and existing validations remain preserved.
@@ -123,6 +122,20 @@ The soft 250-word prose target and shared content identity remain applicable. En
 - Both eventual languages must be supported; precise translation, fallback, and word-count conventions remain unresolved.
 - Lessons must be reusable within curricula/themes while retaining their identity and source information.
 
+### French/English selection — agreed scope, pending decisions
+
+This new agreement supersedes the earlier French-only delivery and English-deferral statements for the next language increment. Earlier implemented French contracts and their verification reports remain historical evidence, not evidence that this increment is implemented.
+
+- **Actor and goal.** The single local learner uses all interface and educational content in French or English, without an account. Translation scope includes lessons, quizzes, explanations, practice and mock-exam content, alongside navigation, actions, status and error messages.
+- **Trigger and expected outcome.** A dropdown at the top, showing flags and language names, selects French or English. Selection switches the displayed language immediately and persists across app restart.
+- **Preserved state.** Switching language preserves existing progress and downloads under stable content identities; it does not erase either. Existing lesson completion and quiz validation remain valid across language changes; switching language alone does not require a retake.
+- **Unavailable translation.** If English educational content is missing, display its unavailable state in the selected language. Do not silently show French content as fallback.
+- **Observable examples for the agreed facts.** (1) Select English from the top dropdown: interface and available educational content immediately display English; select French: they immediately display French. (2) Select English, restart the app: English remains selected. Repeat for French. (3) With existing progress and downloads, switch languages and restart: stored progress and downloads remain intact. Existing completed lessons and validated quizzes remain completed and validated in both languages. (4) With English selected and no English version of requested content, show unavailable rather than French content. Existing French download remains preserved and accessible after selecting French again.
+- **First launch.** French is selected when no language preference has been saved.
+- **Test-first status.** Four executable language UI examples in `tests/language.ui.tsx` failed as expected before implementation because the language selector is missing. They cover immediate language switching, selection persistence after remount, preservation of completed lessons and validated quizzes, and missing English downloads without French fallback. These failures establish the missing behavior; they are not acceptance evidence. Implementation and final acceptance checks remain pending.
+
+**Session progress — 2026-11-29.** The i18n implementation, English educational content, and top-level language UI flows are implemented and reviewed; review fixes have been applied. French remains the agreed first-launch language; language changes retain existing lesson completion and quiz validation. Checks passed: 11 application tests, 93 UI tests, TypeScript, and Android/iOS/web exports. Those exports precede the final web-only header layout adjustment; the targeted narrow-browser test at 390 px passed after that fix. Cold restart/offline behavior on a real device and deployment have not been verified; no device or deployment acceptance is claimed.
+
 ### Accepted editorial and UX preferences
 
 - Prefer useful content over decorative slogans. Remove “Préparez AI-200, une idée à la fois.” and “Comprendre Azure AI, une idée à la fois.”; do not replace them with filler. Preserve legible accents, including the cedilla in “Leçons”, with visual verification.
@@ -178,6 +191,15 @@ Personal-release access is full access to all published content. The following c
 - Synchronization must be idempotent: replaying or retrying the same operation cannot duplicate progress, XP, or dedicated review consumption.
 - The personal first slice includes offline content study; synchronization is deferred until an account-based release and requires its own agreed contract.
 - Collaboratively define observable behavior for interrupted downloads, interrupted sync, retries, content revisions, account boundaries, conflicting devices, and offline review limits before implementing affected behavior. No merge strategy, quota authority, or offline entitlement policy is selected yet.
+
+### Suppression d’une leçon téléchargée — contrat et exemples convenus
+
+Accord utilisateur : un apprenant local francophone retire depuis « Téléchargements » une seule copie française AI-200 enregistrée, pour libérer de l’espace, y compris hors ligne. La suppression conserve la progression locale et toutes les autres copies. Les quatre exemples sont implémentés et vérifiés en tests comportementaux après démonstration rouge/verte. Suivi : [archive du support convenu](docs/finalized/suppression-lecon-telechargee.md).
+
+1. Annuler la suppression conserve la copie.
+2. Supprimer hors ligne retire cette copie durablement, y compris après redémarrage.
+3. Un échec de stockage conserve la copie lisible et permet un nouvel essai.
+4. Un retéléchargement explicite du cours rend de nouveau disponible la leçon supprimée et conserve la progression locale existante.
 
 ## Source freshness and Azure costs
 
@@ -280,7 +302,6 @@ The agreed personal-release static-content increment above extends this sample a
 
 **Verified implementation status.** Test-first RED demonstrated the missing portal path and update remaining at version 4. GREEN checks passed with 35 UI tests, 11 application tests, TypeScript, and four browser flows including offline restart and full Bash/PowerShell clipboard round-trips. Web production export succeeded during browser setup. Browser bodies took approximately 6.6 seconds; setup and runner overhead approximately 5.0 seconds. Real stored version 4 remains readable after a failed update; retry supplies version 5 with unchanged identity, quiz and practice. Bash syntax and simulated metadata/build/tag/login failures passed without a subsequent push, after a failing-build reproducer first demonstrated the stale-image risk. No real Azure command ran. PowerShell runtime execution and physical installed-device offline acceptance remain unverified.
 
-
 ## Structure and illustrate the French ACR lesson — agreed version 6 increment
 
 - **Actor, goal and trigger.** The French local learner explicitly updates the downloaded ACR course, then restarts offline to study a clearer lesson with section headings, bold key points and one official Azure portal screenshot.
@@ -295,7 +316,6 @@ The single approved screenshot is pinned by SHA-256 of its canonical base64 (160
 
 **Verified version 6 implementation status.** RED demonstrated missing accessible headings, accepted missing/corrupt screenshot metadata, a CRC-valid PNG with an invalid bit depth, and missing, duplicate or code-fenced screenshot markers. GREEN: 47 UI tests (33.622 seconds), 11 application tests, TypeScript, and four browser flows passed. Browser bodies took approximately 8.0 seconds; export/server setup and runner overhead approximately 8.0 seconds (16.0 seconds total). Browser acceptance downloaded exact version 5, explicitly updated to version 6, restarted Chrome with publication and external image requests blocked, decoded the persisted PNG, and preserved full Bash/PowerShell clipboard round-trips. Failed updates retained exact version 5 through offline restart and valid explicit retry. Web production export and Android/iOS exports succeeded; `@noble/hashes` 2.4.0 uses public ESM entry points with a standard Jest transform allowlist, and native exports emitted no hash-package fallback warning. The 390px reader screenshot was visually inspected. Physical installed-device cold launch offline remains unverified; quiz behavior is unchanged.
 
-
 ## Read then validate the French ACR lesson — agreed replacement contract
 
 - **Actor, preconditions and trigger.** One French local learner opens downloaded `acr-images-tags`, including offline. Existing validations remain intact until a completed quiz result changes them. Every reopening starts a fresh reading gate.
@@ -305,9 +325,7 @@ The single approved screenshot is pinned by SHA-256 of its canonical base64 (160
 - **Agreed observable examples.** Long content: fixed action visible but disabled at opening, enabled at content end, disabled again after reopening. Short content: enabled immediately. Selecting first answer immediately shows its explanation, locks choices and leaves other questions hidden; « Suivant » advances. A 2/3 result changes 0/1 to 1/1 with green border/checkmark. A subsequent 1/3 result clears validation to 0/1 and invites rereading. A synthetic two-question reader fixture validates 1/2. Interruption after answers leaves prior progress unchanged; reopen and offline browser restart both start question one empty after a fresh reading gate. Failed passing and failing result writes retain previous progress; retry persists exactly that result. Existing downloaded content, explicit update recovery, practice, keyboard access and clipboard/browser restart checks remain regressions.
 - **Execution and boundaries.** Execute with existing Jest UI and Playwright browser tooling test-first. Published quiz content and three-question download validation stay unchanged. Sources follow the separately agreed contract below. Accounts, synchronization, XP, future quiz-revision migration and physical installed-device acceptance remain outside this increment. Status: implemented with automated acceptance; physical installed-device acceptance remains separate.
 
-
 **Verified reading-gate and quiz-validation status.** Test-first RED: 10 focused UI examples failed on missing reader gate, immediate question behavior and validation; two browser flows failed on missing fixed Quiz action/reader region. Follow-up regressions failed on pending-save exits and Tab traversal before their fixes. GREEN: 11 application tests (217 ms), 47 UI tests (10.588 seconds), TypeScript and diff whitespace checks passed. Five browser flows passed in 17.0 seconds: test bodies approximately 10.0 seconds, web export/server setup and runner overhead approximately 7.0 seconds. Browser checks cover fixed footer geometry, fresh reading gates, question focus, Tab traversal followed by Space/Enter selection, interrupted offline restart, passing then failing course progress, unchanged practice, persisted screenshot decoding and full Bash/PowerShell clipboard round-trips. UI checks cover short-content eligibility, exactly 1/2 validation, prior-progress preservation, failed-result retry and pending-save exit protection. Functional application result recording receives its progress persistence dependency explicitly; local answers are discarded on exit, with one serialized durable progress write per final result. Android and iOS Expo exports passed (bundle times 14.0 and 12.5 seconds respectively). No physical device was connected; installed-device cold launch offline remains unverified. Sources follow the separately agreed contract below.
-
 
 ## Consult downloaded lesson sources — agreed contract
 
@@ -317,9 +335,7 @@ The single approved screenshot is pinned by SHA-256 of its canonical base64 (160
 - **Agreed observable examples.** UI: collapsed opening, unchanged provenance, expand/collapse, reopening reset, exact saved URLs after offline restart including legacy downloads, rejected opening then successful retry without leaving reader. Browser: keyboard Enter/Space toggle, offline browser restart preserves URLs and resets collapse, and reaching the end with Sources collapsed enables the existing Quiz action.
 - **Boundaries.** No content, schema, storage or progress changes. Existing quiz gate, legacy readability and download recovery remain regressions. Physical installed-device acceptance remains separate. Execute test-first using existing Jest UI and Playwright tooling.
 
-
 **Verified Sources implementation status.** Test-first UI RED failed on the missing collapsed Sources button. Browser RED exposed a missing web expanded state before the accessibility fix. GREEN: 47 UI tests (11.621 seconds), 11 application tests (248 ms), TypeScript and whitespace checks passed. A focused UI rerun after simplifying to the standard aria-expanded prop passed (2.133 seconds), verifying its native accessibility-state mapping. Six browser flows passed in 19.4 seconds: test bodies approximately 12.3 seconds; web production export/server setup and runner overhead approximately 7.1 seconds. The new flow verifies Enter and Space toggling, Chrome restart with the publication endpoint blocked, exact saved URLs and quiz eligibility with Sources collapsed. UI checks preserve legacy version 1/4 URLs through offline restart and cover link failure/retry plus reopening reset. Android and iOS production exports passed (bundle times 14.2 and 23.9 seconds). No content, persistence or progress contracts changed. Physical installed-device cold launch offline remains unverified.
-
 
 ### Publication du parcours français complet — accord utilisateur du 2026-11-29
 
@@ -329,14 +345,21 @@ Publier 28 leçons : ACR existante, complément C1, C2–C7, D1–D12, I1–I4, 
 
 Les cinq exemples proposés sont acceptés : (1) stockage neuf hors ligne : connexion requise, aucun contenu préchargé ni complétion ; (2) téléchargement puis redémarrage hors ligne : chacune des 28 leçons lisible, dans l’ordre officiel, avec contenu français, identité, version, date et sources persistés ; (3) interruption après sauvegardes partielles : ACR, progression et contenus complets préservés, reprise sans doublon ; (4) progression calculée sur 28 leçons publiées, téléchargement sans nouvelle complétion, nouvelles validations selon quiz ; (5) échec de téléchargement/mise à jour préserve contenu et validations, erreur française récupérable et nouvel essai. Sources invalides et identités dupliquées ne doivent pas remplacer une publication valide.
 
-Exécuter ces exemples avec Jest UI et Playwright existants avant implémentation. Le navigateur vérifie aussi un bloc de code nouveau hors Bash et son quiz après redémarrage. La couverture éditoriale publiée est enregistrée ci-dessous et dans UC_TO_DO.md ; aucun compte, synchronisation, examen blanc ou provisionnement Azure. Acceptation physique native distincte.
-
+Exécuter ces exemples avec Jest UI et Playwright existants avant implémentation. Le navigateur vérifie aussi un bloc de code nouveau hors Bash et son quiz après redémarrage. La couverture éditoriale publiée est enregistrée ci-dessous et dans docs/UC_TO_DO.md ; aucun compte, synchronisation, examen blanc ou provisionnement Azure. Acceptation physique native distincte.
 
 **État vérifié du parcours complet.** Implémenté test-first : 28 leçons publiées dans `public/courses/ai-200.fr.json`, reliées aux 27 objectifs par `src/components/learning/ai-200-catalog.json`, avec 81 nouvelles questions expliquées. L’objet ACR existant (contenu, quiz et exercice) est inchangé. Le téléchargement initial conserve les copies complètes, reprend les éléments manquants après interruption et n’ajoute aucune validation ; une mise à jour explicite du cours complet peut renouveler les copies après validation.
 
 RED : cinq exemples UI ont échoué sur le catalogue manquant et la reprise partielle (2,586 s) ; nouvel exemple navigateur : 28 leçons attendues contre une reçue (336 ms). GREEN : 11 tests application, 52 tests UI (24,979 s), TypeScript. Les six parcours navigateur antérieurs ont passé le premier passage complet ; le nouveau parcours ciblé a passé avec code hors Bash, quiz, redémarrage hors ligne et reprise à la première question vide (3,5 s de corps, 9,3 s au total). Passage navigateur complet final : 7/7 réussis, 20,8 s au total, environ 15,9 s de corps de tests et 4,9 s d’export web/démarrage serveur et surcharge du lanceur. Exports Expo Android et iOS réussis (compilation des bundles : 18,2 s et 29,7 s). Les tests UI ouvrent les 28 publications après redémarrage simulé hors ligne, contrôlent code, provenance, quiz et absence de fausse complétion ; ils vérifient les sauvegardes partielles, les anciennes versions ACR et le rejet des sources externes/identités dupliquées.
 
 Ces preuves établissent la publication éditoriale et les parcours automatisés locaux, sans attester une préparation suffisante à l’examen. Lors de ces vérifications automatisées, aucun appareil physique n’était connecté et aucun exemple Azure réel n’a été exécuté. Le démarrage à froid hors ligne de l’application installée est désormais accepté sur déclaration utilisateur ci-dessus ; la validation en environnement Azure reste ouverte. Aucun déploiement distant du contenu n’est établi par ces vérifications.
+
+### Improve the App Configuration quiz — agreed scenario and publication
+
+- **Actor, goal and trigger.** The local French learner opens the downloaded `app-configuration-parametres` lesson, reaches its end and answers its quiz, including offline. The first question must distinguish a nonsecret result-count setting in Azure App Configuration from an API key in Key Vault.
+- **Expected outcome.** The correct answer assigns the nonsecret result count to App Configuration and the API key to Key Vault. Immediate explanation states why: configuration settings and confidential credentials serve different purposes; the secret stays in the vault. Preserve the other two questions, reading gate, retry behavior and validation threshold of at least 50%.
+- **Agreed observable tests.** After explicit download and offline reopening, the lesson remains readable and its quiz available after reading. Answering the scenario with the correct service assignment shows correctness and an explanation of that distinction. Existing quiz and offline-download contracts remain regressions.
+- **Agreed publication boundary.** Publish App Configuration content version 2 and quiz revision 2. Existing version 1 downloads remain readable until explicit course update. Failed updates preserve the prior readable copy and permit retry; successful explicit update delivers version 2 for offline reopening. Existing lesson validation remains unchanged by the update. Preserve other questions, reading gates and retry/score behavior; broader future quiz-revision migration remains unresolved.
+- **Actual progress.** Implemented test-first after recording publication identifiers 2/2 and preserved validation. RED: both new UI examples failed on missing scenario and version 2 (4.417 s). GREEN: 2 focused examples (4.902 s after review strengthened the complete legacy-question preservation checks), all 78 UI tests (27.311 s), 11 application tests, TypeScript and Android/iOS/web exports passed. Explicit download/offline reopening and failed/successful updates are checked with persisted in-memory storage. No physical-device or remote-deployment verification performed for this editorial update.
 
 ### French offline AI-200 mock — agreed use case and tests
 
