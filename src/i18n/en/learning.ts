@@ -1,6 +1,14 @@
 import type { LearningTranslations } from '../fr/learning';
 
 export const learning: LearningTranslations = {
+  reviewTitle: 'Reviews',
+  reviewClose: 'Back to lessons',
+  reviewEmpty: 'No questions due for review.',
+  reviewSaveError: 'Could not save. Try again.',
+  reviewRetry: 'Retry',
+  reviewLesson: 'Read the lesson again',
+  reviewNext: 'Next question',
+
   courseMastery: (validated: number, total: number, percent: number | null) =>
     `Mastery: ${validated}/${total} quizzes passed (${percent === null ? 'unavailable' : `${percent}%`})`,
   masteryDisclaimer: 'Indicative mastery, not a certification.',

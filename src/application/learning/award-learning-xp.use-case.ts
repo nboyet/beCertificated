@@ -12,7 +12,10 @@ export type LearningXp = {
 
 export function learningXp(state: LearningProgress, gain = 0): LearningXp {
   const total =
-    state.finalizedQuizzes.length * 10 + state.completedCourses.length * 50;
+    state.finalizedQuizzes.length * 10 +
+    state.completedCourses.length * 50 +
+    Object.values(state.studyDays ?? {}).filter((day) => day.reached).length *
+      20;
   return { total, next: (Math.floor(total / 100) + 1) * 100, gain };
 }
 

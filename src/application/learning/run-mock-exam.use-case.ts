@@ -7,6 +7,11 @@ import type { LessonQuiz } from '@/domain/learning/entities/lesson-quiz';
 export interface MockExamStore {
   read(): Promise<unknown>;
   write(attempt: MockExamAttempt): Promise<void>;
+  writeResult?(
+    attempt: MockExamAttempt,
+    questions: LessonQuiz['questions'],
+    locale: 'fr' | 'en',
+  ): Promise<void>;
 }
 
 export function createMockExam(
@@ -14,6 +19,7 @@ export function createMockExam(
   questions: LessonQuiz['questions'],
   now: () => number = Date.now,
   durationMinutes = 12,
+  locale: 'fr' | 'en' = 'fr',
 ) {
   let attempt: MockExamAttempt | null = null;
   let loaded = false;
@@ -58,7 +64,9 @@ export function createMockExam(
     }
   }
   async function save(next: MockExamAttempt) {
-    await store.write(next);
+    if (next.result && store.writeResult)
+      await store.writeResult(next, questions, locale);
+    else await store.write(next);
     attempt = next;
   }
   async function finalize() {
@@ -91,6 +99,12 @@ export function createMockExam(
           const valid = mockExamAttemptSchema.parse(stored);
           if (
             valid.answers.length !== questions.length ||
+            (valid.answerContexts &&
+              (valid.answerContexts.length !== questions.length ||
+                valid.answerContexts.some(
+                  (context, index) =>
+                    context && context.question.id !== questions[index].id,
+                ))) ||
             valid.answers.some(
               (answer, index) =>
                 answer !== null &&
@@ -128,7 +142,11 @@ export function createMockExam(
           throw new Error('Invalid answer');
         const answers = [...attempt.answers];
         answers[index] = option;
-        await save({ ...attempt, answers });
+        const answerContexts = [
+          ...(attempt.answerContexts ?? questions.map(() => null)),
+        ];
+        answerContexts[index] = { locale, question: questions[index] };
+        await save({ ...attempt, answers, answerContexts });
       });
       await checkExpiry();
     },

@@ -246,6 +246,16 @@ test('téléchargement explicite puis redémarrage hors ligne conserve contenu f
   expect(
     screen.getByText(/Services → Référentiels → api → Balises → v1/),
   ).toBeTruthy();
+  expect(
+    screen.getByText(
+      'monregistre.azurecr.io/api@sha256:ebe6fceae8fdef90a7b67baab5ae48a91de8f603bb43f8e27de5ad8cee2c3bac',
+    ),
+  ).toBeTruthy();
+  expect(
+    screen.getByText(
+      /api est le dépôt et @ sépare le dépôt de son empreinte.*sha256 indique l’algorithme.*64 caractères hexadécimaux.*étiquette v1 peut être réaffectée/,
+    ),
+  ).toBeTruthy();
   const term = screen.getByText('container image');
   expect(StyleSheet.flatten(term.props.style)).toMatchObject({
     fontStyle: 'italic',
@@ -270,7 +280,7 @@ test('téléchargement explicite puis redémarrage hors ligne conserve contenu f
     ).toBe(true);
   }
   expect(screen.getByText('Identifiant : acr-images-tags')).toBeTruthy();
-  expect(screen.getByText('Version 6 · Vérifié le 2026-11-28')).toBeTruthy();
+  expect(screen.getByText('Version 7 · Vérifié le 2026-11-28')).toBeTruthy();
   expect(
     screen.getByRole('button', { name: 'Sources', expanded: false }),
   ).toBeTruthy();
@@ -432,14 +442,14 @@ test.each([
             '@beCertified/course-download/v1/acr-images-tags/fr',
           )!,
         ).version,
-      ).toBe('6'),
+      ).toBe('7'),
     );
     await cleanup();
     mockOnline = false;
     await openRoute('/explore');
     await press(saved);
     expect(
-      await screen.findByText('Version 6 · Vérifié le 2026-11-28'),
+      await screen.findByText('Version 7 · Vérifié le 2026-11-28'),
     ).toBeTruthy();
     expect(screen.getByText('Identifiant : acr-images-tags')).toBeTruthy();
     await press('Sources');
@@ -890,7 +900,7 @@ test('ancienne version sans quiz reste lisible après mise à jour échouée pui
       JSON.parse(
         mockRecords.get('@beCertified/course-download/v1/acr-images-tags/fr')!,
       ).version,
-    ).toBe('6'),
+    ).toBe('7'),
   );
   mockOnline = false;
   await cleanup();
@@ -1146,6 +1156,71 @@ test.each([false, true])(
   },
 );
 
+test.each(['réseau', 'stockage'])(
+  'mise à jour empreinte v7 après échec %s conserve v6 et validation puis ouvre exemple hors ligne',
+  async (failure) => {
+    seedRemainingDownloads();
+    const previous = {
+      ...require('./fixtures/ai-200.fr.v6.json').lessons[0],
+      screenshot: require('../public/courses/ai-200.fr.json').lessons[0]
+        .screenshot,
+    };
+    const key = '@beCertified/course-download/v1/acr-images-tags/fr';
+    mockRecords.set(key, JSON.stringify(previous));
+    mockRecords.set(progressKey, 'completed');
+    mockOnline = failure !== 'réseau';
+    mockWriteFails = failure === 'stockage';
+    await openRoute();
+    await press(
+      'Cours disponible hors ligne. Mettre à jour le cours en français',
+    );
+    await screen.findByText(
+      'Téléchargement interrompu. Les leçons enregistrées sont conservées. Réessayez pour terminer.',
+    );
+    await cleanup();
+    mockOnline = false;
+    await openRoute('/explore');
+    await press(saved);
+    expect(
+      await screen.findByText(`Version 6 · Vérifié le ${previous.verifiedOn}`),
+    ).toBeTruthy();
+    expect(screen.getByLabelText('Commandes bash').props.children).toContain(
+      'docker push',
+    );
+    expect(JSON.parse(mockRecords.get(key)!)).toEqual(previous);
+    expect(await lessonProgressStore.read('acr-images-tags')).toBe(true);
+    await cleanup();
+    mockOnline = true;
+    mockWriteFails = false;
+    await openRoute();
+    await press(
+      'Cours disponible hors ligne. Mettre à jour le cours en français',
+    );
+    await waitFor(() =>
+      expect(JSON.parse(mockRecords.get(key)!).version).toBe('7'),
+    );
+    await cleanup();
+    mockOnline = false;
+    await openRoute('/explore');
+    await press(saved);
+    expect(
+      await screen.findByText(`Version 7 · Vérifié le ${previous.verifiedOn}`),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(
+        'monregistre.azurecr.io/api@sha256:ebe6fceae8fdef90a7b67baab5ae48a91de8f603bb43f8e27de5ad8cee2c3bac',
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(
+        /api est le dépôt et @ sépare le dépôt de son empreinte.*sha256 indique l’algorithme.*64 caractères hexadécimaux.*étiquette v1 peut être réaffectée/,
+      ),
+    ).toBeTruthy();
+    expect(JSON.parse(mockRecords.get(key)!).quiz).toEqual(previous.quiz);
+    expect(await lessonProgressStore.read('acr-images-tags')).toBe(true);
+  },
+);
+
 test('mise à jour de même identité préserve validation existante et autre leçon', async () => {
   seedRemainingDownloads();
   const previous = {
@@ -1169,7 +1244,7 @@ test('mise à jour de même identité préserve validation existante et autre le
       JSON.parse(
         mockRecords.get('@beCertified/course-download/v1/acr-images-tags/fr')!,
       ).version,
-    ).toBe('6'),
+    ).toBe('7'),
   );
   await cleanup();
   mockOnline = false;
@@ -1179,7 +1254,7 @@ test('mise à jour de même identité préserve validation existante et autre le
     await screen.findByText('Progression : 1/28 leçons terminées'),
   ).toBeTruthy();
   await press(`${saved}, terminée`);
-  expect(screen.getByText('Version 6 · Vérifié le 2026-11-28')).toBeTruthy();
+  expect(screen.getByText('Version 7 · Vérifié le 2026-11-28')).toBeTruthy();
   expect(await lessonProgressStore.read('acr-images-tags')).toBe(true);
   expect(mockRecords.get('@beCertified/lesson-progress/v1/autre-lecon')).toBe(
     'completed',
@@ -1693,7 +1768,7 @@ test('App Configuration conserve ancienne copie et validation après échec puis
     'Cours disponible hors ligne. Mettre à jour le cours en français',
   );
   await waitFor(() =>
-    expect(JSON.parse(mockRecords.get(appConfigurationKey)!).version).toBe('2'),
+    expect(JSON.parse(mockRecords.get(appConfigurationKey)!).version).toBe('3'),
   );
   expect(JSON.parse(mockRecords.get(appConfigurationKey)!).quiz.revision).toBe(
     '2',

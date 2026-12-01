@@ -132,3 +132,25 @@ test.each(['source', 'quiz', 'screenshot'])(
     }
   },
 );
+
+test.each([
+  'https://nboyet.github.io/beCertificated',
+  'https://nboyet.github.io/beCertificated/',
+])(
+  'télécharger depuis une publication HTTPS sous un préfixe : %s',
+  async (origin) => {
+    process.env.EXPO_PUBLIC_CONTENT_ORIGIN = origin;
+    globalThis.fetch = async (url) => {
+      if (
+        url !== 'https://nboyet.github.io/beCertificated/courses/ai-200.fr.json'
+      )
+        return new Response('', { status: 404 });
+      return new Response(JSON.stringify(french));
+    };
+    expect(await download('fr')).toEqual({ status: 'saved' });
+    mockOnline = false;
+    expect(
+      await openDownloadedLesson(french.lessons[0].id, 'fr', previewDownloads),
+    ).toEqual({ status: 'opened', lesson: french.lessons[0] });
+  },
+);

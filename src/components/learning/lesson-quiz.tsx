@@ -32,7 +32,7 @@ export function LessonQuiz({
   onQuestionChange: () => void;
   onSavingChange: (saving: boolean) => void;
 }) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const [answers, setAnswers] = useState<string[]>([]);
   const [index, setIndex] = useState(0);
   const [result, setResult] = useState<LessonQuizResult | null>(null);
@@ -68,6 +68,7 @@ export function LessonQuiz({
         quiz,
         answers,
         progressStore,
+        locale,
       );
       if (mounted.current) setResult(saved);
     } catch {

@@ -14,6 +14,7 @@ export async function recordLessonQuizResult(
   quiz: LessonQuiz,
   answers: readonly string[],
   progress: LessonProgressStore,
+  locale: 'fr' | 'en' = 'fr',
 ): Promise<LessonQuizResult> {
   if (
     answers.length !== quiz.questions.length ||
@@ -27,6 +28,15 @@ export async function recordLessonQuizResult(
     (question, index) => question.correctOptionId === answers[index],
   ).length;
   const validated = correct * 2 >= quiz.questions.length;
-  const xp = await progress.finalizeQuiz(lessonId, validated);
+  const xp = await progress.finalizeQuiz(
+    lessonId,
+    validated,
+    quiz.questions.map((question, index) => ({
+      lessonId,
+      locale,
+      question,
+      correct: question.correctOptionId === answers[index],
+    })),
+  );
   return { correct, total: quiz.questions.length, validated, xp };
 }

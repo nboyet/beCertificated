@@ -16,6 +16,7 @@ import {
   type MockExamStore,
 } from '@/application/learning/run-mock-exam.use-case';
 import type { LessonQuiz } from '@/domain/learning/entities/lesson-quiz';
+import { useStudyTime } from './use-study-time';
 
 export function MockExam({
   store,
@@ -28,12 +29,19 @@ export function MockExam({
   full?: boolean;
   close: () => void;
 }) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const durationMinutes = full ? 60 : 12;
   const [exam] = useState(() =>
-    createMockExam(store, questions, Date.now, durationMinutes),
+    createMockExam(store, questions, Date.now, durationMinutes, locale),
   );
   const [state, setState] = useState(exam.snapshot);
+  const studyError = useStudyTime(
+    state.loaded &&
+      state.attempt !== null &&
+      !state.error &&
+      !state.busy &&
+      !state.locked,
+  );
   const [clock, setClock] = useState(Date.now);
   const heading = useRef<ComponentRef<typeof RNText>>(null);
   const resultHeading = useRef<ComponentRef<typeof RNText>>(null);
@@ -86,6 +94,13 @@ export function MockExam({
     'min-h-[44px] justify-center rounded-[8px] border-[1px] border-[#A5B4A4] p-[10px]';
   return (
     <View className="flex-1">
+      {studyError && (
+        <Text accessibilityRole="alert">
+          {locale === 'en'
+            ? 'Study time not saved.'
+            : 'Temps d’étude non sauvegardé.'}
+        </Text>
+      )}
       {state.error && (
         <View className="gap-[8px] bg-[#F3E5CB] p-[12px]">
           <Text accessibilityRole="alert">{t.examStorageError}</Text>

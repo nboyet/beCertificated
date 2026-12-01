@@ -19,6 +19,7 @@ import { LessonPractice } from './lesson-practice';
 import { LessonQuiz } from './lesson-quiz';
 import { LessonCompletion } from './lesson-completion';
 import { lessonCodeBlocks } from './lesson-content';
+import { useStudyTime } from './use-study-time';
 import {
   previewLessonId,
   previewLessons,
@@ -50,6 +51,9 @@ export function LessonReaderModal({
   const viewportHeight = useRef(0);
   const contentHeight = useRef(0);
   const readingLesson = !quizVisible && !practiceVisible;
+  const studyError = useStudyTime(
+    result.status === 'opened' && !practiceVisible,
+  );
   function checkEnd(offset = 0) {
     if (
       readingLesson &&
@@ -83,6 +87,13 @@ export function LessonReaderModal({
           accessibilityViewIsModal
         >
           <LanguageSelector disabled={savingResult} />
+          {studyError && (
+            <Text accessibilityRole="alert">
+              {locale === 'en'
+                ? 'Study time not saved.'
+                : 'Temps d’étude non sauvegardé.'}
+            </Text>
+          )}
           <View className="flex-row items-center justify-between gap-[12px]">
             <Text
               ref={heading}

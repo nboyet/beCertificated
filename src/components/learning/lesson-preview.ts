@@ -68,16 +68,16 @@ function validLesson(value: unknown): Lesson | undefined {
     lesson.content.trim().length > 0 &&
     (acr || predictableFences) &&
     (!acr ||
-      !['2', '3', '4', '5', '6'].includes(lesson.version) ||
+      !['2', '3', '4', '5', '6', '7'].includes(lesson.version) ||
       completeExamples) &&
-    ((acr && !['3', '4', '5', '6'].includes(lesson.version)) ||
+    ((acr && !['3', '4', '5', '6', '7'].includes(lesson.version)) ||
       (lesson.quiz !== undefined && lesson.quiz.questions.length === 3)) &&
     (!acr ||
-      !['4', '5', '6'].includes(lesson.version) ||
+      !['4', '5', '6', '7'].includes(lesson.version) ||
       lesson.practice !== undefined) &&
     (!lesson.screenshot || approvedScreenshot(lesson.screenshot.pngBase64)) &&
     (!acr ||
-      lesson.version !== '6' ||
+      !['6', '7'].includes(lesson.version) ||
       (lesson.screenshot !== undefined && screenshotMarkers === 1)) &&
     lesson.version.trim().length > 0 &&
     /^\d{4}-\d{2}-\d{2}$/.test(lesson.verifiedOn) &&
@@ -120,7 +120,10 @@ export function createPreviewSource(): LessonSource {
       if (configured && new URL(configured).protocol !== 'https:')
         return undefined;
       const response = await fetch(
-        new URL(`/courses/ai-200.${locale}.json`, origin).href,
+        new URL(
+          `courses/ai-200.${locale}.json`,
+          `${origin.replace(/\/$/u, '')}/`,
+        ).href,
       );
       if (!response.ok) return undefined;
       const payload: unknown = await response.json();

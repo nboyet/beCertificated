@@ -33,6 +33,8 @@ import {
 import { ai200FullMockQuestions } from '@/infrastructure/learning/ai-200-full-mock';
 import { ai200MockQuestions } from '@/infrastructure/learning/ai-200-mock';
 import { MockExam } from './mock-exam';
+import { StudyGoals } from './study-goals';
+import { QuestionReviews } from './question-reviews';
 
 const SafeAreaView = withUniwind(NativeSafeAreaView);
 
@@ -42,6 +44,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
   const focusPending = useRef(false);
   const pageHeading = useRef<ComponentRef<typeof RNText>>(null);
   const [coursePage, setCoursePage] = useState(false);
+  const [reviewPage, setReviewPage] = useState(false);
   const [examPage, setExamPage] = useState<'short' | 'full' | null>(null);
   const { width } = useWindowDimensions();
   const [mounted, setMounted] = useState(false);
@@ -80,12 +83,34 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [coursePage, examPage]);
+  }, [coursePage, examPage, reviewPage]);
   function showCourse(show: boolean) {
     focusPending.current = true;
     setCoursePage(show);
     scroll.current?.scrollTo({ y: 0, animated: false });
   }
+  if (reviewPage)
+    return (
+      <SafeAreaView
+        className="flex-1 bg-background"
+        edges={['top', 'left', 'right']}
+      >
+        <LanguageSelector />
+        <QuestionReviews
+          key={locale}
+          store={lessonProgressStore}
+          close={() => {
+            focusPending.current = true;
+            setReviewPage(false);
+          }}
+          openLesson={(id) => {
+            focusPending.current = true;
+            setReviewPage(false);
+            void open(id);
+          }}
+        />
+      </SafeAreaView>
+    );
   if (examPage)
     return (
       <SafeAreaView
@@ -174,8 +199,18 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
           {!downloads && !coursePage && (
             <CourseHero compact={compact} open={() => showCourse(true)} />
           )}
+          {!downloads && (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setReviewPage(true)}
+              className="min-h-[44px] justify-center"
+            >
+              <Text className="text-[#08766F] font-bold">{t.reviewTitle}</Text>
+            </Pressable>
+          )}
           {coursePage && !downloads && (
             <View className="gap-[12px] mb-[20px]">
+              {!result && <StudyGoals />}
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={t.back}

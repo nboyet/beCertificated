@@ -8,6 +8,8 @@ import {
   waitFor,
 } from 'expo-router/testing-library';
 import Lessons from '../src/app/index';
+import { lessonProgressStore } from '../src/infrastructure/learning/lesson-progress-store';
+import { mockExamStore } from '../src/infrastructure/learning/mock-exam-store';
 
 const mockExamRecords = new Map<string, string>();
 let mockExamWriteFails = false;
@@ -110,15 +112,12 @@ test('cinq bonnes réponses deux erreurs une absence donnent 5 sur 8 seulement �
   ).toBeTruthy();
   expect(await screen.findByText('Score : 5/8')).toBeTruthy();
   expect(screen.queryByRole('radio', { disabled: false })).toBeNull();
-  const result = mockExamRecords.get('@beCertified/ai-200-mock/v1');
+  const result = await mockExamStore.read();
   const submit = screen.queryByRole('button', { name: 'Terminer l’examen' });
   if (submit) await fireEvent.press(submit);
-  expect(mockExamRecords.get('@beCertified/ai-200-mock/v1')).toBe(result);
-  expect(
-    [...mockExamRecords.keys()].filter((key) =>
-      key.includes('lesson-progress'),
-    ),
-  ).toHaveLength(0);
+  expect(await mockExamStore.read()).toEqual(result);
+  expect(await lessonProgressStore.readXp()).toMatchObject({ total: 0 });
+  expect(await lessonProgressStore.read('acr-images-tags')).toBe(false);
   await cleanup();
   await openExam();
   expect(await screen.findByText('Score : 5/8')).toBeTruthy();
@@ -137,11 +136,11 @@ test('redémarrage à 10h05 conserve réponse et échéance 10h12 puis 10h13 ter
   time('10:13');
   await openExam();
   expect(await screen.findByText('Score : 1/8')).toBeTruthy();
-  const result = mockExamRecords.get('@beCertified/ai-200-mock/v1');
+  const result = await mockExamStore.read();
   await cleanup();
   await openExam();
   expect(await screen.findByText('Score : 1/8')).toBeTruthy();
-  expect(mockExamRecords.get('@beCertified/ai-200-mock/v1')).toBe(result);
+  expect(await mockExamStore.read()).toEqual(result);
 });
 
 test('sans chrono redémarre après treize minutes avec réponse modifiable et attend soumission', async () => {
@@ -301,11 +300,8 @@ test('examen complet trente bonnes cinq erreurs cinq absences donnent trente sur
   expect(screen.getByRole('header', { name: 'Corrections' })).toBeTruthy();
   for (const question of fullQuestions())
     expect(screen.getByText(question.explanation)).toBeTruthy();
-  expect(
-    [...mockExamRecords.keys()].filter((key) =>
-      key.includes('lesson-progress'),
-    ),
-  ).toHaveLength(0);
+  expect(await lessonProgressStore.readXp()).toMatchObject({ total: 0 });
+  expect(await lessonProgressStore.read('acr-images-tags')).toBe(false);
   await press('Retour au cours');
   expect(screen.getByText('Progression : 0/28 leçons terminées')).toBeTruthy();
 });

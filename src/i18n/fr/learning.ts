@@ -1,4 +1,12 @@
 export const learning = {
+  reviewTitle: 'Révisions',
+  reviewClose: 'Retour aux leçons',
+  reviewEmpty: 'Aucune question à réviser maintenant.',
+  reviewSaveError: 'Sauvegarde impossible. Réessayez.',
+  reviewRetry: 'Réessayer',
+  reviewLesson: 'Relire la leçon',
+  reviewNext: 'Question suivante',
+
   courseMastery: (validated: number, total: number, percent: number | null) =>
     `Maîtrise : ${validated}/${total} quiz validés (${percent === null ? 'indisponible' : `${percent} %`})`,
   masteryDisclaimer: 'Indication de maîtrise, sans valeur de certification.',

@@ -13,7 +13,7 @@ The architecture must use reusable domain-driven design (DDD) use cases and inte
 
 The Expo Lessons/Downloads app implements downloaded-lesson opening and course saving, including persistent local content and interrupted-download retry. Existing bilingual synthetic application tests remain regression coverage.
 
-The personal release presents one real French Azure Container Registry lesson about images and tags. Download is explicit; a fresh offline open requires a connection. After download and an offline restart, the lesson must retain its identity, version, verification date, and Microsoft source URL. The agreed automated examples pass; a fully disconnected cold launch on an installed device is validated from the user’s successful test report. Local progress, quizzes, hands-on practice, and a timed mock covering official objectives require further contracts; accounts, synchronization, monetization, and English delivery are deferred.
+The personal release publishes 28 French lessons mapped to all 27 AI-200 guide objectives, including Azure Container Registry images and tags. Download is explicit; a fresh offline open requires a connection. After download and an offline restart, the lesson must retain its identity, version, verification date, and Microsoft source URL. The agreed automated examples pass; a fully disconnected cold launch on an installed device is validated from the user’s successful test report. Local progress, per-lesson quizzes, the ACR simulation, and the French offline mock follow the implemented contracts in PRODUCT_RULES.md; additional hands-on practice requires collaboration. Accounts, synchronization, and monetization remain deferred. French/English selection and English content were subsequently implemented under the later agreement in PRODUCT_RULES.md.
 
 Every behavior change starts with a collaboratively agreed use case, followed by collaboratively agreed tests, before implementation. This applies to the first slice and every subsequent change.
 
@@ -36,3 +36,13 @@ In **Leçons**, explicitly download the course while connected. Then restart off
 ## Tooling verification — 2026-11-30
 
 pnpm migration verified with frozen offline installation, 11 application tests, 119 UI tests, TypeScript, oxlint, and Android/iOS/web exports. Husky hook installation was verified; four isolated checks confirmed command order and rejection at each failed stage, without pushing. Explicit Jest dependencies preserve matcher typing under pnpm. Browser/device checks were not repeated for this tooling change. Formatting differences remain as documented above. Next step: use pnpm for local development and subsequent pushes.
+
+## Personal Android APK and course hosting
+
+The `Publish course content` workflow publishes only `public/courses` to GitHub Pages. Enable **Settings → Pages → Source → GitHub Actions** in `nboyet/beCertificated`, then run the workflow on `main`. Verify `https://nboyet.github.io/beCertificated/courses/ai-200.fr.json` and the English publication respond successfully before building. Course JSON is public; no learner progress or credentials are published. This workflow replaces the Pages site for this repository.
+
+The `preview` EAS build profile produces an internally distributed Android APK and embeds `https://nboyet.github.io/beCertificated/` as `EXPO_PUBLIC_CONTENT_ORIGIN`. HTTPS content bases can include a project path. Existing root-host and native development URLs continue to work.
+
+The user-approved durable Android application identifier is `fr.becertified.app`, configured in `app.json`. Before the first build, sign into the intended Expo account and link or create its EAS project; those account choices remain open. With EAS CLI available, run `eas build:configure` if needed, review generated configuration, then `eas build --platform android --profile preview`. EAS manages Android signing credentials; retain access to the project and signing key for future updates. Download and install the resulting APK, then explicitly download the course in the app. No store publication is required.
+
+Preparation checks are local only; GitHub Pages deployment, remote EAS build, installation, and physical-device behavior remain unverified.
