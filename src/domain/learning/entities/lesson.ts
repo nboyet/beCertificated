@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { lessonPracticeSchema } from './lesson-practice';
 import { lessonQuizSchema } from './lesson-quiz';
+import { kqlPracticeSchema } from './kql-practice';
 
 export const lessonLocaleSchema = z.enum(['en', 'fr']);
 export type LessonLocale = z.infer<typeof lessonLocaleSchema>;
@@ -14,6 +15,7 @@ export const lessonSchema = z
     verifiedOn: z.string(),
     quiz: lessonQuizSchema.optional(),
     practice: lessonPracticeSchema.optional(),
+    kqlPractice: kqlPracticeSchema.optional(),
     screenshot: z
       .object({
         alt: z.string().trim().min(1),

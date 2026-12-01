@@ -21,6 +21,8 @@ Every behavior change starts with a collaboratively agreed use case, followed by
 
 Use pnpm 12.6.0 (see `packageManager` in `package.json`). Install dependencies with `pnpm install --frozen-lockfile`, then start the development server with `pnpm start`. Open the app through Expo, or run `pnpm web` for the browser. Follow the [official Expo setup guide](https://docs.expo.dev/get-started/create-a-project/) for device and emulator setup.
 
+`pnpm dev` starts Expo Go on the local network (Expo LAN default). Phone and computer must share a reachable LAN. Keep Metro running; open `http://<advertised-host>:<port>/status` in the phone browser and expect `packager-status:running`. A successful computer check does not prove phone reachability. If the LAN is isolated, try the native Expo tunnel with `pnpm dev --tunnel`; do not combine `--lan` and `--tunnel`. Tunnel setup requires network access.
+
 Run `pnpm test` for application tests, `pnpm test:ui` for React Native UI tests, and `pnpm test:browser` for the course navigation and download/restart/copy-paste flows at 390px. Browser tests require installed Google Chrome (`pnpm exec playwright install chrome` if needed); they export the web app once, start a temporary server on an available port, and close the server and isolated browser sessions afterward.
 
 `pnpm lint` checks code with oxlint. `pnpm format` formats files with Prettier; `pnpm format:check` checks formatting. Existing files have formatting differences; `format:check` currently reports 79 files. Formatting is opt-in to avoid an unrelated repository-wide rewrite. Dependency installation configures Husky automatically; every Git push runs application tests, UI tests, and lint, stopping on failure. `pnpm build` exports Android, iOS, and web.

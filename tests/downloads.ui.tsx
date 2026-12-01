@@ -1837,3 +1837,91 @@ test('échec équipement conserve couleur et permet réessai sans dépenser XP',
   expect(await screen.findByText('Couleur équipée : Bleu')).toBeTruthy();
   expect(screen.getByText('Total : 100 XP')).toBeTruthy();
 });
+
+test('KQL téléchargé hors ligne calcule les comptes puis corrige le filtre sans toucher progression', async () => {
+  const {
+    createPreviewSource,
+    previewDownloads,
+  } = require('../src/components/learning/lesson-preview');
+  mockOnline = true;
+  const lesson = await createPreviewSource().fetch('kql-latence-erreurs', 'fr');
+  expect(lesson).toBeDefined();
+  expect(await previewDownloads.save(lesson!)).toBe(true);
+  mockOnline = false;
+  const saved = await previewDownloads.read('kql-latence-erreurs', 'fr');
+  if (saved.status !== 'complete') throw new Error('Missing saved lesson');
+  const before = [...mockRecords];
+  await renderRouter({
+    index: () => (
+      <LessonReaderModal
+        result={{ status: 'opened', lesson: saved.lesson }}
+        closeReader={() => {}}
+        openSource={async () => {}}
+        sourceError={null}
+        progressStore={lessonProgressStore}
+      />
+    ),
+  });
+  await press('S’entraîner');
+  await fireEvent.press(
+    screen.getByRole('radio', { name: 'StatusCode == 200' }),
+  );
+  await fireEvent.press(
+    screen.getByRole('radio', {
+      name: 'summarize count() by bin(TimeGenerated, 1h)',
+    }),
+  );
+  await press('Valider mes réponses');
+  expect(screen.getByText('2026-12-01T10:00:00Z : 1')).toBeTruthy();
+  expect(screen.getByText('2026-12-01T11:00:00Z : 2')).toBeTruthy();
+  expect(screen.getByText('Réponse incorrecte', { exact: true })).toBeTruthy();
+  await press('Recommencer l’exercice');
+  await fireEvent.press(
+    screen.getByRole('radio', {
+      name: 'StatusCode >= 500 and StatusCode < 600',
+    }),
+  );
+  await fireEvent.press(
+    screen.getByRole('radio', {
+      name: 'summarize count() by bin(TimeGenerated, 1h)',
+    }),
+  );
+  await press('Valider mes réponses');
+  expect(screen.getByText('2026-12-01T10:00:00Z : 2')).toBeTruthy();
+  expect(screen.getByText('2026-12-01T11:00:00Z : 1')).toBeTruthy();
+  expect(screen.getByText('Bonne réponse', { exact: true })).toBeTruthy();
+  expect([...mockRecords]).toEqual(before);
+});
+
+test('KQL ancien téléchargement reste lisible après mise à jour refusée puis reçoit exercice explicitement', async () => {
+  const {
+    createPreviewSource,
+    previewDownloads,
+  } = require('../src/components/learning/lesson-preview');
+  const legacy = {
+    ...require('../public/courses/ai-200.fr.json').lessons.find(
+      (item: Lesson) => item.id === 'kql-latence-erreurs',
+    ),
+    version: '2',
+  };
+  delete legacy.kqlPractice;
+  expect(await previewDownloads.save(legacy)).toBe(true);
+  mockOnline = true;
+  const updated = await createPreviewSource().fetch(legacy.id, 'fr');
+  const invalid = { ...updated };
+  delete invalid.kqlPractice;
+  expect(await previewDownloads.save(invalid)).toBe(false);
+  mockWriteFails = true;
+  expect(await previewDownloads.save(updated)).toBe(false);
+  expect(await previewDownloads.read(legacy.id, 'fr')).toMatchObject({
+    status: 'complete',
+    lesson: { version: '2' },
+  });
+  mockWriteFails = false;
+  expect(await previewDownloads.save(updated)).toBe(true);
+  mockOnline = false;
+  expect(await previewDownloads.read(legacy.id, 'fr')).toMatchObject({
+    status: 'complete',
+    lesson: { version: '3', kqlPractice: { records: expect.any(Array) } },
+  });
+});

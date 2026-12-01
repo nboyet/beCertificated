@@ -16,6 +16,7 @@ import {
 import type { OpenDownloadedLessonResult } from '@/application/learning/open-downloaded-lesson.use-case';
 import type { LessonProgressStore } from '@/application/learning/record-lesson-completion.use-case';
 import { LessonPractice } from './lesson-practice';
+import { KqlPractice } from './kql-practice';
 import { LessonQuiz } from './lesson-quiz';
 import { LessonCompletion } from './lesson-completion';
 import { lessonCodeBlocks } from './lesson-content';
@@ -156,6 +157,13 @@ export function LessonReaderModal({
               />
             ) : result.status === 'opened' &&
               practiceVisible &&
+              result.lesson.kqlPractice ? (
+              <KqlPractice
+                practice={result.lesson.kqlPractice}
+                onReturn={() => setPracticeVisible(false)}
+              />
+            ) : result.status === 'opened' &&
+              practiceVisible &&
               result.lesson.practice ? (
               <LessonPractice
                 practice={result.lesson.practice}
@@ -292,7 +300,7 @@ export function LessonReaderModal({
                       </View>
                     );
                   })}
-                {result.lesson.practice ? (
+                {result.lesson.practice || result.lesson.kqlPractice ? (
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={t.practice}
@@ -303,7 +311,8 @@ export function LessonReaderModal({
                       {t.practice}
                     </Text>
                   </Pressable>
-                ) : result.lesson.id === previewLessonId ? (
+                ) : result.lesson.id === previewLessonId ||
+                  result.lesson.id === 'kql-latence-erreurs' ? (
                   <Text>{t.practiceUpdateGuidance}</Text>
                 ) : null}
                 {result.lesson.id !== previewLessonId &&

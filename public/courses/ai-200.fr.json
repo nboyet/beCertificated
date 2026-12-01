@@ -2108,7 +2108,7 @@
       "id": "kql-latence-erreurs",
       "locale": "fr",
       "content": "L’assistant documentaire Azure devient lent après une mise à jour. Dans l’espace Log Analytics relié à Application Insights, KQL permet de comparer les requêtes par fenêtres temporelles. Une impression de lenteur devient une mesure située dans le temps.\n\n## Filtrer avant de regrouper\n\nLa requête suivante utilise les tables d’un espace Application Insights basé sur un espace de travail. Elle regroupe les requêtes du rôle applicatif attendu et calcule leur latence au 95e percentile.\n\n```kusto\nAppRequests\n| where TimeGenerated > ago(1h)\n| where AppRoleName == \"api-assistant\"\n| summarize Requetes=count(), Echecs=countif(Success == false),\n    P95ms=percentile(DurationMs, 95) by bin(TimeGenerated, 5m)\n| order by TimeGenerated asc\n```\n\nChaque ligne représente cinq minutes. `P95ms` indique une durée sous laquelle se situent environ 95 % des observations ; ce n’est pas la durée maximale. Le filtre temporel évite de lire inutilement toute la rétention.\n\n## Relier symptôme et dépendance\n\nUne hausse de latence sans échecs peut venir d’un appel au modèle plus lent. Examiner `AppDependencies`, puis filtrer sur un `OperationId` observé dans les requêtes pour retrouver les appels liés. Une jointure utilise cet identifiant commun, pas seulement des heures voisines.\n\n## Interpréter les limites\n\nUn comptage de lignes échantillonnées n’est pas nécessairement le total réel ; examiner `ItemCount`. Les métriques de plateforme exigent leur export vers l’espace. Pour un App Service existant exportant `AllMetrics`, rechercher les requêtes HTTP ainsi :\n\n```kusto\nAzureMetrics\n| where TimeGenerated > ago(1h)\n| where _ResourceId =~ \"/subscriptions/ID/resourceGroups/rg-formation/providers/Microsoft.Web/sites/api-assistant\"\n| where MetricName == \"Requests\"\n| summarize RequetesPlateforme=sum(Total) by bin(TimeGenerated, 5m)\n```\n\nComparer les tendances, sans confondre requêtes de plateforme et requêtes applicatives instrumentées.",
-      "version": "2",
+      "version": "3",
       "verifiedOn": "2026-11-29",
       "sourceLinks": [
         "https://learn.microsoft.com/en-us/azure/azure-monitor/logs/get-started-queries",
@@ -2177,6 +2177,34 @@
             ],
             "correctOptionId": "option-3",
             "explanation": "Avec l’échantillonnage, compter les lignes ne donne pas nécessairement le nombre réel de requêtes. `ItemCount` aide à interpréter ce comptage ; il ne contient pas les secrets et ne remplace pas le filtre temporel."
+          }
+        ]
+      },
+      "kqlPractice": {
+        "records": [
+          {
+            "time": "2026-12-01T10:05:00Z",
+            "status": 200
+          },
+          {
+            "time": "2026-12-01T10:15:00Z",
+            "status": 500
+          },
+          {
+            "time": "2026-12-01T10:45:00Z",
+            "status": 503
+          },
+          {
+            "time": "2026-12-01T11:05:00Z",
+            "status": 200
+          },
+          {
+            "time": "2026-12-01T11:15:00Z",
+            "status": 200
+          },
+          {
+            "time": "2026-12-01T11:45:00Z",
+            "status": 503
           }
         ]
       }

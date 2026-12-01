@@ -1,4 +1,9 @@
 export const learning = {
+  dailyStudyReview: 'Réviser une question',
+  dailyStudyResume: (title: string) => `Reprendre : ${title}`,
+  dailyStudyReadError:
+    'Impossible de lire votre prochaine activité. Réessayez.',
+
   reviewTitle: 'Révisions',
   reviewClose: 'Retour aux leçons',
   reviewEmpty: 'Aucune question à réviser maintenant.',

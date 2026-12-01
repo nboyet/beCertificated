@@ -20,7 +20,7 @@ export default defineConfig({
     headless: true,
   },
   webServer: {
-    command: `pnpm exec expo export --platform web --max-workers 1 --output-dir .expo/browser-tests && pnpm exec expo serve .expo/browser-tests --port ${port}`,
+    command: `pnpm exec expo export --platform web --max-workers 1 --output-dir .expo/browser-tests && expo serve .expo/browser-tests --port ${port}`,
     url: `http://localhost:${port}`,
     timeout: 180_000,
     env: { CI: '1' },

@@ -756,3 +756,52 @@ test('couleur équipée et preuve de maîtrise persistent après redémarrage sa
     page.getByText('Maîtrise : 1/28 quiz validés (4 %)', { exact: true }),
   ).toBeVisible();
 });
+
+test('accueil révise puis reprend leçon après redémarrage sans contenu réseau', async ({
+  session,
+}) => {
+  let page = await session.context.newPage();
+  await page.goto('/');
+  await openCourse(page);
+  await download(page).click();
+  await expect(updated(page)).toBeEnabled();
+  await lesson(page).click();
+  await reachEnd(page);
+  await page.getByRole('button', { name: 'Quiz', exact: true }).click();
+  await answerQuiz(page);
+  await expect(page.getByText('Score : 2/3', { exact: true })).toBeVisible();
+  await page
+    .getByRole('button', { name: 'Fermer la leçon', exact: true })
+    .click();
+  await page.getByRole('button', { name: 'Retour', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Réviser une question', exact: true })
+    .click();
+  await page
+    .getByRole('button', {
+      name: 'Lister les étiquettes du dépôt api',
+      exact: true,
+    })
+    .click();
+  await page
+    .getByRole('button', { name: 'Retour aux leçons', exact: true })
+    .click();
+  await expect(
+    page.getByRole('button', { name: /^Reprendre : Construire et conserver/ }),
+  ).toBeVisible();
+  await session.restart();
+  await session.context.route('**/courses/**', (route) =>
+    route.abort('internetdisconnected'),
+  );
+  page = await session.context.newPage();
+  await page.goto('/');
+  await expect(
+    page.getByRole('button', { name: 'Réviser une question', exact: true }),
+  ).toHaveCount(0);
+  await page
+    .getByRole('button', { name: /^Reprendre : Construire et conserver/ })
+    .click();
+  await expect(
+    page.getByRole('button', { name: 'Fermer la leçon', exact: true }),
+  ).toBeVisible();
+});

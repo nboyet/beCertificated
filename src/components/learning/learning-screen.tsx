@@ -34,6 +34,7 @@ import { ai200FullMockQuestions } from '@/infrastructure/learning/ai-200-full-mo
 import { ai200MockQuestions } from '@/infrastructure/learning/ai-200-mock';
 import { MockExam } from './mock-exam';
 import { StudyGoals } from './study-goals';
+import { DailyStudy } from './daily-study';
 import { QuestionReviews } from './question-reviews';
 
 const SafeAreaView = withUniwind(NativeSafeAreaView);
@@ -196,6 +197,17 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
               )}
             </View>
           </View>
+          {!downloads && !coursePage && !result && (
+            <DailyStudy
+              store={lessonProgressStore}
+              saved={saved}
+              loading={loading}
+              storageError={storageError}
+              refresh={refresh}
+              review={() => setReviewPage(true)}
+              open={(id) => void open(id)}
+            />
+          )}
           {!downloads && !coursePage && (
             <CourseHero compact={compact} open={() => showCourse(true)} />
           )}

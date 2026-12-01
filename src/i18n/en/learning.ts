@@ -1,6 +1,9 @@
 import type { LearningTranslations } from '../fr/learning';
 
 export const learning: LearningTranslations = {
+  dailyStudyReview: 'Review one question',
+  dailyStudyResume: (title: string) => `Resume: ${title}`,
+  dailyStudyReadError: 'Unable to read your next activity. Try again.',
   reviewTitle: 'Reviews',
   reviewClose: 'Back to lessons',
   reviewEmpty: 'No questions due for review.',

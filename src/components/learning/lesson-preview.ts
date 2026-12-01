@@ -67,6 +67,9 @@ function validLesson(value: unknown): Lesson | undefined {
     (lesson.locale === 'fr' || lesson.locale === 'en') &&
     lesson.content.trim().length > 0 &&
     (acr || predictableFences) &&
+    (lesson.id !== 'kql-latence-erreurs' ||
+      lesson.version !== (lesson.locale === 'fr' ? '3' : '2') ||
+      lesson.kqlPractice !== undefined) &&
     (!acr ||
       !['2', '3', '4', '5', '6', '7'].includes(lesson.version) ||
       completeExamples) &&
