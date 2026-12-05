@@ -44,7 +44,6 @@ export const learning = {
   fullExamButton: 'Examen blanc complet · 40 questions',
   fullExamHint: '40 questions, chronomètre facultatif de 60 minutes',
   offlineBadge: 'HORS LIGNE',
-  courseBadge: 'VOTRE COURS',
   downloadGuidance:
     'Téléchargez le cours avec une connexion Internet, puis lisez les leçons hors ligne.',
   savedLessons: 'Leçons enregistrées',

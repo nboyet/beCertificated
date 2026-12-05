@@ -192,6 +192,14 @@ This new agreement supersedes the earlier French-only delivery and English-defer
 - Les téléchargements explicites, états d’échec avec nouvel essai, lecture hors ligne et validations existantes restent inchangés. Un téléchargement seul ne compte jamais comme une validation.
 - Exemples convenus : accueil sans leçons ; ouverture du cours avec barre globale et quatre thèmes repliés ; dépliage/repliage et progression par thème fondés sur les validations ; accès aux deux examens ; retours avec chevron. Préserver les régressions de téléchargement, progression et lecture hors ligne.
 
+### Hiérarchie visuelle du cours — accord du 2026-12-05
+
+Cas d’usage et tests de la phase 0 de DESIGN.md acceptés explicitement : l’apprenant local ouvre AI-200 depuis Leçons / Lessons pour trouver sa structure et ses actions. À 390×844, en FR et EN, retour, progression globale et première ligne de thème complète sont visibles sans défilement. Les quatre thèmes commencent repliés. Examens 8/40, téléchargement/mise à jour explicites, révisions, objectifs/rappels, couleurs et XP/maîtrise distincts restent directement accessibles sous les thèmes par défilement, sans action supplémentaire de dévoilement. Une lecture de progression échouée conserve les thèmes utilisables, affiche un nouvel essai sans faux compte, puis restaure la progression sauvegardée après réussite.
+
+Périmètre : présentation du cours uniquement ; accueil, lecteur, données et contrats existants préservés. Tests de géométrie exécutables dans l’outillage navigateur existant et RED avant implémentation ; régressions existantes réutilisées pour les autres contrats. Captures FR/EN étroites et large pour revue visuelle, sans valeur d’acceptation physique.
+
+État de livraison de la phase 1 : géométrie FR/EN observée RED avant implémentation puis GREEN ; régression complète 14/14 navigateur (42,5 s total, corps ≈33,75 s, préparation/runner ≈8,75 s selon rapports arrondis), 178/178 Jest (32,735 s), 14/14 Vitest, oxlint, TypeScript, Prettier ciblé et contrôle du diff réussis. Revue indépendante sol : espace JSX brut dans une View détecté et corrigé, puis suite Jest complète réussie. Quatre captures FR/EN étroites/larges examinées sans recouvrement par navigation fixe. Exports Expo Android/iOS/web réussis (`pnpm build --output-dir /tmp/becertified-phase1-s3exyX/export`, code 0) ; aucun texte agrandi, appareil physique ou déploiement accepté. Prochaine étape : convenir du périmètre et des tests de la phase 2 lecteur/quiz.
+
 ### Accepted formatted lesson and manual update journey
 
 - **Actor, goal and trigger.** The local learner explicitly downloads the ACR course, restarts offline, and reads formatted French teaching content. Tapping the existing course download action again explicitly updates the saved publication; no automatic update occurs.

@@ -43,7 +43,6 @@ export const learning: LearningTranslations = {
   fullExamButton: 'Full mock exam · 40 questions',
   fullExamHint: '40 questions, optional 60-minute timer',
   offlineBadge: 'OFFLINE',
-  courseBadge: 'YOUR COURSE',
   downloadGuidance:
     'Download the course with an Internet connection, then read lessons offline.',
   savedLessons: 'Saved lessons',

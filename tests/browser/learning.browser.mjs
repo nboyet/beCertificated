@@ -61,6 +61,103 @@ const test = base.extend({
   },
 });
 
+for (const locale of ['fr', 'en']) {
+  test(`course hierarchy initial viewport ${locale}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    if (locale === 'en') {
+      await page.getByRole('button', { name: 'Langue', exact: true }).click();
+      await page.getByRole('button', { name: 'English', exact: true }).click();
+    }
+    await page
+      .getByRole('button', {
+        name:
+          locale === 'fr'
+            ? 'Voir les leçons du cours AI-200'
+            : 'View AI-200 course lessons',
+      })
+      .click();
+    await expect(
+      page.getByRole('button', {
+        name: locale === 'fr' ? 'Retour' : 'Back',
+        exact: true,
+      }),
+    ).toBeInViewport({ ratio: 1 });
+    await expect(
+      page.getByRole('progressbar', {
+        name: locale === 'fr' ? 'Progression du cours' : 'Course progress',
+        exact: true,
+      }),
+    ).toBeInViewport({ ratio: 1 });
+    const first = page.getByRole('button', {
+      name: locale === 'fr' ? 'Conteneurs' : 'Containers',
+      exact: true,
+    });
+    await expect(first.locator('..')).toBeInViewport({ ratio: 1 });
+    const topics =
+      locale === 'fr'
+        ? ['Conteneurs', 'Données', 'Intégration', 'Sécurité et supervision']
+        : ['Containers', 'Data', 'Integration', 'Security and monitoring'];
+    for (const name of topics) {
+      await expect(
+        page.getByRole('button', { name, exact: true }),
+      ).toHaveAttribute('aria-expanded', 'false');
+    }
+    const last = page.getByRole('button', { name: topics[3], exact: true });
+    const lastBottom = await last.evaluate(
+      (element) => element.getBoundingClientRect().bottom,
+    );
+    const actions = [
+      page.getByRole('button', {
+        name: locale === 'fr' ? 'Examen blanc' : 'Mock exam',
+        exact: true,
+      }),
+      page.getByRole('button', {
+        name: locale === 'fr' ? 'Examen blanc complet' : 'Full mock exam',
+        exact: true,
+      }),
+      page.getByRole('button', {
+        name: locale === 'fr' ? 'Révisions' : 'Reviews',
+        exact: true,
+      }),
+      page.getByRole('button', {
+        name:
+          locale === 'fr'
+            ? 'Télécharger le cours en français'
+            : 'Download the course in English',
+        exact: true,
+      }),
+      page.getByRole('textbox', {
+        name: locale === 'fr' ? 'Heure du rappel HH:MM' : 'Reminder time HH:MM',
+        exact: true,
+      }),
+      page.getByRole('button', {
+        name: locale === 'fr' ? 'Équiper Neutre' : 'Equip Neutral',
+        exact: true,
+      }),
+      page.getByText(locale === 'fr' ? 'Total : 0 XP' : 'Total: 0 XP', {
+        exact: true,
+      }),
+      page.getByText(
+        locale === 'fr' ? 'Objectif quotidien' : 'Daily study goal',
+        { exact: true },
+      ),
+      page.getByText(
+        locale === 'fr'
+          ? 'Indication de maîtrise, sans valeur de certification.'
+          : 'Indicative mastery, not a certification.',
+        { exact: true },
+      ),
+    ];
+    for (const action of actions) {
+      await expect(action).toBeVisible();
+      expect(
+        await action.evaluate((element) => element.getBoundingClientRect().top),
+      ).toBeGreaterThan(lastBottom);
+    }
+  });
+}
+
 test('carte ouvre page parcours et retour dans même onglet', async ({
   page,
   context,

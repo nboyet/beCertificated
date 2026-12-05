@@ -53,14 +53,6 @@ export function CourseCard({
               : t.publishedAccess}
           </Text>
         </View>
-        {!downloads && (
-          <CourseSaveButton
-            saving={saving}
-            loading={loading}
-            courseSaved={courseSaved}
-            save={save}
-          />
-        )}
       </View>
       {!loading &&
         !downloads &&
@@ -189,6 +181,16 @@ export function CourseCard({
               </View>
             );
           })}
+      {!downloads && (
+        <View className="py-[20px]">
+          <CourseSaveButton
+            saving={saving}
+            loading={loading}
+            courseSaved={courseSaved}
+            save={save}
+          />
+        </View>
+      )}
     </Card>
   );
 }

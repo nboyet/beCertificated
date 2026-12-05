@@ -153,6 +153,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
           className={cn(
             'w-[100%] max-w-[1120px] px-[24px] pt-[92px]',
             compact && 'px-[18px] pt-[80px]',
+            coursePage && !downloads && 'max-w-[960px] pt-[24px]',
           )}
         >
           <View
@@ -211,7 +212,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
           {!downloads && !coursePage && (
             <CourseHero compact={compact} open={() => showCourse(true)} />
           )}
-          {!downloads && (
+          {!downloads && !coursePage && (
             <Pressable
               accessibilityRole="button"
               onPress={() => setReviewPage(true)}
@@ -222,7 +223,6 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
           )}
           {coursePage && !downloads && (
             <View className="gap-[12px] mb-[20px]">
-              {!result && <StudyGoals />}
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={t.back}
@@ -239,18 +239,6 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                       rows.length,
                     )}
                   </Text>
-                  {progress.xp && !result && <LearningXp xp={progress.xp} />}
-                  {progress.mastery && !result && (
-                    <CourseMastery mastery={progress.mastery} />
-                  )}
-                  {progress.profile && !result && (
-                    <ProfileColors
-                      profile={progress.profile}
-                      saving={progress.colorSaving}
-                      error={progress.colorError}
-                      equip={progress.equipColor}
-                    />
-                  )}
                   <View
                     accessible
                     accessibilityRole="progressbar"
@@ -290,48 +278,28 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                   {t.progressLoading}
                 </Text>
               )}
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t.shortExam}
-                accessibilityHint={t.shortExamHint}
-                onPress={() => setExamPage('short')}
-                className="min-h-[44px] justify-center items-center rounded-[9px] border border-[#08766F] bg-secondary px-[16px] py-[12px]"
-              >
-                <Text className="text-[#08766F] font-bold">
-                  {t.shortExamButton}
-                </Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t.fullExam}
-                accessibilityHint={t.fullExamHint}
-                onPress={() => setExamPage('full')}
-                className="min-h-[44px] justify-center items-center rounded-[9px] border border-[#08766F] bg-secondary px-[16px] py-[12px]"
-              >
-                <Text className="text-[#08766F] font-bold">
-                  {t.fullExamButton}
-                </Text>
-              </Pressable>
             </View>
           )}
           {(downloads || coursePage) && (
             <>
-              <View className="flex-row items-center gap-[14px] mb-[20px]">
-                <View className="flex-1">
-                  <Text className="text-[10px] tracking-[1.8px] font-extrabold text-[#08766F] mb-[10px]">
-                    {downloads ? t.offlineBadge : t.courseBadge}
-                  </Text>
-                  <Text
-                    accessibilityRole="header"
-                    className="text-[24px] tracking-[-0.6px] font-bold text-foreground"
-                  >
-                    AI-200 · Azure
+              {downloads && (
+                <View className="flex-row items-center gap-[14px] mb-[20px]">
+                  <View className="flex-1">
+                    <Text className="text-[10px] tracking-[1.8px] font-extrabold text-[#08766F] mb-[10px]">
+                      {t.offlineBadge}
+                    </Text>
+                    <Text
+                      accessibilityRole="header"
+                      className="text-[24px] tracking-[-0.6px] font-bold text-foreground"
+                    >
+                      AI-200 · Azure
+                    </Text>
+                  </View>
+                  <Text className="text-[#53654F] border-[#D7DFCD] border-[1px] rounded-[8px] p-[10px] text-[11px] font-bold">
+                    AI-200
                   </Text>
                 </View>
-                <Text className="text-[#53654F] border-[#D7DFCD] border-[1px] rounded-[8px] p-[10px] text-[11px] font-bold">
-                  AI-200
-                </Text>
-              </View>
+              )}
               <CourseCard
                 downloads={downloads}
                 progressAvailable={progress.completed !== null}
@@ -352,6 +320,54 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                 open={open}
                 remove={remove}
               />
+              {coursePage && !downloads && (
+                <View className="gap-[12px] mt-[24px]">
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t.shortExam}
+                    accessibilityHint={t.shortExamHint}
+                    onPress={() => setExamPage('short')}
+                    className="min-h-[44px] justify-center items-center rounded-[9px] border border-[#08766F] bg-secondary px-[16px] py-[12px]"
+                  >
+                    <Text className="text-[#08766F] font-bold">
+                      {t.shortExamButton}
+                    </Text>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t.fullExam}
+                    accessibilityHint={t.fullExamHint}
+                    onPress={() => setExamPage('full')}
+                    className="min-h-[44px] justify-center items-center rounded-[9px] border border-[#08766F] bg-secondary px-[16px] py-[12px]"
+                  >
+                    <Text className="text-[#08766F] font-bold">
+                      {t.fullExamButton}
+                    </Text>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => setReviewPage(true)}
+                    className="min-h-[44px] justify-center"
+                  >
+                    <Text className="text-[#08766F] font-bold">
+                      {t.reviewTitle}
+                    </Text>
+                  </Pressable>
+                  {!result && <StudyGoals />}
+                  {progress.xp && !result && <LearningXp xp={progress.xp} />}
+                  {progress.mastery && !result && (
+                    <CourseMastery mastery={progress.mastery} />
+                  )}
+                  {progress.profile && !result && (
+                    <ProfileColors
+                      profile={progress.profile}
+                      saving={progress.colorSaving}
+                      error={progress.colorError}
+                      equip={progress.equipColor}
+                    />
+                  )}
+                </View>
+              )}
             </>
           )}
           {result && (
