@@ -16,6 +16,7 @@ import {
 import type { OpenDownloadedLessonResult } from '@/application/learning/open-downloaded-lesson.use-case';
 import type { LessonProgressStore } from '@/application/learning/record-lesson-completion.use-case';
 import { LessonPractice } from './lesson-practice';
+import { PgvectorPractice } from './pgvector-practice';
 import { KqlPractice } from './kql-practice';
 import { LessonQuiz } from './lesson-quiz';
 import { LessonCompletion } from './lesson-completion';
@@ -154,6 +155,13 @@ export function LessonReaderModal({
                   scroll.current?.scrollTo({ y: 0, animated: false })
                 }
                 onSavingChange={setSavingResult}
+              />
+            ) : result.status === 'opened' &&
+              practiceVisible &&
+              result.lesson.pgvectorPractice ? (
+              <PgvectorPractice
+                practice={result.lesson.pgvectorPractice}
+                onReturn={() => setPracticeVisible(false)}
               />
             ) : result.status === 'opened' &&
               practiceVisible &&
@@ -300,7 +308,9 @@ export function LessonReaderModal({
                       </View>
                     );
                   })}
-                {result.lesson.practice || result.lesson.kqlPractice ? (
+                {result.lesson.practice ||
+                result.lesson.kqlPractice ||
+                result.lesson.pgvectorPractice ? (
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={t.practice}
@@ -312,7 +322,8 @@ export function LessonReaderModal({
                     </Text>
                   </Pressable>
                 ) : result.lesson.id === previewLessonId ||
-                  result.lesson.id === 'kql-latence-erreurs' ? (
+                  result.lesson.id === 'kql-latence-erreurs' ||
+                  result.lesson.id === 'postgresql-rag-recherche-filtree' ? (
                   <Text>{t.practiceUpdateGuidance}</Text>
                 ) : null}
                 {result.lesson.id !== previewLessonId &&

@@ -1925,3 +1925,234 @@ test('KQL ancien téléchargement reste lisible après mise à jour refusée pui
     lesson: { version: '3', kqlPractice: { records: expect.any(Array) } },
   });
 });
+
+test.each(['fr', 'en'] as const)(
+  'pgvector %s classe les vecteurs téléchargés hors ligne avec et sans catégorie sans progression',
+  async (locale) => {
+    const {
+      previewDownloads,
+    } = require('../src/components/learning/lesson-preview');
+    const lesson = require(
+      `../public/courses/ai-200.${locale}.json`,
+    ).lessons.find(
+      (item: Lesson) => item.id === 'postgresql-rag-recherche-filtree',
+    );
+    expect(await previewDownloads.save(lesson)).toBe(true);
+    mockRecords.set('@beCertified/language/v1', locale);
+    const saved = await previewDownloads.read(lesson.id, locale);
+    if (saved.status !== 'complete') throw new Error('Missing saved lesson');
+    mockOnline = false;
+    const before = [...mockRecords];
+    await renderRouter({
+      index: () => (
+        <LessonReaderModal
+          result={{ status: 'opened', lesson: saved.lesson }}
+          closeReader={() => {}}
+          openSource={async () => {}}
+          sourceError={null}
+          progressStore={lessonProgressStore}
+        />
+      ),
+    });
+    await press(locale === 'fr' ? 'S’entraîner' : 'Practice');
+    await fireEvent.press(
+      screen.getByRole('radio', {
+        name: locale === 'fr' ? 'Sans filtre' : 'Without filter',
+      }),
+    );
+    expect(
+      screen.getByText(
+        `1. other — ${locale === 'fr' ? 'autre' : 'other'} — 0${locale === 'fr' ? ',' : '.'}000`,
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(
+        `2. eligible — support — 0${locale === 'fr' ? ',' : '.'}200`,
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(
+        `3. distant — support — 1${locale === 'fr' ? ',' : '.'}000`,
+      ),
+    ).toBeTruthy();
+    await fireEvent.press(
+      screen.getByRole('radio', {
+        name: locale === 'fr' ? 'Catégorie : support' : 'Category: support',
+      }),
+    );
+    expect(
+      screen.getByText(
+        `1. eligible — support — 0${locale === 'fr' ? ',' : '.'}200`,
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(
+        `2. distant — support — 1${locale === 'fr' ? ',' : '.'}000`,
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.queryByText(
+        `1. other — ${locale === 'fr' ? 'autre' : 'other'} — 0${locale === 'fr' ? ',' : '.'}000`,
+      ),
+    ).toBeNull();
+    expect([...mockRecords]).toEqual(before);
+  },
+);
+
+test.each([
+  undefined,
+  { query: [1e-200, 0] },
+  { query: [1e200, 0] },
+  { query: [0, 0] },
+  {
+    records: [
+      { id: 'same', category: 'other', vector: [1, 0] },
+      { id: 'same', category: 'support', vector: [0, 1] },
+    ],
+  },
+  { records: [{ id: 'other', category: 'other', vector: [1, 0] }] },
+])(
+  'pgvector refuse exercice invalide sans remplacer copie sauvegardée %j',
+  async (damage) => {
+    const {
+      previewDownloads,
+    } = require('../src/components/learning/lesson-preview');
+    const lesson = require('../public/courses/ai-200.fr.json').lessons.find(
+      (item: Lesson) => item.id === 'postgresql-rag-recherche-filtree',
+    );
+    expect(await previewDownloads.save(lesson)).toBe(true);
+    expect(
+      await previewDownloads.save({
+        ...lesson,
+        pgvectorPractice:
+          damage === undefined
+            ? undefined
+            : { ...lesson.pgvectorPractice, ...damage },
+      }),
+    ).toBe(false);
+    expect(await previewDownloads.read(lesson.id, 'fr')).toMatchObject({
+      status: 'complete',
+      lesson,
+    });
+  },
+);
+
+test('pgvector mise à jour du cours refusée conserve ancienne copie puis réessai fournit exercice hors ligne', async () => {
+  seedRemainingDownloads();
+  const publication = require('../public/courses/ai-200.fr.json');
+  const lesson = publication.lessons.find(
+    (item: Lesson) => item.id === 'postgresql-rag-recherche-filtree',
+  );
+  const previous = { ...lesson, version: '2' };
+  delete previous.pgvectorPractice;
+  const key = `@beCertified/course-download/v1/${lesson.id}/fr`;
+  mockRecords.set(key, JSON.stringify(previous));
+  mockRecords.set(
+    '@beCertified/course-download/v1/acr-images-tags/fr',
+    JSON.stringify(publication.lessons[0]),
+  );
+  const label =
+    'Construire une récupération RAG filtrée avec PostgreSQL, FR, disponible hors ligne';
+  mockOnline = true;
+  mockWriteFails = true;
+  await openRoute();
+  await press(
+    'Cours disponible hors ligne. Mettre à jour le cours en français',
+  );
+  await screen.findByText(
+    'Téléchargement interrompu. Les leçons enregistrées sont conservées. Réessayez pour terminer.',
+  );
+  await cleanup();
+  mockOnline = false;
+  await openRoute('/explore');
+  await press(label);
+  expect(
+    await screen.findByText(`Version 2 · Vérifié le ${previous.verifiedOn}`),
+  ).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'S’entraîner' })).toBeNull();
+  expect(JSON.parse(mockRecords.get(key)!)).toEqual(previous);
+  await cleanup();
+  mockOnline = true;
+  mockWriteFails = false;
+  await openRoute();
+  await press(
+    'Cours disponible hors ligne. Mettre à jour le cours en français',
+  );
+  await waitFor(() =>
+    expect(JSON.parse(mockRecords.get(key)!).version).toBe('3'),
+  );
+  await cleanup();
+  mockOnline = false;
+  await openRoute('/explore');
+  await press(label);
+  expect(
+    await screen.findByText(`Version 3 · Vérifié le ${lesson.verifiedOn}`),
+  ).toBeTruthy();
+  await press('S’entraîner');
+  await fireEvent.press(
+    screen.getByRole('radio', { name: 'Catégorie : support' }),
+  );
+  expect(screen.getByText('1. eligible — support — 0,200')).toBeTruthy();
+});
+
+test.each(['fr', 'en'] as const)(
+  'pgvector %s ancienne application garde copie courante sans champ inconnu lisible hors ligne',
+  async (locale) => {
+    const {
+      previewDownloads,
+    } = require('../src/components/learning/lesson-preview');
+    const legacy = {
+      ...require(`../public/courses/ai-200.${locale}.json`).lessons.find(
+        (item: Lesson) => item.id === 'postgresql-rag-recherche-filtree',
+      ),
+    };
+    delete legacy.pgvectorPractice;
+    mockRecords.set(
+      `@beCertified/course-download/v1/${legacy.id}/${locale}`,
+      JSON.stringify(legacy),
+    );
+    mockRecords.set('@beCertified/language/v1', locale);
+    mockRecords.set(
+      `@beCertified/lesson-progress/v1/${legacy.id}`,
+      'completed',
+    );
+    mockOnline = false;
+    const saved = await previewDownloads.read(legacy.id, locale);
+    expect(saved).toMatchObject({
+      status: 'complete',
+      lesson: { version: locale === 'fr' ? '3' : '2' },
+    });
+    if (saved.status !== 'complete') throw new Error('Missing saved lesson');
+    const before = [...mockRecords];
+    await renderRouter({
+      index: () => (
+        <LessonReaderModal
+          result={{ status: 'opened', lesson: saved.lesson }}
+          closeReader={() => {}}
+          openSource={async () => {}}
+          sourceError={null}
+          progressStore={lessonProgressStore}
+        />
+      ),
+    });
+    expect(
+      screen.queryByRole('button', {
+        name: locale === 'fr' ? 'S’entraîner' : 'Practice',
+      }),
+    ).toBeNull();
+    expect(
+      screen.getByText(
+        locale === 'fr' ? 'Comprendre' : /An Azure assistant answers employees/,
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(
+        locale === 'fr'
+          ? 'Mettez à jour le cours dans Leçons pour télécharger l’exercice.'
+          : 'Update the course in Lessons to download the practice exercise.',
+      ),
+    ).toBeTruthy();
+    expect(await lessonProgressStore.read(legacy.id)).toBe(true);
+    expect([...mockRecords]).toEqual(before);
+  },
+);

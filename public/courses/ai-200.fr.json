@@ -1274,7 +1274,7 @@
       "id": "postgresql-rag-recherche-filtree",
       "locale": "fr",
       "content": "ID : `postgresql-rag-recherche-filtree`\n\nUn assistant Azure répond aux salariés à partir de procédures internes. Une question française doit récupérer les passages du bon organisme, puis fournir au modèle des références vérifiables.\n\n## Comprendre\n\nLe RAG associe récupération et génération : produire l’embedding de la question, sélectionner des passages pertinents, construire un contexte borné, puis demander une réponse fondée sur ces passages. PostgreSQL conserve ensemble texte, vecteur et métadonnées. La similarité sémantique ne constitue jamais un contrôle d’accès. L’organisation autorisée vient de l’identité validée côté serveur ; la langue est un filtre fonctionnel distinct.\n\n## Exemple expliqué\n\nLa requête suivante combine les deux filtres avec la distance cosinus et limite le contexte à quatre passages. Les identifiants restent associés aux textes pour permettre les citations. `$3` contient un vecteur sérialisé compatible avec la dimension de la colonne et le modèle d’embeddings des documents. Le modèle génératif reçoit ensuite uniquement ces passages autorisés et doit pouvoir indiquer que les sources ne répondent pas suffisamment.\n\n## Décision pratique\n\nUn index approximatif et des filtres très sélectifs peuvent produire moins de résultats utiles que prévu. Vérifier le plan et le rappel sur ces cas, plutôt que retirer le filtre de sécurité. Une distance faible indique une proximité calculée ; elle ne valide ni la fraîcheur ni la vérité de la procédure.\n\n```sql\nSELECT id, texte, embedding <=> $3::vector AS distance\nFROM passages\nWHERE organisation_id = $1 AND langue = $2\nORDER BY embedding <=> $3::vector LIMIT 4;\n```",
-      "version": "2",
+      "version": "3",
       "verifiedOn": "2026-11-29",
       "sourceLinks": [
         "https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-use-pgvector",
@@ -1342,6 +1342,27 @@
             ],
             "correctOptionId": "option-3",
             "explanation": "Des filtres sélectifs et un index approximatif peuvent réduire le nombre de passages utiles. Il faut mesurer le plan et le rappel en conservant le filtre de sécurité, plutôt que divulguer d’autres documents ou inventer du contenu."
+          }
+        ]
+      },
+      "pgvectorPractice": {
+        "query": [1, 0],
+        "category": "support",
+        "records": [
+          {
+            "id": "other",
+            "category": "autre",
+            "vector": [1, 0]
+          },
+          {
+            "id": "eligible",
+            "category": "support",
+            "vector": [4, 3]
+          },
+          {
+            "id": "distant",
+            "category": "support",
+            "vector": [0, 1]
           }
         ]
       }

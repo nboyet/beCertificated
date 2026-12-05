@@ -1274,7 +1274,7 @@
       "id": "postgresql-rag-recherche-filtree",
       "locale": "en",
       "content": "ID: `postgresql-rag-recherche-filtree`\n\nAn Azure assistant answers employees using internal procedures. A French question must retrieve passages from the correct organization, then provide the model with verifiable references.\n\n## Understanding\n\nRAG combines retrieval and generation: produce the question embedding, select relevant passages, build bounded context, then request an answer grounded in those passages. PostgreSQL stores text, vectors and metadata together. Semantic similarity is never access control. The authorized organization comes from the identity validated on the server; language is a separate functional filter.\n\n## Worked example\n\nThe following query combines both filters with cosine distance and limits context to four passages. Identifiers stay associated with text to enable citations. `$3` contains a serialized vector compatible with the column dimension and the documents' embedding model. The generative model then receives only these authorized passages and must be able to state that the sources do not sufficiently answer the question.\n\n## Practical decision\n\nAn approximate index and very selective filters can produce fewer useful results than expected. Check the plan and recall for these cases instead of removing the security filter. A small distance indicates computed proximity; it validates neither the freshness nor the truth of the procedure.\n\n```sql\nSELECT id, texte, embedding <=> $3::vector AS distance\nFROM passages\nWHERE organisation_id = $1 AND langue = $2\nORDER BY embedding <=> $3::vector LIMIT 4;\n```",
-      "version": "1",
+      "version": "2",
       "verifiedOn": "2026-11-29",
       "sourceLinks": [
         "https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-use-pgvector",
@@ -1342,6 +1342,27 @@
             ],
             "correctOptionId": "option-3",
             "explanation": "Measure the plan and recall while preserving security. This choice matches the behavior described in the lesson."
+          }
+        ]
+      },
+      "pgvectorPractice": {
+        "query": [1, 0],
+        "category": "support",
+        "records": [
+          {
+            "id": "other",
+            "category": "other",
+            "vector": [1, 0]
+          },
+          {
+            "id": "eligible",
+            "category": "support",
+            "vector": [4, 3]
+          },
+          {
+            "id": "distant",
+            "category": "support",
+            "vector": [0, 1]
           }
         ]
       }

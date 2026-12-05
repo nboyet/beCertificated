@@ -37,7 +37,7 @@ function approvedScreenshot(base64: string): boolean {
     'ff063f4c14bdcd49b93863ecd7fbfe37975e742db5720c1acdb0c24b5eae051c'
   );
 }
-function validLesson(value: unknown): Lesson | undefined {
+function validLesson(value: unknown, stored = false): Lesson | undefined {
   const parsed = lessonSchema.safeParse(value);
   if (!parsed.success) return undefined;
   const lesson = parsed.data;
@@ -67,6 +67,10 @@ function validLesson(value: unknown): Lesson | undefined {
     (lesson.locale === 'fr' || lesson.locale === 'en') &&
     lesson.content.trim().length > 0 &&
     (acr || predictableFences) &&
+    (stored ||
+      lesson.id !== 'postgresql-rag-recherche-filtree' ||
+      lesson.version !== (lesson.locale === 'fr' ? '3' : '2') ||
+      lesson.pgvectorPractice !== undefined) &&
     (lesson.id !== 'kql-latence-erreurs' ||
       lesson.version !== (lesson.locale === 'fr' ? '3' : '2') ||
       lesson.kqlPractice !== undefined) &&
@@ -137,7 +141,7 @@ export function createPreviewSource(): LessonSource {
         !Array.isArray(payload.lessons)
       )
         return undefined;
-      const lessons = payload.lessons.map(validLesson);
+      const lessons = payload.lessons.map((lesson) => validLesson(lesson));
       if (
         lessons.length !== unlockedIds.length ||
         !lessons.every((lesson): lesson is Lesson => lesson !== undefined) ||
@@ -174,7 +178,7 @@ export const previewDownloads: DownloadedLessonReader &
     const raw = await AsyncStorage.getItem(storageKey(id, locale));
     if (raw === null) return { status: LessonDownloadStatus.Missing };
     try {
-      const lesson = validLesson(JSON.parse(raw));
+      const lesson = validLesson(JSON.parse(raw), true);
       if (lesson && lesson.id === id && lesson.locale === locale) {
         return { status: LessonDownloadStatus.Complete, lesson };
       }

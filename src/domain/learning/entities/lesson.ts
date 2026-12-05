@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { lessonPracticeSchema } from './lesson-practice';
 import { lessonQuizSchema } from './lesson-quiz';
+import { pgvectorPracticeSchema } from './pgvector-practice';
 import { kqlPracticeSchema } from './kql-practice';
 
 export const lessonLocaleSchema = z.enum(['en', 'fr']);
@@ -16,6 +17,7 @@ export const lessonSchema = z
     quiz: lessonQuizSchema.optional(),
     practice: lessonPracticeSchema.optional(),
     kqlPractice: kqlPracticeSchema.optional(),
+    pgvectorPractice: pgvectorPracticeSchema.optional(),
     screenshot: z
       .object({
         alt: z.string().trim().min(1),

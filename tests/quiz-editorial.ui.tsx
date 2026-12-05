@@ -86,9 +86,11 @@ test('la publication française fournit des raisons propres aux 80 corrections e
       await openDownloadedLesson(lesson.id, 'fr', previewDownloads),
     ).toEqual({ status: 'opened', lesson });
     expect(lesson.version).toBe(
-      ['app-configuration-parametres', 'kql-latence-erreurs'].includes(
-        lesson.id,
-      )
+      [
+        'app-configuration-parametres',
+        'kql-latence-erreurs',
+        'postgresql-rag-recherche-filtree',
+      ].includes(lesson.id)
         ? '3'
         : '2',
     );
