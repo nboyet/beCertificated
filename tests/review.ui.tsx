@@ -1,3 +1,7 @@
+import AppTabs from '../src/components/app-tabs.web';
+import Account from '../src/app/account';
+import { router } from 'expo-router';
+import { act } from 'expo-router/testing-library';
 import { beforeEach, expect, jest, test } from '@jest/globals';
 import { createLessonProgressStore } from '../src/infrastructure/learning/lesson-progress-store';
 import { recordLessonQuizResult } from '../src/application/learning/record-lesson-quiz-result.use-case';
@@ -203,7 +207,7 @@ test('réviser montre correction et lien leçon et permet réessai après échec
 
 test('accès aux révisions depuis les leçons et retour', async () => {
   await recordLessonQuizResult('lesson', quiz, ['no'], restart(), 'fr');
-  await renderRouter({ index: Lessons });
+  await renderRouter({ _layout: AppTabs, index: Lessons, account: Account });
   await fireEvent.press(
     await screen.findByRole('button', { name: 'Révisions' }),
   );
@@ -215,7 +219,7 @@ test('accès aux révisions depuis les leçons et retour', async () => {
 }, 20000);
 
 test('changement de langue pendant une simulation garde chaque réponse dans sa langue de lecture', async () => {
-  await renderRouter({ index: Lessons });
+  await renderRouter({ _layout: AppTabs, index: Lessons, account: Account });
   await fireEvent.press(
     await screen.findByRole('button', {
       name: 'Voir les leçons du cours AI-200',
@@ -231,8 +235,10 @@ test('changement de langue pendant une simulation garde chaque réponse dans sa 
   await fireEvent.press(
     screen.getByRole('radio', { name: ai200MockQuestions[0].options[0].label }),
   );
-  await fireEvent.press(screen.getByRole('button', { name: 'Langue' }));
+  await act(() => router.navigate('/account'));
+  await fireEvent.press(screen.getByRole('button', { name: /^Langue/ }));
   await fireEvent.press(screen.getByRole('button', { name: 'English' }));
+  await act(() => router.back());
   await screen.findByText(`Question 1 · ${ai200MockQuestionsEn[0].prompt}`);
   expect(
     screen.queryByText(`Question 1 · ${ai200MockQuestions[0].prompt}`),

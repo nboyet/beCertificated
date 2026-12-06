@@ -10,7 +10,29 @@ export function CourseMastery({ mastery }: { mastery: Mastery }) {
       <Text accessibilityLiveRegion="polite">
         {t.courseMastery(mastery.validated, mastery.total, mastery.percent)}
       </Text>
-      <Text>{t.masteryDisclaimer}</Text>
+      <View
+        accessibilityRole="progressbar"
+        accessibilityLabel={t.courseMastery(
+          mastery.validated,
+          mastery.total,
+          mastery.percent,
+        )}
+        accessibilityValue={{
+          min: 0,
+          max: mastery.total || 1,
+          now: mastery.validated,
+        }}
+        className="h-[8px] rounded-full bg-[#E1E9DD] overflow-hidden"
+      >
+        <View
+          style={{
+            width: `${mastery.percent ?? 0}%`,
+            height: '100%',
+            backgroundColor: '#08766F',
+          }}
+        />
+      </View>
+      <Text className="text-[12px] text-[#657270]">{t.masteryDisclaimer}</Text>
     </View>
   );
 }

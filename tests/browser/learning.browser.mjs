@@ -66,8 +66,10 @@ for (const locale of ['fr', 'en']) {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
     if (locale === 'en') {
-      await page.getByRole('button', { name: 'Langue', exact: true }).click();
+      await page.getByRole('tab', { name: 'Mon compte', exact: true }).click();
+      await page.getByRole('button', { name: /^Langue\b/ }).click();
       await page.getByRole('button', { name: 'English', exact: true }).click();
+      await page.getByRole('tab', { name: 'Lessons', exact: true }).click();
     }
     await page
       .getByRole('button', {
@@ -127,27 +129,6 @@ for (const locale of ['fr', 'en']) {
             : 'Download the course in English',
         exact: true,
       }),
-      page.getByRole('textbox', {
-        name: locale === 'fr' ? 'Heure du rappel HH:MM' : 'Reminder time HH:MM',
-        exact: true,
-      }),
-      page.getByRole('button', {
-        name: locale === 'fr' ? 'Équiper Neutre' : 'Equip Neutral',
-        exact: true,
-      }),
-      page.getByText(locale === 'fr' ? 'Total : 0 XP' : 'Total: 0 XP', {
-        exact: true,
-      }),
-      page.getByText(
-        locale === 'fr' ? 'Objectif quotidien' : 'Daily study goal',
-        { exact: true },
-      ),
-      page.getByText(
-        locale === 'fr'
-          ? 'Indication de maîtrise, sans valeur de certification.'
-          : 'Indicative mastery, not a certification.',
-        { exact: true },
-      ),
     ];
     for (const action of actions) {
       await expect(action).toBeVisible();
@@ -816,6 +797,32 @@ test('examen complet hors ligne reprend réponses et échéance après redémarr
   ).toBeVisible();
 });
 
+test('lecteur des téléchargements reste dans son onglet après Mon compte', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await openCourse(page);
+  await download(page).click();
+  await expect(updated(page)).toBeEnabled();
+  await page.getByRole('tab', { name: 'Téléchargements', exact: true }).click();
+  await lesson(page).click();
+  await expect(
+    page.getByRole('button', { name: 'Fermer la leçon', exact: true }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Mon compte', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Mon compte', exact: true }),
+  ).toBeVisible();
+  await page.getByRole('tab', { name: 'Leçons', exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: 'Fermer la leçon', exact: true }),
+  ).toHaveCount(0);
+  await page.getByRole('tab', { name: 'Téléchargements', exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: 'Fermer la leçon', exact: true }),
+  ).toBeVisible();
+});
+
 test('couleur équipée et preuve de maîtrise persistent après redémarrage sans contenu réseau', async ({
   session,
 }) => {
@@ -834,7 +841,23 @@ test('couleur équipée et preuve de maîtrise persistent après redémarrage sa
       ),
     publication.lessons[0].id,
   );
-  await openCourse(page);
+  await page.getByRole('tab', { name: 'Mon compte', exact: true }).click();
+  await page.getByRole('button', { name: '15 min', exact: true }).click();
+  await page
+    .getByRole('textbox', { name: 'Heure du rappel HH:MM', exact: true })
+    .fill('18:30');
+  await page
+    .getByRole('button', { name: 'Sauvegarder le rappel', exact: true })
+    .click();
+  await expect(page.getByRole('alert')).toHaveText(
+    'Notifications indisponibles ou refusées. Vous pouvez continuer à étudier.',
+  );
+  await page.evaluate(() =>
+    localStorage.setItem(
+      '@beCertified/study-reminder/v1',
+      JSON.stringify('18:30'),
+    ),
+  );
   await page.getByRole('button', { name: 'Équiper Doré', exact: true }).click();
   await expect(
     page.getByText('Couleur équipée : Doré', { exact: true }),
@@ -845,10 +868,16 @@ test('couleur équipée et preuve de maîtrise persistent après redémarrage sa
   );
   page = await session.context.newPage();
   await page.goto('/');
-  await openCourse(page);
+  await page.getByRole('tab', { name: 'Mon compte', exact: true }).click();
   await expect(
     page.getByText('Couleur équipée : Doré', { exact: true }),
   ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: '15 min ✓', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('textbox', { name: 'Heure du rappel HH:MM', exact: true }),
+  ).toHaveValue('18:30');
   await expect(
     page.getByText('Maîtrise : 1/28 quiz validés (4 %)', { exact: true }),
   ).toBeVisible();

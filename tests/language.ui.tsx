@@ -1,3 +1,4 @@
+import AppTabs from '../src/components/app-tabs.web';
 import { lessonProgressStore } from '../src/infrastructure/learning/lesson-progress-store';
 import { beforeEach, expect, jest, test } from '@jest/globals';
 import {
@@ -10,6 +11,8 @@ import {
 } from 'expo-router/testing-library';
 import Lessons from '../src/app/index';
 import Downloads from '../src/app/explore';
+import Account from '../src/app/account';
+import { router } from 'expo-router';
 import { Linking } from 'react-native';
 
 const mockRecords = new Map<string, string>();
@@ -38,9 +41,11 @@ beforeEach(() => {
   };
 });
 
-async function openRoute(path = '/') {
+let currentRoute: '/' | '/explore' | '/account' = '/';
+async function openRoute(path: '/' | '/explore' | '/account' = '/') {
+  currentRoute = path;
   await renderRouter(
-    { index: Lessons, explore: Downloads },
+    { _layout: AppTabs, index: Lessons, explore: Downloads, account: Account },
     { initialUrl: path },
   );
   await waitFor(() =>
@@ -51,18 +56,18 @@ async function openRoute(path = '/') {
 }
 
 async function selectLanguage(language: 'Français' | 'English') {
+  await act(() => router.navigate('/account'));
   await fireEvent.press(
     await screen.findByRole('button', { name: /langue|language/i }),
   );
   await fireEvent.press(screen.getByRole('button', { name: language }));
+  await act(() => router.navigate(currentRoute));
 }
 
 test('première ouverture sans préférence utilise le français', async () => {
   await openRoute();
   expect(screen.getByRole('header', { name: 'Leçons' })).toBeTruthy();
-  expect(screen.getByRole('button', { name: /langue/i })).toHaveTextContent(
-    /🇫🇷/,
-  );
+  expect(screen.queryByRole('button', { name: /langue/i })).toBeNull();
   expect(
     screen.getByRole('button', { name: 'Voir les leçons du cours AI-200' }),
   ).toBeTruthy();
@@ -134,14 +139,10 @@ test('le menu accessible affiche le drapeau et change immédiatement la langue d
   await openRoute();
   await selectLanguage('Français');
   expect(screen.getByRole('header', { name: 'Leçons' })).toBeTruthy();
-  expect(screen.getByRole('button', { name: /langue/i })).toHaveTextContent(
-    /🇫🇷/,
-  );
+  expect(screen.queryByRole('button', { name: /langue/i })).toBeNull();
   await selectLanguage('English');
   expect(screen.getByRole('header', { name: 'Lessons' })).toBeTruthy();
-  expect(screen.getByRole('button', { name: /language/i })).toHaveTextContent(
-    /🇬🇧/,
-  );
+  expect(screen.queryByRole('button', { name: /language/i })).toBeNull();
   await selectLanguage('Français');
   expect(screen.getByRole('header', { name: 'Leçons' })).toBeTruthy();
 });
@@ -152,9 +153,7 @@ test('le choix anglais reste disponible hors ligne après remontage et navigatio
   await cleanup();
   await openRoute('/explore');
   expect(await screen.findByRole('header', { name: 'Downloads' })).toBeTruthy();
-  expect(screen.getByRole('button', { name: /language/i })).toHaveTextContent(
-    /🇬🇧/,
-  );
+  expect(screen.queryByRole('button', { name: /language/i })).toBeNull();
 });
 
 test('changer de langue conserve les téléchargements et la progression puis retrouve la leçon française hors ligne', async () => {
@@ -198,8 +197,9 @@ test('une leçon française téléchargée ne se présente pas comme une traduct
 });
 
 async function pressLanguageButton() {
+  await act(() => router.navigate('/account'));
   await fireEvent.press(
-    screen.getAllByRole('button', { name: /^(langue|language)$/i }).at(-1)!,
+    screen.getAllByRole('button', { name: /^(langue|language)/i }).at(-1)!,
   );
 }
 
@@ -208,6 +208,7 @@ async function changeReaderLanguage(language: 'Français' | 'English') {
   await fireEvent.press(
     screen.getAllByRole('button', { name: language }).at(-1)!,
   );
+  await act(() => router.navigate(currentRoute));
 }
 
 test('le dernier choix de langue reste sélectionné après une écriture antérieure retardée et un redémarrage', async () => {
@@ -225,6 +226,7 @@ test('le dernier choix de langue reste sélectionné après une écriture antér
   await act(async () => {
     release();
   });
+  await act(() => router.navigate(currentRoute));
   await waitFor(() =>
     expect(screen.getByRole('header', { name: 'Leçons' })).toBeTruthy(),
   );

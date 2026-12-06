@@ -50,21 +50,25 @@ export function useLanguage() {
   }
   return { locale: selected, t: selected === 'en' ? en : fr, select };
 }
-export function LanguageSelector({ disabled = false }: { disabled?: boolean }) {
+export function LanguageSelector() {
   const { locale, select } = useLanguage();
   const [expanded, setExpanded] = useState(false);
   const [failed, setFailed] = useState(false);
   return (
-    <View className="px-[24px] pt-[12px] gap-[8px]">
+    <View className="gap-[8px]">
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={locale === 'fr' ? 'Langue' : 'Language'}
-        disabled={disabled}
-        accessibilityState={{ expanded, disabled }}
+        accessibilityLabel={
+          locale === 'fr' ? 'Langue · Français' : 'Language · English'
+        }
+        accessibilityState={{ expanded }}
         aria-expanded={expanded}
         onPress={() => setExpanded(!expanded)}
-        className="min-h-[44px] justify-center"
+        className="min-h-[44px] flex-row items-center justify-between gap-[12px]"
       >
+        <Text className="font-bold">
+          {locale === 'fr' ? 'Langue' : 'Language'}
+        </Text>
         <Text>{locale === 'fr' ? '🇫🇷 Français' : '🇬🇧 English'} ⌄</Text>
       </Pressable>
       {expanded && (
@@ -74,8 +78,7 @@ export function LanguageSelector({ disabled = false }: { disabled?: boolean }) {
               key={language}
               accessibilityRole="button"
               accessibilityLabel={language === 'fr' ? 'Français' : 'English'}
-              disabled={disabled}
-              accessibilityState={{ selected: locale === language, disabled }}
+              accessibilityState={{ selected: locale === language }}
               onPress={() => {
                 setFailed(false);
                 void select(language)

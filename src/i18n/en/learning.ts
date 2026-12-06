@@ -25,7 +25,7 @@ export const learning: LearningTranslations = {
     'Content unavailable offline in this language. Download the course.',
   lessons: 'Lessons',
   downloads: 'Downloads',
-  personalStudy: 'PERSONAL STUDY',
+  account: 'My account',
   courseJourney: 'Your AI-200 learning path',
   courseJourneyBadge: 'YOUR AI-200 LEARNING PATH',
   viewCourse: 'View AI-200 course lessons',

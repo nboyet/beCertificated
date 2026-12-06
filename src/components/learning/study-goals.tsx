@@ -12,7 +12,7 @@ import type {
   StudyGoal,
 } from '@/application/learning/record-study-time.use-case';
 
-export function StudyGoals() {
+export function StudyGoals({ active = true }: { active?: boolean }) {
   const { locale } = useLanguage();
   const en = locale === 'en';
   const [study, setStudy] = useState<ReturnType<typeof readStudy> | null>(null);
@@ -33,8 +33,8 @@ export function StudyGoals() {
     }
   }
   useEffect(() => {
-    void load();
-  }, []);
+    if (active) void load();
+  }, [active]);
   useEffect(() => {
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
@@ -124,8 +124,8 @@ export function StudyGoals() {
     }
   }
   return (
-    <View className="gap-[8px]">
-      <Text accessibilityRole="header">
+    <View className="gap-[12px]">
+      <Text accessibilityRole="header" className="font-bold text-[#183332]">
         {en ? 'Daily study goal' : 'Objectif quotidien'}
       </Text>
       <Text>
@@ -140,7 +140,7 @@ export function StudyGoals() {
             : 'Choisissez un objectif pour commencer le suivi du temps d’étude.'}
         </Text>
       )}
-      <View className="flex-row gap-[12px]">
+      <View className="flex-row gap-[6px] rounded-[12px] bg-[#EDF1E9] p-[4px]">
         {([5, 15, 30] as const).map((minutes) => (
           <Pressable
             key={minutes}
@@ -151,7 +151,11 @@ export function StudyGoals() {
             }}
             disabled={saving}
             onPress={() => void choose(minutes)}
-            className="min-h-[44px] justify-center"
+            className="flex-1 min-h-[44px] items-center justify-center rounded-[8px]"
+            style={{
+              backgroundColor:
+                study?.minutes === minutes ? '#D3E5D9' : 'transparent',
+            }}
           >
             <Text>
               {minutes} min{study?.minutes === minutes ? ' ✓' : ''}
@@ -159,48 +163,65 @@ export function StudyGoals() {
           </Pressable>
         ))}
       </View>
-      {study && (
+      {study && study.minutes !== null && (
         <Text accessibilityLiveRegion="polite">
           {Math.floor(study.milliseconds / 60_000)} / {study.minutes ?? '—'} min
           {study.reached ? ' · +20 XP ✓' : ''}
         </Text>
       )}
-      <Text>
-        {en
-          ? 'Optional daily reminder · local time HH:MM'
-          : 'Rappel quotidien facultatif · heure locale HH:MM'}
-      </Text>
-      <TextInput
-        accessibilityLabel={
-          en ? 'Reminder time HH:MM' : 'Heure du rappel HH:MM'
-        }
-        value={time}
-        onChangeText={setTime}
-        editable={!saving}
-        maxLength={5}
-        style={{ minHeight: 44, borderWidth: 1, padding: 8 }}
-      />
-      <Pressable
-        accessibilityRole="button"
-        disabled={saving}
-        onPress={() => void remind(time)}
-        className="min-h-[44px] justify-center"
-      >
-        <Text>{en ? 'Save reminder' : 'Sauvegarder le rappel'}</Text>
-      </Pressable>
-      {reminder && (
-        <>
-          <Text>{reminder}</Text>
+      <View className="border-t border-[#D8E1D8] pt-[20px] gap-[12px]">
+        <Text accessibilityRole="header" className="font-bold">
+          {en ? 'Reminders' : 'Rappels'}
+        </Text>
+        <Text>
+          {en
+            ? 'Optional daily reminder · local time HH:MM'
+            : 'Rappel quotidien facultatif · heure locale HH:MM'}
+        </Text>
+        <View className="flex-row flex-wrap items-center gap-[12px]">
+          <TextInput
+            accessibilityLabel={
+              en ? 'Reminder time HH:MM' : 'Heure du rappel HH:MM'
+            }
+            value={time}
+            onChangeText={setTime}
+            editable={!saving}
+            maxLength={5}
+            style={{
+              width: 90,
+              flexGrow: 0,
+              flexShrink: 0,
+              minHeight: 44,
+              borderWidth: 1,
+              borderColor: '#BCCDC3',
+              borderRadius: 8,
+              padding: 12,
+              color: '#183332',
+            }}
+          />
           <Pressable
             accessibilityRole="button"
             disabled={saving}
-            onPress={() => void remind(null)}
-            className="min-h-[44px] justify-center"
+            onPress={() => void remind(time)}
+            className="min-h-[44px] justify-center rounded-[8px] bg-[#D3E5D9] px-[12px]"
           >
-            <Text>{en ? 'Disable reminder' : 'Désactiver le rappel'}</Text>
+            <Text>{en ? 'Save reminder' : 'Sauvegarder le rappel'}</Text>
           </Pressable>
-        </>
-      )}
+        </View>
+        {reminder && (
+          <>
+            <Text>{reminder}</Text>
+            <Pressable
+              accessibilityRole="button"
+              disabled={saving}
+              onPress={() => void remind(null)}
+              className="min-h-[44px] justify-center"
+            >
+              <Text>{en ? 'Disable reminder' : 'Désactiver le rappel'}</Text>
+            </Pressable>
+          </>
+        )}
+      </View>
       {message && <Text accessibilityRole="alert">{message}</Text>}
       {!study && (
         <Pressable

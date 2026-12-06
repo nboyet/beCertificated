@@ -115,6 +115,23 @@ Home retains course cards and later agreed daily shortcut. Course download remai
 
 Preserve discovery of existing study goals, reminders and profile colours through secondary course actions. Keep XP and mastery visible in a clearly secondary course area. Course placement is agreed and implemented in Phase 1 below; other relocations remain candidates. Home sketch adds no new indicators.
 
+## Mon compte — agreed navigation and scope, 2026-12-06
+
+This accepted increment supersedes earlier profile-control placements and the Phase 0 requirement to keep them below course themes. PRODUCT_RULES.md remains authoritative. The learner approved the journey and observable examples before implementation.
+
+- **Journey.** Remove « ÉTUDE PERSONNELLE ». Keep Leçons / Lessons, Téléchargements / Downloads and Mon compte / My account tabs. Mon compte represents the local learner profile without authentication.
+- **Content.** Move language, daily goal/reminder, XP, mastery and profile colours into Mon compte. Retain immediate XP gain feedback after a successful activity save. Keep lesson progress, XP and mastery distinct and preserve reward rules.
+- **Approved examples.** Reach all three destinations in FR/EN. Find relocated controls in Mon compte and remove them from former locations. Restore saved settings and progress after offline restart. Retain immediate XP gain feedback. Agreed application/UI examples run RED before implementation.
+- **Preserved contracts.** Read failures expose retry without fabricated progress. Failed writes preserve saved state. Successful retries avoid duplicate gains. Existing lesson, download, quiz and course regressions remain relevant. Refreshing stale progress on return follows those contracts.
+
+Retain Expo, system typography and warm greens. Compose a study ledger around a prominent XP number and next milestone bar. Give AI-200 mastery a separate percentage, saved-validation ratio and bar. Place quiet settings rows below with existing 5/15/30-minute choices, reminder status/time, language and labelled profile colours. Stack on mobile and align progress alongside settings on desktop. Keep still reading surfaces and restrained press feedback.
+
+Browser regression passed 16/16 examples in 43.152 s total, with 34.828 s summed test bodies and approximately 8.324 s setup/runner by difference. Coverage includes 320/390px FR/EN navigation, course geometry, retained Downloads reader across account/tab navigation and restored goal, stored reminder, colour and mastery with content requests blocked after browser-profile restart. Web reminder scheduling remains unavailable under the existing adapter. Its denial is checked and a valid stored reminder is seeded to verify restoration, without claiming native scheduling acceptance.
+
+Two production visual passes checked FR/EN account views at 390×844 and 1440×844 with 200 saved XP and one saved validation. The final pass confirms contained mobile settings, distinct XP/mastery hierarchy, readable controls and visible keyboard focus under reduced motion. No horizontal overflow, page errors, contrast violations or serious/critical axe findings remained. Axe still reports a moderate region finding for the tablist outside a landmark. Captures are `/tmp/becertified-account-{fr,en}-{390,1440}.png`, with `-settings.png` and `-focus.png` variants. Detailed results are `/tmp/becertified-account-qa.json`.
+
+Next comes learner feedback on this increment. Native reminder scheduling, physical-device behavior and deployment remain unverified. Physical-device checks remain the learner’s work.
+
 ## Phased deliverables
 
 | Phase | Priority and deliverable | Exit evidence |

@@ -41,7 +41,14 @@ export function ProfileColors({
                 busy: saving,
               }}
               onPress={() => void equip(color)}
-              className="min-h-[44px] justify-center rounded-[8px] border border-border px-[12px]"
+              className="min-h-[44px] justify-center rounded-[8px] border px-[12px]"
+              style={{
+                borderColor:
+                  profile.selected === color ? colors[color] : '#D8E1D8',
+                backgroundColor:
+                  profile.selected === color ? '#EDF1E9' : 'transparent',
+                opacity: unlocked ? 1 : 0.6,
+              }}
             >
               <Text>
                 {t.profileColorNames[color]}

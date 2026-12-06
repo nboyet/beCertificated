@@ -1,4 +1,3 @@
-import { LanguageSelector } from '@/i18n/language';
 import { ai200FullMockQuestionsEn } from '@/infrastructure/learning/ai-200-full-mock.en';
 import { ai200MockQuestionsEn } from '@/infrastructure/learning/ai-200-mock.en';
 import { useLanguage } from '@/i18n/language';
@@ -22,9 +21,6 @@ import { CourseHero } from './course-hero';
 import { CourseCard } from './course-card';
 import { LessonReaderModal } from './lesson-reader-modal';
 import { useCourseProgress } from './use-course-progress';
-import { LearningXp } from './learning-xp';
-import { CourseMastery } from './course-mastery';
-import { ProfileColors } from './profile-colors';
 import { lessonProgressStore } from '@/infrastructure/learning/lesson-progress-store';
 import {
   fullMockExamStore,
@@ -33,7 +29,6 @@ import {
 import { ai200FullMockQuestions } from '@/infrastructure/learning/ai-200-full-mock';
 import { ai200MockQuestions } from '@/infrastructure/learning/ai-200-mock';
 import { MockExam } from './mock-exam';
-import { StudyGoals } from './study-goals';
 import { DailyStudy } from './daily-study';
 import { QuestionReviews } from './question-reviews';
 
@@ -96,7 +91,6 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
         className="flex-1 bg-background"
         edges={['top', 'left', 'right']}
       >
-        <LanguageSelector />
         <QuestionReviews
           key={locale}
           store={lessonProgressStore}
@@ -118,7 +112,6 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
         className="flex-1 bg-background"
         edges={['top', 'left', 'right']}
       >
-        <LanguageSelector />
         <MockExam
           store={examPage === 'full' ? fullMockExamStore : mockExamStore}
           key={locale}
@@ -144,7 +137,6 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
       className="flex-1 bg-background"
       edges={['top', 'left', 'right']}
     >
-      <LanguageSelector />
       <ScrollView
         ref={scroll}
         contentContainerClassName="items-center pb-[120px]"
@@ -166,11 +158,6 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
               be<RNText className="text-[#087D74]">Certified</RNText>
               <RNText className="text-[#EE764F]">.</RNText>
             </Text>
-            <View className="bg-[#E9EBDD] rounded-[6px] p-[8px]">
-              <Text className="text-[#4D594C] text-[10px] font-bold tracking-[1.2px]">
-                {t.personalStudy}
-              </Text>
-            </View>
           </View>
           <View
             className={cn(
@@ -353,19 +340,6 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                       {t.reviewTitle}
                     </Text>
                   </Pressable>
-                  {!result && <StudyGoals />}
-                  {progress.xp && !result && <LearningXp xp={progress.xp} />}
-                  {progress.mastery && !result && (
-                    <CourseMastery mastery={progress.mastery} />
-                  )}
-                  {progress.profile && !result && (
-                    <ProfileColors
-                      profile={progress.profile}
-                      saving={progress.colorSaving}
-                      error={progress.colorError}
-                      equip={progress.equipColor}
-                    />
-                  )}
                 </View>
               )}
             </>

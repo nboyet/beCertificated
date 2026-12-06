@@ -1,4 +1,5 @@
-import { LanguageSelector, useLanguage } from '@/i18n/language';
+import { router, useIsFocused } from 'expo-router';
+import { useLanguage } from '@/i18n/language';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Fonts } from '@/constants/theme';
 import { Text } from '@/components/ui/text';
@@ -42,6 +43,7 @@ export function LessonReaderModal({
   progressStore: LessonProgressStore;
 }) {
   const { t, locale } = useLanguage();
+  const isFocused = useIsFocused();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const heading = useRef<ComponentRef<typeof RNText>>(null);
   const [sourcesExpanded, setSourcesExpanded] = useState(false);
@@ -78,7 +80,7 @@ export function LessonReaderModal({
     <Modal
       transparent
       animationType="fade"
-      visible
+      visible={isFocused}
       onRequestClose={() => {
         if (!savingResult) closeReader();
       }}
@@ -88,7 +90,14 @@ export function LessonReaderModal({
           className="bg-[#EDF3E6] rounded-[18px] p-[24px] w-[100%] max-w-[760px] max-h-[90%] gap-[12px]"
           accessibilityViewIsModal
         >
-          <LanguageSelector disabled={savingResult} />
+          <Pressable
+            accessibilityRole="button"
+            disabled={savingResult}
+            onPress={() => router.navigate('/account')}
+            className="min-h-[44px] justify-center"
+          >
+            <Text>{t.account}</Text>
+          </Pressable>
           {studyError && (
             <Text accessibilityRole="alert">
               {locale === 'en'

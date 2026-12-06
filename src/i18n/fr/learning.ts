@@ -26,7 +26,7 @@ export const learning = {
     'Contenu indisponible hors ligne dans cette langue. Téléchargez le cours.',
   lessons: 'Leçons',
   downloads: 'Téléchargements',
-  personalStudy: 'ÉTUDE PERSONNELLE',
+  account: 'Mon compte',
   courseJourney: 'Votre parcours AI-200',
   courseJourneyBadge: 'VOTRE PARCOURS AI-200',
   viewCourse: 'Voir les leçons du cours AI-200',

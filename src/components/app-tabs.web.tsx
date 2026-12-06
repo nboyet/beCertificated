@@ -8,6 +8,7 @@ import {
 } from 'expo-router/ui';
 import {
   Pressable,
+  Platform,
   StyleSheet,
   Text,
   View,
@@ -19,10 +20,11 @@ export default function AppTabs() {
   const { width } = useWindowDimensions();
   return (
     <Tabs style={{ flex: 1 }}>
+      {Platform.OS === 'web' && <title>beCertified</title>}
       <TabSlot style={{ flex: 1, marginTop: width <= 740 ? 78 : 0 }} />
       <TabList asChild>
-        <View style={styles.nav}>
-          <Text style={styles.brand}>
+        <View role="tablist" style={styles.nav}>
+          <Text className="hidden min-[381px]:flex" style={styles.brand}>
             bC<Text style={{ color: '#EF9A65' }}>.</Text>
           </Text>
           <TabTrigger name="lessons" href="/" asChild>
@@ -30,6 +32,9 @@ export default function AppTabs() {
           </TabTrigger>
           <TabTrigger name="downloads" href="/explore" asChild>
             <TabButton>{t.downloads}</TabButton>
+          </TabTrigger>
+          <TabTrigger name="account" href="/account" asChild>
+            <TabButton>{t.account}</TabButton>
           </TabTrigger>
         </View>
       </TabList>
@@ -80,15 +85,15 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     fontSize: 22,
     color: '#FFFCEB',
-    paddingHorizontal: 13,
+    paddingHorizontal: 7,
   },
   tab: {
     minHeight: 44,
-    paddingHorizontal: 20,
+    paddingHorizontal: 10,
     justifyContent: 'center',
     borderRadius: 11,
   },
   active: { backgroundColor: '#355B50' },
   inactive: { backgroundColor: 'transparent' },
-  label: { fontSize: 12, fontWeight: '600' },
+  label: { fontSize: 11, fontWeight: '600' },
 });

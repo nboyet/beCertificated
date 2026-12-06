@@ -12,6 +12,7 @@ import {
 } from 'expo-router/testing-library';
 import Lessons from '../src/app/index';
 import Downloads from '../src/app/explore';
+import Account from '../src/app/account';
 import { LessonReaderModal } from '../src/components/learning/lesson-reader-modal';
 import { lessonProgressStore } from '../src/infrastructure/learning/lesson-progress-store';
 
@@ -168,7 +169,7 @@ afterEach(() => {
 
 async function openRoute(path = '/') {
   await renderRouter(
-    { index: Lessons, explore: Downloads },
+    { index: Lessons, explore: Downloads, account: Account },
     { initialUrl: path },
   );
   await waitFor(() =>
@@ -645,19 +646,23 @@ test('premier quiz échoué hors ligne affiche XP après sauvegarde puis reprise
   mockProgressWriteFails = false;
   await press('Réessayer l’enregistrement du résultat');
   expect(await screen.findByText('+10 XP')).toBeTruthy();
-  expect(screen.getByText('Total : 10 XP')).toBeTruthy();
-  expect(screen.getByText('Prochain palier : 100 XP')).toBeTruthy();
+  expect(screen.queryByLabelText('Total : 10 XP')).toBeNull();
+  expect(screen.queryByText('Prochain palier : 100 XP')).toBeNull();
   await cleanup();
-  await openRoute();
-  await press('Voir les leçons du cours AI-200');
-  expect(await screen.findByText('Total : 10 XP')).toBeTruthy();
+  await openRoute('/account');
+  expect(await screen.findByLabelText('Total : 10 XP')).toBeTruthy();
   expect(screen.getByText('Prochain palier : 100 XP')).toBeTruthy();
+  await act(async () => router.navigate('/'));
+  await press('Voir les leçons du cours AI-200');
+  await press('Conteneurs');
   await press(saved);
   await openQuiz();
   await finishQuiz([false, false, false]);
   expect(await screen.findByText('Score : 0/3')).toBeTruthy();
   expect(screen.queryByText('+10 XP')).toBeNull();
-  expect(screen.getByText('Total : 10 XP')).toBeTruthy();
+  await press('Fermer la leçon');
+  await act(async () => router.navigate('/account'));
+  expect(await screen.findByLabelText('Total : 10 XP')).toBeTruthy();
 });
 
 test('dernière leçon validée affiche gain quiz et cours, progression existante préservée', async () => {
@@ -673,14 +678,17 @@ test('dernière leçon validée affiche gain quiz et cours, progression existant
   await openQuiz();
   await finishQuiz([true, true, true]);
   expect(await screen.findByText('+60 XP')).toBeTruthy();
-  expect(screen.getByText('Total : 60 XP')).toBeTruthy();
+  expect(screen.queryByLabelText('Total : 60 XP')).toBeNull();
   await press('Fermer la leçon');
   await press('Voir les leçons du cours AI-200');
   expect(
     await screen.findByText('Progression : 28/28 leçons terminées'),
   ).toBeTruthy();
-  expect(screen.getByText('Maîtrise : 1/28 quiz validés (4 %)')).toBeTruthy();
-  expect(screen.getByText('Total : 60 XP')).toBeTruthy();
+  await act(async () => router.navigate('/account'));
+  expect(
+    await screen.findByText('Maîtrise : 1/28 quiz validés (4 %)'),
+  ).toBeTruthy();
+  expect(screen.getByLabelText('Total : 60 XP')).toBeTruthy();
 });
 
 test('lecture ACR exige une nouvelle fin de contenu à chaque ouverture sans complétion manuelle', async () => {
@@ -1793,7 +1801,7 @@ test('maîtrise et profil hors ligne affichent preuves et conservent couleur cho
       validatedQuizzes: [publication.lessons[0].id],
     }),
   );
-  await openRoute();
+  await openRoute('/account');
   expect(
     await screen.findByText(
       `Maîtrise : 1/${total} quiz validés (${Math.round(100 / total)} %)`,
@@ -1806,9 +1814,9 @@ test('maîtrise et profil hors ligne affichent preuves et conservent couleur cho
   await press('Équiper Bleu');
   expect(await screen.findByText('Couleur équipée : Bleu')).toBeTruthy();
   await cleanup();
-  await openRoute();
+  await openRoute('/account');
   expect(await screen.findByText('Couleur équipée : Bleu')).toBeTruthy();
-  expect(screen.getByText('Total : 200 XP')).toBeTruthy();
+  expect(screen.getByLabelText('Total : 200 XP')).toBeTruthy();
 });
 
 test('échec équipement conserve couleur et permet réessai sans dépenser XP', async () => {
@@ -1820,7 +1828,7 @@ test('échec équipement conserve couleur et permet réessai sans dépenser XP',
       completedCourses: ['a', 'b'],
     }),
   );
-  await openRoute();
+  await openRoute('/account');
   await screen.findByText('Couleur équipée : Neutre');
   expect(
     screen.getByRole('button', { name: 'Équiper Doré' }).props
@@ -1835,7 +1843,7 @@ test('échec équipement conserve couleur et permet réessai sans dépenser XP',
   mockProgressWriteFails = false;
   await press('Équiper Bleu');
   expect(await screen.findByText('Couleur équipée : Bleu')).toBeTruthy();
-  expect(screen.getByText('Total : 100 XP')).toBeTruthy();
+  expect(screen.getByLabelText('Total : 100 XP')).toBeTruthy();
 });
 
 test('KQL téléchargé hors ligne calcule les comptes puis corrige le filtre sans toucher progression', async () => {
