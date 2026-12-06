@@ -340,8 +340,18 @@ test.each(['réseau', 'contenu', 'stockage'])(
     expect(
       screen.queryByRole('button', { name: /^Cours disponible/ }),
     ).toBeNull();
+    expect(
+      screen.queryByRole('progressbar', { name: 'Téléchargement du cours' }),
+    ).toBeNull();
     await press(unsaved);
-    expect(await screen.findByText('CONNEXION NÉCESSAIRE')).toBeTruthy();
+    if (failure === 'stockage') {
+      expect(
+        await screen.findByText('Identifiant : acr-images-tags'),
+      ).toBeTruthy();
+      expect(screen.queryByText('CONNEXION NÉCESSAIRE')).toBeNull();
+    } else {
+      expect(await screen.findByText('CONNEXION NÉCESSAIRE')).toBeTruthy();
+    }
     await press('Fermer la leçon');
     mockOnline = true;
     mockInvalidContent = false;

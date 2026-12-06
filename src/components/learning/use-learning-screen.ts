@@ -38,10 +38,18 @@ export function useLearningScreen(
   const [saved, setSaved] = useState<readonly Lesson[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState<{
+    saved: number;
+    total: number;
+  } | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
   const [storageError, setStorageError] = useState<string | null>(null);
   const currentLocale = useRef(locale);
+  const currentCourse = useRef(courseId);
   const languageVersion = useRef(0);
-  if (currentLocale.current !== locale) languageVersion.current++;
+  if (currentLocale.current !== locale || currentCourse.current !== courseId)
+    languageVersion.current++;
+  currentCourse.current = courseId;
   currentLocale.current = locale;
   const refreshVersion = useRef(0);
   const openVersion = useRef(0);
@@ -80,7 +88,18 @@ export function useLearningScreen(
     const version = ++openVersion.current;
     setSourceError(null);
     try {
-      const opened = await openDownloadedLesson(id, language, previewDownloads);
+      let opened = await openDownloadedLesson(id, language, previewDownloads);
+      if (opened.status === 'connection-required') {
+        try {
+          const lesson = await createPreviewSource(courseId).fetch(
+            id,
+            language,
+          );
+          if (lesson) opened = { status: 'opened', lesson };
+        } catch {
+          // Connection-required state also covers unavailable online content.
+        }
+      }
       if (version === openVersion.current) setResult(opened);
     } catch {
       if (version === openVersion.current) setStorageError(t.lessonReadError);
@@ -107,12 +126,34 @@ export function useLearningScreen(
     const language = languageVersion.current;
     savePending.current = true;
     setSaving(true);
+    setDownloadProgress({ saved: 0, total: ids.length });
+    setDownloadError(null);
     setStorageError(null);
+    let reason: string | undefined;
+    const source = createPreviewSource(courseId);
     try {
       const outcome = await saveCourseOffline(courseId, locale, {
         refresh: courseSaved,
+        onProgress: (progress) => {
+          if (language === languageVersion.current)
+            setDownloadProgress(progress);
+        },
         access: previewAccess,
-        source: createPreviewSource(courseId),
+        source: {
+          async fetch(id, language) {
+            try {
+              return await source.fetch(id, language);
+            } catch (error) {
+              reason =
+                error instanceof Error
+                  ? error.message
+                  : locale === 'fr'
+                    ? 'Connexion au contenu impossible.'
+                    : 'Cannot connect to course content.';
+              return undefined;
+            }
+          },
+        },
         downloads: previewDownloads,
       });
       await refresh();
@@ -120,15 +161,23 @@ export function useLearningScreen(
         language === languageVersion.current &&
         outcome.status === 'interrupted'
       ) {
-        setStorageError(t.downloadInterrupted);
+        setDownloadError(
+          reason ??
+            (locale === 'fr'
+              ? 'Enregistrement local impossible.'
+              : 'Cannot save lessons on this device.'),
+        );
       }
-    } catch {
+    } catch (error) {
       await refresh();
       if (language === languageVersion.current)
-        setStorageError(t.downloadInterrupted);
+        setDownloadError(
+          error instanceof Error ? error.message : t.downloadInterrupted,
+        );
     } finally {
       savePending.current = false;
       setSaving(false);
+      setDownloadProgress(null);
     }
   }
   const courseSaved =
@@ -164,8 +213,10 @@ export function useLearningScreen(
     setResult(null);
     setSourceError(null);
     setStorageError(null);
+    setDownloadError(null);
+    setDownloadProgress(null);
     if (activeLesson.current) void open(activeLesson.current, locale);
-  }, [locale]);
+  }, [locale, courseId]);
 
   async function openSource(link: string) {
     const language = languageVersion.current;
@@ -189,6 +240,8 @@ export function useLearningScreen(
     loading,
     saving,
     storageError,
+    downloadError,
+    downloadProgress,
     refresh,
     open,
     save,

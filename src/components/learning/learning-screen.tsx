@@ -64,6 +64,8 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
     loading,
     saving,
     storageError,
+    downloadError,
+    downloadProgress,
     refresh,
     open,
     save,
@@ -324,6 +326,8 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                 </View>
               )}
               <CourseCard
+                downloadError={downloadError}
+                downloadProgress={downloadProgress}
                 key={courseId}
                 lessons={courseLessons}
                 sections={claude ? claudeCourse.sections : undefined}

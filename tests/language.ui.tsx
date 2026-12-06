@@ -334,3 +334,21 @@ test('une source française retardée ne publie pas son erreur dans la leçon an
     Linking.openURL = originalOpen;
   }
 });
+
+test('erreur téléchargement disparaît après changement langue et diagnostic suit anglais', async () => {
+  process.env.EXPO_PUBLIC_CONTENT_ORIGIN = 'http://invalid.test';
+  await openRoute();
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Voir les leçons du cours AI-200' }),
+  );
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Télécharger le cours en français' }),
+  );
+  expect(await screen.findByText('Adresse du contenu invalide.')).toBeTruthy();
+  await selectLanguage('English');
+  expect(screen.queryByText('Adresse du contenu invalide.')).toBeNull();
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Download the course in English' }),
+  );
+  expect(await screen.findByText('Invalid content address.')).toBeTruthy();
+});

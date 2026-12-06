@@ -154,3 +154,33 @@ test.each([
     ).toEqual({ status: 'opened', lesson: french.lessons[0] });
   },
 );
+
+test('AI-200 interrompt une publication sans réponse après dix secondes sans écriture tardive', async () => {
+  jest.useFakeTimers();
+  try {
+    let finish!: (response: Response) => void;
+    globalThis.fetch = () =>
+      new Promise<Response>((resolve) => {
+        finish = resolve;
+      });
+    let outcome: unknown;
+    void download('fr').then((value) => {
+      outcome = value;
+    });
+    await jest.advanceTimersByTimeAsync(10_000);
+    expect(outcome).toEqual({ status: 'interrupted' });
+    expect(mockRecords.size).toBe(0);
+    finish(new Response(JSON.stringify(french)));
+    await jest.advanceTimersByTimeAsync(0);
+    expect(mockRecords.size).toBe(0);
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+test('adresse de contenu absente sur natif donne un diagnostic explicite', async () => {
+  delete process.env.EXPO_PUBLIC_CONTENT_ORIGIN;
+  await expect(
+    createPreviewSource().fetch(french.lessons[0].id, 'fr'),
+  ).rejects.toThrow('Adresse du contenu indisponible.');
+});

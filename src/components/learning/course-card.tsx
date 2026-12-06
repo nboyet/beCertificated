@@ -17,6 +17,8 @@ export function CourseCard({
   courseSaved,
   save,
   storageError,
+  downloadError,
+  downloadProgress,
   refresh,
   rows,
   open,
@@ -34,6 +36,8 @@ export function CourseCard({
   courseSaved: boolean;
   save: () => Promise<void>;
   storageError: string | null;
+  downloadError: string | null;
+  downloadProgress: { saved: number; total: number } | null;
   refresh: () => Promise<void>;
   rows: LessonRowData[];
   open: (id: string, language: LessonLocale) => Promise<void>;
@@ -195,6 +199,41 @@ export function CourseCard({
             courseSaved={courseSaved}
             save={save}
           />
+          {saving && downloadProgress && (
+            <View className="mt-3 gap-2">
+              <Text accessibilityLiveRegion="polite">
+                {downloadProgress.saved} / {downloadProgress.total}
+              </Text>
+              <View
+                accessible
+                accessibilityRole="progressbar"
+                accessibilityLabel={
+                  locale === 'fr'
+                    ? 'Téléchargement du cours'
+                    : 'Course download'
+                }
+                accessibilityValue={{
+                  min: 0,
+                  max: downloadProgress.total,
+                  now: downloadProgress.saved,
+                }}
+                className="h-2 overflow-hidden rounded-full bg-secondary"
+              >
+                <View
+                  className="h-full bg-primary"
+                  style={{
+                    width: `${downloadProgress.total ? (downloadProgress.saved / downloadProgress.total) * 100 : 0}%`,
+                  }}
+                />
+              </View>
+            </View>
+          )}
+          {!!downloadError && (
+            <View accessibilityLiveRegion="polite">
+              <Text accessibilityRole="alert">{t.downloadInterrupted}</Text>
+              <Text>{downloadError}</Text>
+            </View>
+          )}
         </View>
       )}
     </Card>

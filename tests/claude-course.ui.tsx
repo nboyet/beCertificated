@@ -1,6 +1,7 @@
 import { beforeEach, afterEach, expect, jest, test } from '@jest/globals';
 import {
   cleanup,
+  act,
   fireEvent,
   renderRouter,
   screen,
@@ -166,4 +167,113 @@ test('parcours Claude téléchargé explicitement reste lisible après redémarr
     500,
   );
   expect(await screen.findByRole('button', { name: 'Quiz' })).toBeTruthy();
+});
+
+test('lecture en ligne sans téléchargement et échec HTTP suivi de réessai', async () => {
+  mockOnline = true;
+  await renderRouter({ index: Lessons });
+  await fireEvent.press(
+    await screen.findByRole('button', {
+      name: 'Voir les leçons du cours Claude Certified Architect – Professional',
+    }),
+  );
+  await fireEvent.press(
+    await screen.findByRole('button', { name: 'Architecture de solutions' }),
+  );
+  const catalog = require('../src/infrastructure/learning/claude-architect-catalog.json');
+  await fireEvent.press(await screen.findByText(catalog[0].title));
+  await waitFor(() =>
+    expect(screen.getAllByText(catalog[0].title).length).toBeGreaterThan(1),
+  );
+  expect(screen.queryByText('CONNEXION NÉCESSAIRE')).toBeNull();
+  expect(
+    [...mockRecords.keys()].filter((key) => key.includes('course-download')),
+  ).toHaveLength(0);
+  expect(await lessonProgressStore.readXp()).toMatchObject({ total: 0 });
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Fermer la leçon' }),
+  );
+  globalThis.fetch = async () => ({ ok: false, status: 404 }) as Response;
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Télécharger le cours en français' }),
+  );
+  expect(await screen.findByText('HTTP 404')).toBeTruthy();
+  expect(
+    [...mockRecords.keys()].filter((key) => key.includes('course-download')),
+  ).toHaveLength(0);
+  globalThis.fetch = async () =>
+    ({
+      ok: true,
+      json: async () => require('../public/courses/claude-architect.fr.json'),
+    }) as Response;
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Télécharger le cours en français' }),
+  );
+  await waitFor(() =>
+    expect(
+      [...mockRecords.keys()].filter((key) => key.includes('course-download')),
+    ).toHaveLength(catalog.length),
+  );
+});
+
+test('progression du téléchargement visible pendant récupération puis masquée après succès', async () => {
+  await renderRouter({ index: Lessons });
+  await fireEvent.press(
+    await screen.findByRole('button', {
+      name: 'Voir les leçons du cours Claude Certified Architect – Professional',
+    }),
+  );
+  let finish!: (response: Response) => void;
+  globalThis.fetch = () =>
+    new Promise<Response>((resolve) => {
+      finish = resolve;
+    });
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Télécharger le cours en français' }),
+  );
+  expect(
+    await screen.findByRole('progressbar', { name: 'Téléchargement du cours' }),
+  ).toHaveProp('accessibilityValue', { min: 0, max: 39, now: 0 });
+  expect(screen.getByText('0 / 39')).toBeTruthy();
+  finish({
+    ok: true,
+    json: async () => require('../public/courses/claude-architect.fr.json'),
+  } as Response);
+  await waitFor(() =>
+    expect(
+      screen.queryByRole('progressbar', { name: 'Téléchargement du cours' }),
+    ).toBeNull(),
+  );
+  expect(
+    [...mockRecords.keys()].filter((key) => key.includes('course-download')),
+  ).toHaveLength(39);
+});
+
+test('échec Claude retardé reste absent après passage au cours AI-200', async () => {
+  await renderRouter({ index: Lessons });
+  await fireEvent.press(
+    await screen.findByRole('button', {
+      name: 'Voir les leçons du cours Claude Certified Architect – Professional',
+    }),
+  );
+  let reject!: (error: Error) => void;
+  globalThis.fetch = () =>
+    new Promise<Response>((_, fail) => {
+      reject = fail;
+    });
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Télécharger le cours en français' }),
+  );
+  expect(await screen.findByText('0 / 39')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Retour' }));
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Voir les leçons du cours AI-200' }),
+  );
+  expect(screen.queryByText('0 / 39')).toBeNull();
+  await act(async () => {
+    reject(new Error('Publication Claude indisponible'));
+  });
+  await waitFor(() => expect(screen.queryByText('Téléchargement…')).toBeNull());
+  expect(screen.queryByText('Publication Claude indisponible')).toBeNull();
+  expect(screen.queryByText(/Téléchargement interrompu/)).toBeNull();
 });

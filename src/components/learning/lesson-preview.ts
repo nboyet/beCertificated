@@ -138,6 +138,7 @@ export function createPreviewSource(courseId = previewCourseId): LessonSource {
   async function load(
     locale: LessonLocale,
   ): Promise<readonly Lesson[] | undefined> {
+    const message = (fr: string, en: string) => (locale === 'fr' ? fr : en);
     const configured = process.env.EXPO_PUBLIC_CONTENT_ORIGIN;
     const host = Constants.expoConfig?.hostUri;
     const origin =
@@ -147,38 +148,84 @@ export function createPreviewSource(courseId = previewCourseId): LessonSource {
         : __DEV__ && host
           ? `http://${host}`
           : undefined);
-    if (!origin) return undefined;
+    if (!origin)
+      throw new Error(
+        message(
+          'Adresse du contenu indisponible.',
+          'Content address unavailable.',
+        ),
+      );
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       if (configured && new URL(configured).protocol !== 'https:')
-        return undefined;
-      const response = await fetch(
-        new URL(
-          `courses/${courseId}.${locale}.json`,
-          `${origin.replace(/\/$/u, '')}/`,
-        ).href,
-      );
-      if (!response.ok) return undefined;
-      const payload: unknown = await response.json();
-      if (
-        !payload ||
-        typeof payload !== 'object' ||
-        !('lessons' in payload) ||
-        !Array.isArray(payload.lessons)
-      )
-        return undefined;
-      const lessons = payload.lessons.map((lesson) => validLesson(lesson));
-      if (
-        lessons.length !== ids.length ||
-        !lessons.every((lesson): lesson is Lesson => lesson !== undefined) ||
-        new Set(lessons.map((lesson) => lesson.id)).size !== ids.length ||
-        lessons.some(
-          (lesson) => lesson.locale !== locale || !ids.includes(lesson.id),
-        )
-      )
-        return undefined;
-      return lessons;
-    } catch {
-      return undefined;
+        throw new Error(
+          message('Adresse du contenu invalide.', 'Invalid content address.'),
+        );
+      return await Promise.race([
+        (async () => {
+          const response = await fetch(
+            new URL(
+              `courses/${courseId}.${locale}.json`,
+              `${origin.replace(/\/$/u, '')}/`,
+            ).href,
+            { signal: controller.signal },
+          );
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const payload: unknown = await response.json();
+          if (
+            !payload ||
+            typeof payload !== 'object' ||
+            !('lessons' in payload) ||
+            !Array.isArray(payload.lessons)
+          )
+            throw new Error(
+              message('Contenu du cours invalide.', 'Invalid course content.'),
+            );
+          const lessons = payload.lessons.map((lesson) => validLesson(lesson));
+          if (
+            lessons.length !== ids.length ||
+            !lessons.every(
+              (lesson): lesson is Lesson => lesson !== undefined,
+            ) ||
+            new Set(lessons.map((lesson) => lesson.id)).size !== ids.length ||
+            lessons.some(
+              (lesson) => lesson.locale !== locale || !ids.includes(lesson.id),
+            )
+          )
+            throw new Error(
+              message(
+                'Contenu du cours incompatible.',
+                'Incompatible course content.',
+              ),
+            );
+          return lessons;
+        })(),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => {
+            reject(
+              new Error(
+                message(
+                  'Délai dépassé (10 secondes).',
+                  'Request timed out (10 seconds).',
+                ),
+              ),
+            );
+            controller.abort();
+          }, 10_000);
+        }),
+      ]);
+    } catch (error) {
+      throw error instanceof Error
+        ? error
+        : new Error(
+            message(
+              'Connexion au contenu impossible.',
+              'Cannot connect to course content.',
+            ),
+          );
+    } finally {
+      clearTimeout(timer);
     }
   }
   return {

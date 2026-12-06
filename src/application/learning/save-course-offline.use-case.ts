@@ -19,6 +19,7 @@ export interface DownloadedLessonWriter {
 
 export interface SaveCourseOfflineDependencies {
   readonly refresh?: boolean;
+  readonly onProgress?: (progress: { saved: number; total: number }) => void;
   readonly access: CourseAccessReader;
   readonly source: LessonSource;
   readonly downloads: DownloadedLessonReader & DownloadedLessonWriter;
@@ -34,20 +35,34 @@ export async function saveCourseOffline(
   dependencies: SaveCourseOfflineDependencies,
 ): Promise<SaveCourseOfflineResult> {
   const lessonIds = await dependencies.access.listUnlockedLessonIds(courseId);
+  let saved = 0;
+  const report = () =>
+    dependencies.onProgress?.({ saved, total: lessonIds.length });
+  report();
   for (const lessonId of lessonIds) {
     const download = await dependencies.downloads.read(lessonId, locale);
     if (
       !dependencies.refresh &&
       download.status === LessonDownloadStatus.Complete
-    )
+    ) {
+      saved++;
+      report();
       continue;
+    }
 
-    const lesson = await dependencies.source.fetch(lessonId, locale);
+    let lesson: Lesson | undefined;
+    try {
+      lesson = await dependencies.source.fetch(lessonId, locale);
+    } catch {
+      return { status: 'interrupted' };
+    }
     if (lesson?.id !== lessonId || lesson.locale !== locale) {
       return { status: 'interrupted' };
     }
     if (!(await dependencies.downloads.save(lesson)))
       return { status: 'interrupted' };
+    saved++;
+    report();
   }
   return { status: 'saved' };
 }

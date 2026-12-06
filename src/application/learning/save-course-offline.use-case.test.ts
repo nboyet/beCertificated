@@ -137,3 +137,18 @@ describe('Save a course offline', () => {
     },
   );
 });
+
+it('reports saved lessons only after persistence succeeds', async () => {
+  const { dependencies } = fixture();
+  const progress: { saved: number; total: number }[] = [];
+  const outcome = await saveCourseOffline('course', 'fr', {
+    ...dependencies,
+    onProgress: (value) => progress.push(value),
+  });
+  expect(outcome).toEqual({ status: 'saved' });
+  expect(progress).toEqual([
+    { saved: 0, total: 2 },
+    { saved: 1, total: 2 },
+    { saved: 2, total: 2 },
+  ]);
+});
