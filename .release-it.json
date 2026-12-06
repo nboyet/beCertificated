@@ -1,0 +1,16 @@
+{
+  "git": {
+    "commitMessage": "chore(release): ${version}"
+  },
+  "npm": {
+    "publish": false
+  },
+  "plugins": {
+    "@release-it/bumper": {
+      "out": {
+        "file": "app.json",
+        "path": "expo.version"
+      }
+    }
+  }
+}

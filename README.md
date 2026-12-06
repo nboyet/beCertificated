@@ -48,3 +48,7 @@ The `preview` EAS build profile produces an internally distributed Android APK a
 The user-approved durable Android application identifier is `fr.becertified.app`, configured in `app.json`. Before the first build, sign into the intended Expo account and link or create its EAS project; those account choices remain open. With EAS CLI available, run `eas build:configure` if needed, review generated configuration, then `eas build --platform android --profile preview`. EAS manages Android signing credentials; retain access to the project and signing key for future updates. Download and install the resulting APK, then explicitly download the course in the app. No store publication is required.
 
 Preparation checks are local only; GitHub Pages deployment, remote EAS build, installation, and physical-device behavior remain unverified.
+
+`pnpm release patch` (or `minor` / `major`) uses release-it to update `package.json` and `app.json` → `expo.version` together, then commit, tag, and push after confirmation. It never publishes to npm. Start from a clean working tree. Preview locally without writing files or contacting Git remotes: `pnpm release patch --dry-run --ci --no-git --no-github --no-gitlab`.
+
+EAS stores Android `versionCode` remotely and increments it automatically for each `preview` Android build; release-it manages only the user-visible version. The next `eas build --platform android --profile preview` initializes remote versioning if needed and produces the next APK. No remote build runs as part of `pnpm release`.
