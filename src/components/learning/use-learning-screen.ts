@@ -1,3 +1,4 @@
+import { claudeCourse } from '@/infrastructure/learning/courses';
 import { useLanguage } from '@/i18n/language';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { removeDownloadedLesson } from '@/application/learning/remove-downloaded-lesson.use-case';
@@ -15,13 +16,23 @@ import {
   previewCourseId,
   previewDownloads,
   previewLessons,
+  allPreviewLessons,
   englishPreviewLessons,
   createPreviewSource,
-  unlockedIds,
 } from './lesson-preview';
 
-export function useLearningScreen(downloads: boolean) {
+export function useLearningScreen(
+  downloads: boolean,
+  courseId = previewCourseId,
+) {
   const { t, locale } = useLanguage();
+  const lessons =
+    courseId === claudeCourse.id
+      ? claudeCourse.lessons
+      : locale === 'en'
+        ? englishPreviewLessons
+        : previewLessons;
+  const ids = lessons.map((lesson) => lesson.id);
   const [sourceError, setSourceError] = useState<string | null>(null);
   const [result, setResult] = useState<OpenDownloadedLessonResult | null>(null);
   const [saved, setSaved] = useState<readonly Lesson[]>([]);
@@ -98,10 +109,10 @@ export function useLearningScreen(downloads: boolean) {
     setSaving(true);
     setStorageError(null);
     try {
-      const outcome = await saveCourseOffline(previewCourseId, locale, {
+      const outcome = await saveCourseOffline(courseId, locale, {
         refresh: courseSaved,
         access: previewAccess,
-        source: createPreviewSource(),
+        source: createPreviewSource(courseId),
         downloads: previewDownloads,
       });
       await refresh();
@@ -122,7 +133,7 @@ export function useLearningScreen(downloads: boolean) {
   }
   const courseSaved =
     !loading &&
-    unlockedIds.every((id) =>
+    ids.every((id) =>
       saved.some((item) => item.id === id && item.locale === locale),
     );
 
@@ -135,16 +146,14 @@ export function useLearningScreen(downloads: boolean) {
   const rows = downloads
     ? saved.flatMap((lesson) => {
         const preview = (
-          locale === 'en' ? englishPreviewLessons : previewLessons
+          locale === 'en' ? englishPreviewLessons : allPreviewLessons
         ).find((item) => item.id === lesson.id);
         return preview ? [{ ...preview, locale: lesson.locale }] : [];
       })
-    : (locale === 'en' ? englishPreviewLessons : previewLessons).map(
-        (lesson) => ({ ...lesson, locale }),
-      );
+    : lessons.map((lesson) => ({ ...lesson, locale }));
   const lessonRows = rows.map((lesson) => ({
     ...lesson,
-    locked: !downloads && !unlockedIds.includes(lesson.id),
+    locked: !downloads && !ids.includes(lesson.id),
     downloaded: saved.some(
       (item) => item.id === lesson.id && item.locale === lesson.locale,
     ),

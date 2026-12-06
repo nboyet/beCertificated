@@ -14,7 +14,7 @@ import {
 import { readCourseMastery } from '@/application/learning/read-course-mastery.use-case';
 import { readProfileColors } from '@/application/learning/read-profile-colors.use-case';
 import { equipProfileColor } from '@/application/learning/equip-profile-color.use-case';
-import catalog from './ai-200-catalog.json';
+import { learningCourses } from './courses';
 import {
   readStudy,
   recordStudyTime,
@@ -210,6 +210,10 @@ export function createLessonProgressStore(
   };
 }
 
-export const lessonProgressStore = createLessonProgressStore(AsyncStorage, [
-  { id: 'ai-200', lessonIds: catalog.map((lesson) => lesson.id) },
-]);
+export const lessonProgressStore = createLessonProgressStore(
+  AsyncStorage,
+  learningCourses.map((course) => ({
+    id: course.id,
+    lessonIds: course.lessons.map((lesson) => lesson.id),
+  })),
+);

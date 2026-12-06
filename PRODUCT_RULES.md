@@ -10,13 +10,29 @@ The user prefers automated tests, especially unit tests, and will perform physic
 
 ## Agreed personal-release scope
 
+### Préparation Claude Certified Architect Professional — accord du 2026-12-06
+
+L’apprenant local souhaite préparer Claude Certified Architect Professional en français, avec des leçons et quiz couvrant tout le référentiel du [guide officiel de l’examen](https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946331/Claude_Certified_Architect_-_Professional_Exam_Guide.pdf). Cet accord ajoute ce parcours au périmètre accepté ; les mentions historiques reportant les cursus supplémentaires ou proposant ce parcours ne constituent plus son statut actuel.
+
+Progression et XP suivent les règles existantes, sans nouvelle récompense ni nouvelle règle de maîtrise. Le téléchargement reste explicite pour étudier hors ligne ; un échec de mise à jour conserve la copie précédente. Le parcours AI-200 et ses données restent préservés.
+
+**Instruction complémentaire du 2026-12-06.** L’utilisateur demande un cours comme AI-200 pour Claude Certified Architect Professional, fondé sur les ressources officielles et complémentaires, et autorise à procéder sans nouvelle étape de clarification pour les détails déductibles des parcours AI-200 existants. Cette instruction remplace la réserve précédente sur la collaboration préalable pour ces détails : inférer les exemples détaillés des parcours existants, sans inventer de nouvelle politique produit. Conserver les décisions hors ligne et XP déjà acceptées ; rendre les exemples exécutables et constater leur échec avant implémentation.
+
+**Livraison locale vérifiée le 2026-12-06.** Le parcours `claude-architect` contient 39 leçons françaises et 117 questions originales, couvrant les 39 objectifs des sept domaines du [guide officiel applicable à partir du 7 décembre 2026](https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf), consulté le 6 décembre : architecture 18 %, modèles/prompts/contexte 13 %, intégration 21 %, évaluation/optimisation 17 %, gouvernance/sécurité/risques 16 %, communication/cycle de vie 7 %, productivité/exploitation 8 %. La publication indique explicitement cette date d’application ; les sources techniques officielles sont fournies par leçon. Aucun examen blanc Claude ni équivalence entre maîtrise locale et résultat de certification n’est ajouté.
+
+Exemples adaptés des contrats existants : sans téléchargement, ouvrir une leçon Claude hors ligne demande une connexion ; télécharger explicitement le cours puis remonter l’interface hors ligne retrouve les 39 copies et permet d’ouvrir un quiz ; une mise à jour sans connexion conserve la copie lisible. Finaliser un quiz attribue 10 XP une seule fois ; terminer les 39 leçons attribue 50 XP une fois, sans modifier la progression AI-200. Aucun contenu pédagogique Claude n’est préchargé dans les téléchargements locaux.
+
+Preuves automatisées : RED observé sur l’entrée du parcours absente avant implémentation ; GREEN initial avec 183 tests Jest (16 suites), 14 Vitest, TypeScript, lint, formatage ciblé et exports Expo Android/iOS/web. Après finalisation éditoriale des distracteurs et des questions, les deux tests Claude ont été relancés avec succès, ainsi que TypeScript ; contrôle direct de la publication finale : 39 identités et objectifs, trois questions distinctes par leçon, options et bonnes réponses cohérentes, provenance datée et locale française. Le redémarrage couvert est un remontage avec stockage conservé, pas un appareil physique.
+
+Prochaine étape : publier le JSON sur l’hébergement de contenu puis vérifier sa disponibilité avant le build EAS demandé par l’utilisateur. L’URL distante Claude répondait 404 lors du contrôle de cette session ; aucun déploiement, APK ni appareil physique n’est accepté par ces vérifications locales.
+
 This scope supersedes earlier launch sequencing and access assumptions below. Earlier bilingual application contracts remain valid and implemented; they do not require bilingual UI, accounts, synchronization, payment, or restricted access in this personal release.
 
 - Serve one local learner without an account. UI and initial published teaching content are French only. All published lessons are accessible; no quarter unlock or payment gate applies.
 - The published French course now contains 28 static lessons mapped to all 27 AI-200 guide objectives, including the original Azure Container Registry images-and-tags lesson. Download remains explicit and opt-in through the course download action; do not preload lesson content into local downloads.
 - Retain the existing downloaded-lesson and course-save application contracts, including stable identity, source metadata, selected-locale storage, partial-save recovery, and offline opening. Their bilingual tests and synthetic 25% access examples remain regression contracts, not personal-release access policy.
 - Local progress, per-lesson quizzes and the first ACR simulation follow their implemented contracts below. Further hands-on practice requires collaboration; the French offline mock contract below is agreed, while Azure provisioning remains open.
-- Accounts, synchronization, monetization, English UI/content, additional curricula, and other roadmap features below belong later. No account or synchronization dependency blocks this local personal release.
+- Accounts, synchronization, monetization, English UI/content, curricula other than the accepted AI-200 and Claude paths, and other roadmap features below belong later. No account or synchronization dependency blocks this local personal release.
 
 ### Installed-device offline acceptance — user report
 

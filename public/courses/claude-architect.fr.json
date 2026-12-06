@@ -1,0 +1,2978 @@
+{
+  "lessons": [
+    {
+      "id": "cca-delegation",
+      "locale": "fr",
+      "content": "## Répartir travail entre Claude et humains\n\nDéléguer selon réversibilité, enjeux et responsabilité. Claude prépare des propositions ; les droits et validations restent contrôlés par l’application. Une personne conserve la décision engageante.\n\n## Cas concret\n\nUn assureur laisse Claude classer les pièces et rédiger un avis, mais exige une validation humaine avant un refus contractuel.\n\n## Démarche d’architecte\n\nDécomposer lecture, analyse, proposition et action. Pour chaque étape, définir effet possible, retour arrière, preuve attendue et responsable. Prévoir une escalade lorsque les documents manquent.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif A1 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/building-effective-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "delegation-1",
+            "prompt": "Quelle action exige une validation forte ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Une décision contractuelle irréversible"
+              },
+              {
+                "id": "b",
+                "label": "Une mise en forme de brouillon"
+              },
+              {
+                "id": "c",
+                "label": "Une lecture de document public"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Une décision contractuelle irréversible : Déléguer selon réversibilité, enjeux et responsabilité. Claude prépare des propositions ; les droits et validations restent contrôlés par l’application. Une personne conserve la décision engageante."
+          },
+          {
+            "id": "delegation-2",
+            "prompt": "Quel état prévoir si une preuve manque ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Refuser le dossier sans distinguer absence et contradiction"
+              },
+              {
+                "id": "b",
+                "label": "Une attente reprenable avec escalade"
+              },
+              {
+                "id": "c",
+                "label": "Demander au modèle de compléter la pièce manquante"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Une attente reprenable avec escalade. Décomposer lecture, analyse, proposition et action. Pour chaque étape, définir effet possible, retour arrière, preuve attendue et responsable. Prévoir une escalade lorsque les documents manquent."
+          },
+          {
+            "id": "delegation-3",
+            "prompt": "Qui garde responsabilité de la décision métier ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Le fournisseur du modèle puisque la réponse vient de lui"
+              },
+              {
+                "id": "b",
+                "label": "L’équipe infrastructure sans propriétaire métier"
+              },
+              {
+                "id": "c",
+                "label": "Le propriétaire humain du processus"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Le propriétaire humain du processus. Décomposer lecture, analyse, proposition et action. Pour chaque étape, définir effet possible, retour arrière, preuve attendue et responsable. Prévoir une escalade lorsque les documents manquent."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-architecture",
+      "locale": "fr",
+      "content": "## Évaluer une architecture de bout en bout\n\nSuivre entrée, identité, recherche, modèle, outils, sortie et retour utilisateur. Chaque frontière possède limites de débit, délais, erreurs et règles d’accès. Une moyenne globale masque les goulots.\n\n## Cas concret\n\nLe modèle répond vite mais la recherche attend une connexion disponible. Ajouter des appels Claude ne résout pas la saturation du moteur de recherche.\n\n## Démarche d’architecte\n\nTracer chaque étape et tester charge, files et refus. Propager une identité vérifiée jusqu’au stockage. Appliquer le filtre locataire avant de fournir des documents au modèle.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif A2 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/building-effective-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "architecture-1",
+            "prompt": "Où appliquer le filtrage locataire ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Seulement dans une consigne"
+              },
+              {
+                "id": "b",
+                "label": "Dans les services lisant les données"
+              },
+              {
+                "id": "c",
+                "label": "Après affichage des résultats"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Dans les services lisant les données : Suivre entrée, identité, recherche, modèle, outils, sortie et retour utilisateur. Chaque frontière possède limites de débit, délais, erreurs et règles d’accès. Une moyenne globale masque les goulots."
+          },
+          {
+            "id": "architecture-2",
+            "prompt": "Le modèle est rapide mais la recherche sature : que corriger ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Augmenter concurrence Claude en amont de la recherche"
+              },
+              {
+                "id": "b",
+                "label": "Réduire délai HTTP sans changer la file saturée"
+              },
+              {
+                "id": "c",
+                "label": "La capacité ou file de recherche"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "La capacité ou file de recherche. Tracer chaque étape et tester charge, files et refus. Propager une identité vérifiée jusqu’au stockage. Appliquer le filtre locataire avant de fournir des documents au modèle."
+          },
+          {
+            "id": "architecture-3",
+            "prompt": "Quel indicateur localise le goulot ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Durées corrélées par étape"
+              },
+              {
+                "id": "b",
+                "label": "Temps total moyen sans ventilation"
+              },
+              {
+                "id": "c",
+                "label": "Nombre d’appels réussis sans durée par étape"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Durées corrélées par étape. Tracer chaque étape et tester charge, files et refus. Propager une identité vérifiée jusqu’au stockage. Appliquer le filtre locataire avant de fournir des documents au modèle."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-patterns",
+      "locale": "fr",
+      "content": "## Choisir workflow, agent ou Skill\n\nUn workflow fixe les étapes dans le programme. Un agent choisit ses étapes selon les observations. Un appel augmenté dispose de recherche ou d’outils. Une Skill regroupe instructions et ressources réutilisables, sans accorder de droits.\n\n## Cas concret\n\nExtraction, validation et enregistrement de factures suivent un chemin connu : commencer par un workflow. Une enquête aux étapes variables peut justifier une boucle agentique bornée.\n\n## Démarche d’architecte\n\nChoisir la solution minimale satisfaisant les cas métier. Ajouter autonomie seulement après mesure. Définir limites de tours, coûts, arrêt et escalade ; revoir les Skills tierces comme des dépendances.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif A3 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/building-effective-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "patterns-1",
+            "prompt": "Quel choix pour trois étapes toujours identiques ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Une équipe d’agents sans limite"
+              },
+              {
+                "id": "b",
+                "label": "Une exploration ouverte"
+              },
+              {
+                "id": "c",
+                "label": "Un workflow explicite"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Un workflow explicite : Un workflow fixe les étapes dans le programme. Un agent choisit ses étapes selon les observations. Un appel augmenté dispose de recherche ou d’outils. Une Skill regroupe instructions et ressources réutilisables, sans accorder de droits."
+          },
+          {
+            "id": "patterns-2",
+            "prompt": "Que fournit principalement une Skill ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Une orchestration autonome à chaque exécution"
+              },
+              {
+                "id": "b",
+                "label": "Un contrôle d’autorisation des outils"
+              },
+              {
+                "id": "c",
+                "label": "Instructions et ressources réutilisables"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Instructions et ressources réutilisables. Choisir la solution minimale satisfaisant les cas métier. Ajouter autonomie seulement après mesure. Définir limites de tours, coûts, arrêt et escalade ; revoir les Skills tierces comme des dépendances."
+          },
+          {
+            "id": "patterns-3",
+            "prompt": "Quand justifier une boucle agentique ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Quand le workflow comporte plusieurs fonctions déterministes"
+              },
+              {
+                "id": "b",
+                "label": "Pour remplacer le besoin de critères d’arrêt"
+              },
+              {
+                "id": "c",
+                "label": "Quand les décisions dynamiques apportent une valeur mesurée"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Quand les décisions dynamiques apportent une valeur mesurée. Choisir la solution minimale satisfaisant les cas métier. Ajouter autonomie seulement après mesure. Définir limites de tours, coûts, arrêt et escalade ; revoir les Skills tierces comme des dépendances."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-orchestrateur",
+      "locale": "fr",
+      "content": "## Décomposer orchestrateur et sous-agents\n\nL’orchestrateur garde responsabilité du plan, de la synthèse et de l’arrêt. Chaque sous-agent reçoit mission bornée, contexte nécessaire, résultat attendu et limites. La parallélisation exige des tâches réellement indépendantes.\n\n## Cas concret\n\nTrois offres peuvent être analysées séparément. Chaque branche retourne critères, preuves, réserves et statut. Une branche muette ne compte jamais comme avis favorable.\n\n## Démarche d’architecte\n\nCorréler les traces au parent, fixer délais et reprendre seulement les branches en échec. Conserver les sorties utiles. Éviter écritures concurrentes et effets dupliqués ; signaler désaccords dans la synthèse.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif A4 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/building-effective-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "orchestrateur-1",
+            "prompt": "Quelles tâches se parallélisent facilement ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Deux étapes dépendantes"
+              },
+              {
+                "id": "b",
+                "label": "Des analyses indépendantes en lecture seule"
+              },
+              {
+                "id": "c",
+                "label": "Deux paiements sur le même dossier"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Des analyses indépendantes en lecture seule : L’orchestrateur garde responsabilité du plan, de la synthèse et de l’arrêt. Chaque sous-agent reçoit mission bornée, contexte nécessaire, résultat attendu et limites. La parallélisation exige des tâches réellement indépendantes."
+          },
+          {
+            "id": "orchestrateur-2",
+            "prompt": "Une branche ne répond pas : comment la traiter ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Une hypothèse positive pour ne pas bloquer le parent"
+              },
+              {
+                "id": "b",
+                "label": "Échec ou résultat partiel explicite"
+              },
+              {
+                "id": "c",
+                "label": "Une réponse vide considérée complète après expiration"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Échec ou résultat partiel explicite. Corréler les traces au parent, fixer délais et reprendre seulement les branches en échec. Conserver les sorties utiles. Éviter écritures concurrentes et effets dupliqués ; signaler désaccords dans la synthèse."
+          },
+          {
+            "id": "orchestrateur-3",
+            "prompt": "Qui arbitre la synthèse globale ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Chaque sous-agent indépendamment selon sa note de confiance"
+              },
+              {
+                "id": "b",
+                "label": "L’orchestrateur selon le contrat"
+              },
+              {
+                "id": "c",
+                "label": "La première branche ayant des sources"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "L’orchestrateur selon le contrat. Corréler les traces au parent, fixer délais et reprendre seulement les branches en échec. Conserver les sorties utiles. Éviter écritures concurrentes et effets dupliqués ; signaler désaccords dans la synthèse."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-valeur",
+      "locale": "fr",
+      "content": "## Arbitrer valeur, coût et objectifs de service\n\nComparer architectures selon résultat métier sous contraintes. Le coût par dossier correctement traité inclut appels, exploitation et corrections humaines. Le prix du jeton seul peut conduire au mauvais choix.\n\n## Cas concret\n\nUne option rapide impose 20 % de reprises ; une option légèrement plus lente mais dans le SLA en impose 2 %. La seconde peut être moins coûteuse au total.\n\n## Démarche d’architecte\n\nÉliminer les options violant une contrainte obligatoire, puis évaluer sur corpus représentatif. Mesurer percentiles de latence, qualité et coût complet. Consigner hypothèses et seuil de révision après lancement.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif A5 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/building-effective-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "valeur-1",
+            "prompt": "Quel indicateur rapproche coût et qualité ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Nombre de fonctionnalités"
+              },
+              {
+                "id": "b",
+                "label": "Prix du jeton uniquement"
+              },
+              {
+                "id": "c",
+                "label": "Coût par dossier correctement traité"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Coût par dossier correctement traité : Comparer architectures selon résultat métier sous contraintes. Le coût par dossier correctement traité inclut appels, exploitation et corrections humaines. Le prix du jeton seul peut conduire au mauvais choix."
+          },
+          {
+            "id": "valeur-2",
+            "prompt": "Une option viole un plafond obligatoire : suite ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Compenser le dépassement par une meilleure précision"
+              },
+              {
+                "id": "b",
+                "label": "Retenir l’option en reportant sa dette au runbook"
+              },
+              {
+                "id": "c",
+                "label": "Écarter ou renégocier la contrainte explicitement"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Écarter ou renégocier la contrainte explicitement. Éliminer les options violant une contrainte obligatoire, puis évaluer sur corpus représentatif. Mesurer percentiles de latence, qualité et coût complet. Consigner hypothèses et seuil de révision après lancement."
+          },
+          {
+            "id": "valeur-3",
+            "prompt": "Pourquoi mesurer les percentiles de latence ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Détecter les requêtes lentes masquées par la moyenne"
+              },
+              {
+                "id": "b",
+                "label": "Pour remplacer les mesures de taux d’erreur"
+              },
+              {
+                "id": "c",
+                "label": "Pour déduire le maximum garanti depuis le seul p95"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Détecter les requêtes lentes masquées par la moyenne. Éliminer les options violant une contrainte obligatoire, puis évaluer sur corpus représentatif. Mesurer percentiles de latence, qualité et coût complet. Consigner hypothèses et seuil de révision après lancement."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-deploiement-runtime",
+      "locale": "fr",
+      "content": "## Choisir surface de déploiement et runtime\n\nDistinguer accès au modèle et exécution de l’agent. API Anthropic, Bedrock, Vertex AI et Foundry diffèrent par régions, fonctionnalités et identité. Messages API, Agent SDK, Claude Code headless et Managed Agents répartissent différemment exploitation et état.\n\n## Cas concret\n\nUne obligation de traitement dans une frontière cloud élimine les trajets hors frontière. La rétention zéro concerne une durée ; elle ne prouve pas une résidence géographique.\n\n## Démarche d’architecte\n\nComparer modèle exact, région, réseau, fonctions, rétention, session, bac à sable et responsabilité opérationnelle. Vérifier disponibilité actuelle sur chaque surface, sans supposer la parité. Pour un runtime propre, attribuer reprise et mises à jour.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif A6 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/building-effective-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "deploiement-runtime-1",
+            "prompt": "La rétention zéro prouve-t-elle la résidence ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Non, durée et lieu sont distincts"
+              },
+              {
+                "id": "b",
+                "label": "Seulement pour des prompts français"
+              },
+              {
+                "id": "c",
+                "label": "Oui toujours"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Non, durée et lieu sont distincts : Distinguer accès au modèle et exécution de l’agent. API Anthropic, Bedrock, Vertex AI et Foundry diffèrent par régions, fonctionnalités et identité. Messages API, Agent SDK, Claude Code headless et Managed Agents répartissent différemment exploitation et état."
+          },
+          {
+            "id": "deploiement-runtime-2",
+            "prompt": "Qui exploite un runtime auto-hébergé ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "L’équipe fournissant le modèle même sans contrat d’hébergement"
+              },
+              {
+                "id": "b",
+                "label": "L’équipe responsable de son hébergement"
+              },
+              {
+                "id": "c",
+                "label": "Le fournisseur cloud sans configuration de supervision"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "L’équipe responsable de son hébergement. Comparer modèle exact, région, réseau, fonctions, rétention, session, bac à sable et responsabilité opérationnelle. Vérifier disponibilité actuelle sur chaque surface, sans supposer la parité. Pour un runtime propre, attribuer reprise et mises à jour."
+          },
+          {
+            "id": "deploiement-runtime-3",
+            "prompt": "Quelle vérification avant changement de surface ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Uniquement tarif du modèle de même nom"
+              },
+              {
+                "id": "b",
+                "label": "Uniquement disponibilité de l’API sans région"
+              },
+              {
+                "id": "c",
+                "label": "Disponibilité régionale du modèle et des fonctions"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Disponibilité régionale du modèle et des fonctions. Comparer modèle exact, région, réseau, fonctions, rétention, session, bac à sable et responsabilité opérationnelle. Vérifier disponibilité actuelle sur chaque surface, sans supposer la parité. Pour un runtime propre, attribuer reprise et mises à jour."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-choix-modele",
+      "locale": "fr",
+      "content": "## Sélectionner un modèle avec contraintes mesurées\n\nChoisir un niveau de modèle par précision, latence et coût sur ses propres cas. Un modèle moins cher est inadmissible s’il manque le seuil qualité. Un modèle plus puissant peut dépasser le délai.\n\n## Cas concret\n\nUn classement doit atteindre 97 % de précision sous une seconde. Un candidat à 93 % échoue même s’il est économique. La comparaison doit utiliser les mêmes dossiers.\n\n## Démarche d’architecte\n\nInclure erreurs rares et langues réelles ; conserver identifiant exact et configuration. Si aucun candidat ne convient, revoir contexte, décomposition ou exigences. Évaluer aussi tout routage de secours.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif B1 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "choix-modele-1",
+            "prompt": "Quel candidat retenir ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Toujours le moins cher"
+              },
+              {
+                "id": "b",
+                "label": "Toujours le plus grand"
+              },
+              {
+                "id": "c",
+                "label": "Celui respectant toutes les contraintes obligatoires"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Celui respectant toutes les contraintes obligatoires : Choisir un niveau de modèle par précision, latence et coût sur ses propres cas. Un modèle moins cher est inadmissible s’il manque le seuil qualité. Un modèle plus puissant peut dépasser le délai."
+          },
+          {
+            "id": "choix-modele-2",
+            "prompt": "Pourquoi garder un identifiant exact de modèle ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Contrôler les changements de comportement"
+              },
+              {
+                "id": "b",
+                "label": "Empêcher toute dépréciation future"
+              },
+              {
+                "id": "c",
+                "label": "Réduire automatiquement le prix de tous les appels"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Contrôler les changements de comportement. Inclure erreurs rares et langues réelles ; conserver identifiant exact et configuration. Si aucun candidat ne convient, revoir contexte, décomposition ou exigences. Évaluer aussi tout routage de secours."
+          },
+          {
+            "id": "choix-modele-3",
+            "prompt": "Aucun candidat ne satisfait tout : suite ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Revoir architecture ou exigences explicitement"
+              },
+              {
+                "id": "b",
+                "label": "Choisir le plus puissant et ignorer la limite de temps"
+              },
+              {
+                "id": "c",
+                "label": "Choisir le moins cher en reportant les erreurs à l’utilisateur"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Revoir architecture ou exigences explicitement. Inclure erreurs rares et langues réelles ; conserver identifiant exact et configuration. Si aucun candidat ne convient, revoir contexte, décomposition ou exigences. Évaluer aussi tout routage de secours."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-prompt-systeme",
+      "locale": "fr",
+      "content": "## Diagnostiquer un prompt système ambigu\n\nDéfinir mission, périmètre, preuves admises, format et conduite en cas d’incertitude. Une instruction vague produit plusieurs interprétations. Empiler des interdictions peut créer des contradictions.\n\n## Cas concret\n\nUn assistant invente une politique absente des documents. Le contrat doit demander une preuve présente et une orientation vers le service compétent quand elle manque.\n\n## Démarche d’architecte\n\nObserver plusieurs erreurs puis modifier la consigne minimale. Délimiter instructions et documents. Ajouter exemples valides et information insuffisante. Rejouer erreurs et cas légitimes pour éviter une restriction excessive.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif B2 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "prompt-systeme-1",
+            "prompt": "Que préciser face aux réponses inventées ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Preuves requises et comportement si elles manquent"
+              },
+              {
+                "id": "b",
+                "label": "Une demande de confiance absolue"
+              },
+              {
+                "id": "c",
+                "label": "Obligation de répondre à tout"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Preuves requises et comportement si elles manquent : Définir mission, périmètre, preuves admises, format et conduite en cas d’incertitude. Une instruction vague produit plusieurs interprétations. Empiler des interdictions peut créer des contradictions."
+          },
+          {
+            "id": "prompt-systeme-2",
+            "prompt": "Comment vérifier une révision du prompt ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Rejouer erreurs et cas légitimes"
+              },
+              {
+                "id": "b",
+                "label": "Tester seulement les erreurs corrigées"
+              },
+              {
+                "id": "c",
+                "label": "Accepter si le nouveau texte semble plus précis"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Rejouer erreurs et cas légitimes. Observer plusieurs erreurs puis modifier la consigne minimale. Délimiter instructions et documents. Ajouter exemples valides et information insuffisante. Rejouer erreurs et cas légitimes pour éviter une restriction excessive."
+          },
+          {
+            "id": "prompt-systeme-3",
+            "prompt": "Un prompt peut-il remplacer autorisation ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Non, le service impose les droits"
+              },
+              {
+                "id": "b",
+                "label": "Oui si le prompt précise le rôle administrateur"
+              },
+              {
+                "id": "c",
+                "label": "Oui si toutes les ressources portent un nom unique"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Non, le service impose les droits. Observer plusieurs erreurs puis modifier la consigne minimale. Délimiter instructions et documents. Ajouter exemples valides et information insuffisante. Rejouer erreurs et cas légitimes pour éviter une restriction excessive."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-techniques-prompt",
+      "locale": "fr",
+      "content": "## Choisir exemples, raisonnement et sortie structurée\n\nLe zéro-shot suffit à une tâche simple ; les exemples few-shot clarifient des frontières ambiguës. Les options de raisonnement aident certaines tâches complexes mais coûtent temps et jetons. Un schéma valide ne garantit pas des valeurs vraies.\n\n## Cas concret\n\nUn extracteur ajoute du texte autour de son objet JSON. Une sortie structurée compatible règle le format ; la validation métier contrôle montants et références.\n\n## Démarche d’architecte\n\nIdentifier l’échec avant la technique : schéma pour format, exemples contrastés pour ambiguïté, effort adapté pour complexité. Mesurer qualité et surcoût. Ne pas exiger une trace de raisonnement interne.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif B3 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+        "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "techniques-prompt-1",
+            "prompt": "Un JSON valide garantit-il une donnée correcte ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Non, validation métier encore nécessaire"
+              },
+              {
+                "id": "b",
+                "label": "Seulement avec trois champs"
+              },
+              {
+                "id": "c",
+                "label": "Oui par définition"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Non, validation métier encore nécessaire : Le zéro-shot suffit à une tâche simple ; les exemples few-shot clarifient des frontières ambiguës. Les options de raisonnement aident certaines tâches complexes mais coûtent temps et jetons. Un schéma valide ne garantit pas des valeurs vraies."
+          },
+          {
+            "id": "techniques-prompt-2",
+            "prompt": "Quand utiliser des exemples contrastés ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Pour rendre représentatif un corpus jamais testé"
+              },
+              {
+                "id": "b",
+                "label": "Pour remplacer un schéma de sortie déjà suffisant"
+              },
+              {
+                "id": "c",
+                "label": "Pour clarifier une frontière mal comprise"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Pour clarifier une frontière mal comprise. Identifier l’échec avant la technique : schéma pour format, exemples contrastés pour ambiguïté, effort adapté pour complexité. Mesurer qualité et surcoût. Ne pas exiger une trace de raisonnement interne."
+          },
+          {
+            "id": "techniques-prompt-3",
+            "prompt": "Quel coût comparer pour un effort accru ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Uniquement coût moyen sans regarder qualité"
+              },
+              {
+                "id": "b",
+                "label": "Gain qualité contre délai et jetons"
+              },
+              {
+                "id": "c",
+                "label": "Uniquement précision sans délai ni coût"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Gain qualité contre délai et jetons. Identifier l’échec avant la technique : schéma pour format, exemples contrastés pour ambiguïté, effort adapté pour complexité. Mesurer qualité et surcoût. Ne pas exiger une trace de raisonnement interne."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-budget-contexte",
+      "locale": "fr",
+      "content": "## Calculer économie de contexte et jetons\n\nLe contexte comprend outils, instructions, messages et documents. Réduire son volume demande de préserver les preuves utiles. Le cache réutilise un préfixe admissible ; il ne rend pas les informations plus vraies.\n\n## Cas concret\n\n20 000 jetons stables envoyés cent fois représentent deux millions de jetons avant cache. Le gain réel dépend des lectures, écritures, expiration et prix de la surface.\n\n## Démarche d’architecte\n\nInventorier segments et utilité ; supprimer doublons, limiter logs et résultats d’outils. Comparer jetons ordinaires, lus et écrits en cache sur le volume réel, puis vérifier qualité inchangée.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif B4 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+        "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "budget-contexte-1",
+            "prompt": "Que compter pour estimer le cache ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Lectures, écritures, expiration et prix"
+              },
+              {
+                "id": "b",
+                "label": "Seulement longueur des réponses"
+              },
+              {
+                "id": "c",
+                "label": "Seulement taille du prompt"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Lectures, écritures, expiration et prix : Le contexte comprend outils, instructions, messages et documents. Réduire son volume demande de préserver les preuves utiles. Le cache réutilise un préfixe admissible ; il ne rend pas les informations plus vraies."
+          },
+          {
+            "id": "budget-contexte-2",
+            "prompt": "Quelle réduction de contexte est dangereuse ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Supprimer un doublon exact en conservant une copie de la preuve"
+              },
+              {
+                "id": "b",
+                "label": "Retirer un journal sans rapport avec la question et sans contrainte utile"
+              },
+              {
+                "id": "c",
+                "label": "Retirer la clause décisive"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Retirer la clause décisive. Inventorier segments et utilité ; supprimer doublons, limiter logs et résultats d’outils. Comparer jetons ordinaires, lus et écrits en cache sur le volume réel, puis vérifier qualité inchangée."
+          },
+          {
+            "id": "budget-contexte-3",
+            "prompt": "Pourquoi un cache rarement relu peut peu aider ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "La présence de données stables garantit chaque lecture"
+              },
+              {
+                "id": "b",
+                "label": "Écritures et expiration peuvent limiter le gain"
+              },
+              {
+                "id": "c",
+                "label": "Le cache réduit toujours exactement de moitié le coût"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Écritures et expiration peuvent limiter le gain. Inventorier segments et utilité ; supprimer doublons, limiter logs et résultats d’outils. Comparer jetons ordinaires, lus et écrits en cache sur le volume réel, puis vérifier qualité inchangée."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-cache-skills",
+      "locale": "fr",
+      "content": "## Organiser préfixes stables et ressources réutilisables\n\nPlacer contenu stable avant données variables lorsque possible. Le cache dépend du préfixe et des règles de la surface. Une date ou un identifiant placé trop tôt peut empêcher la réutilisation.\n\n## Cas concret\n\nUn numéro de dossier précède un manuel identique à chaque appel. Déplacer le manuel dans la partie stable préserve le métier et favorise la réutilisation.\n\n## Démarche d’architecte\n\nChoisir les points de cache selon changements réels ; vérifier tailles minimales et durée actuelles. Versionner ressources et Skills. Découvrir progressivement les ressources rarement utiles plutôt que tout charger.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif B5 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+        "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "cache-skills-1",
+            "prompt": "Où placer les données variant par dossier ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Avant tous les outils"
+              },
+              {
+                "id": "b",
+                "label": "Dans chaque titre stable"
+              },
+              {
+                "id": "c",
+                "label": "Après les éléments stables lorsque possible"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Après les éléments stables lorsque possible : Placer contenu stable avant données variables lorsque possible. Le cache dépend du préfixe et des règles de la surface. Une date ou un identifiant placé trop tôt peut empêcher la réutilisation."
+          },
+          {
+            "id": "cache-skills-2",
+            "prompt": "Un cache constitue-t-il une mémoire métier durable ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Non, persistance métier exige stockage adapté"
+              },
+              {
+                "id": "b",
+                "label": "Oui si l’application ne change pas de modèle"
+              },
+              {
+                "id": "c",
+                "label": "Oui tant que les appels restent dans la même journée"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Non, persistance métier exige stockage adapté. Choisir les points de cache selon changements réels ; vérifier tailles minimales et durée actuelles. Versionner ressources et Skills. Découvrir progressivement les ressources rarement utiles plutôt que tout charger."
+          },
+          {
+            "id": "cache-skills-3",
+            "prompt": "Comment vérifier le cache effectivement utilisé ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Déduire les hits du seul volume stable"
+              },
+              {
+                "id": "b",
+                "label": "Compter uniquement les jetons ordinaires sans les écritures"
+              },
+              {
+                "id": "c",
+                "label": "Observer jetons lus et diagnostics du préfixe"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Observer jetons lus et diagnostics du préfixe. Choisir les points de cache selon changements réels ; vérifier tailles minimales et durée actuelles. Versionner ressources et Skills. Découvrir progressivement les ressources rarement utiles plutôt que tout charger."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-cycle-contexte",
+      "locale": "fr",
+      "content": "## Gérer effort, mémoire et longues sessions\n\nCompaction, édition de contexte et mémoire externe répondent à des besoins différents. Conserver objectif, contraintes, preuves, actions confirmées et questions ouvertes. Une mémoire générée reste susceptible d’erreur.\n\n## Cas concret\n\nUn agent de maintenance travaille plusieurs heures. Son résumé garde identifiants et actions déjà exécutées ; les longs logs restent récupérables par référence.\n\n## Démarche d’architecte\n\nSéparer observations et hypothèses. Restreindre mémoire au locataire avec conservation définie. Tester reprise après compaction. Comparer effort accru sur étapes difficiles et effort moindre sur extractions simples.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif B6 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "cycle-contexte-1",
+            "prompt": "Quel état doit survivre à la compaction ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Décisions, contraintes et actions confirmées"
+              },
+              {
+                "id": "b",
+                "label": "Tous les logs sans tri"
+              },
+              {
+                "id": "c",
+                "label": "Seulement dernière phrase"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Décisions, contraintes et actions confirmées : Compaction, édition de contexte et mémoire externe répondent à des besoins différents. Conserver objectif, contraintes, preuves, actions confirmées et questions ouvertes. Une mémoire générée reste susceptible d’erreur."
+          },
+          {
+            "id": "cycle-contexte-2",
+            "prompt": "Une mémoire générée prouve-t-elle une action passée ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Oui si le modèle affirme avoir terminé"
+              },
+              {
+                "id": "b",
+                "label": "Oui tant que le résumé mentionne une date"
+              },
+              {
+                "id": "c",
+                "label": "Non, vérifier l’état enregistré et les preuves"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Non, vérifier l’état enregistré et les preuves. Séparer observations et hypothèses. Restreindre mémoire au locataire avec conservation définie. Tester reprise après compaction. Comparer effort accru sur étapes difficiles et effort moindre sur extractions simples."
+          },
+          {
+            "id": "cycle-contexte-3",
+            "prompt": "Comment tester une compaction ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Reprendre le travail et vérifier contraintes conservées"
+              },
+              {
+                "id": "b",
+                "label": "Vérifier uniquement réduction de taille"
+              },
+              {
+                "id": "c",
+                "label": "Rejouer seulement dernière phrase sans consulter l’état"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Reprendre le travail et vérifier contraintes conservées. Séparer observations et hypothèses. Restreindre mémoire au locataire avec conservation définie. Tester reprise après compaction. Comparer effort accru sur étapes difficiles et effort moindre sur extractions simples."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-outils-privileges",
+      "locale": "fr",
+      "content": "## Limiter outils et privilèges\n\nChaque outil augmente surface d’attaque, contexte et possibilités d’action. Donner uniquement opérations et données nécessaires à la mission. Séparer lecture et écriture ; borner paramètres et ressources côté service.\n\n## Cas concret\n\nUn sous-agent de recherche n’a besoin ni d’un terminal général ni d’un outil de suppression. Une recherche documentaire filtrée suffit à sa mission.\n\n## Démarche d’architecte\n\nInventorier outils réellement utilisés, retirer doublons et permissions globales, limiter résultats. Découvrir les outils à la demande si leur nombre surcharge le contexte. Réévaluer accès lors d’un changement de tâche.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif C1 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "outils-privileges-1",
+            "prompt": "Quel accès donner à un agent documentaire ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Recherche en lecture seule sur corpus autorisé"
+              },
+              {
+                "id": "b",
+                "label": "Suppression de tous les documents"
+              },
+              {
+                "id": "c",
+                "label": "Administrateur global"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Recherche en lecture seule sur corpus autorisé : Chaque outil augmente surface d’attaque, contexte et possibilités d’action. Donner uniquement opérations et données nécessaires à la mission. Séparer lecture et écriture ; borner paramètres et ressources côté service."
+          },
+          {
+            "id": "outils-privileges-2",
+            "prompt": "Quel outil retirer d’un sous-agent de lecture ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Suppression de données sans rapport avec sa mission"
+              },
+              {
+                "id": "b",
+                "label": "Lire un document autorisé nécessaire à la mission"
+              },
+              {
+                "id": "c",
+                "label": "Rechercher une preuve dans le corpus autorisé"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Suppression de données sans rapport avec sa mission. Inventorier outils réellement utilisés, retirer doublons et permissions globales, limiter résultats. Découvrir les outils à la demande si leur nombre surcharge le contexte. Réévaluer accès lors d’un changement de tâche."
+          },
+          {
+            "id": "outils-privileges-3",
+            "prompt": "Pourquoi découvrir les outils progressivement ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Pour charger toutes leurs descriptions à chaque tour"
+              },
+              {
+                "id": "b",
+                "label": "Réduire empreinte de contexte et outils inutiles"
+              },
+              {
+                "id": "c",
+                "label": "Pour supprimer la validation des paramètres"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Réduire empreinte de contexte et outils inutiles. Inventorier outils réellement utilisés, retirer doublons et permissions globales, limiter résultats. Découvrir les outils à la demande si leur nombre surcharge le contexte. Réévaluer accès lors d’un changement de tâche."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-authentification",
+      "locale": "fr",
+      "content": "## Séparer identité, autorisation et secrets\n\nAuthentifier identifie un acteur ; autoriser détermine une opération sur une ressource. L’application doit imposer les deux. Les identifiants secrets restent hors prompts, documents et journaux accessibles au modèle.\n\n## Cas concret\n\nUn outil accepte un identifiant de client fourni par Claude sans vérifier les droits. Un attaquant peut lire un autre compte même avec un jeton API valide.\n\n## Démarche d’architecte\n\nUtiliser coffre de secrets, jetons courts et portées minimales. Vérifier acteur, ressource et action à chaque frontière. Masquer secrets dans traces, prévoir rotation et révocation. Ne pas transmettre une autorité plus large au sous-agent.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif C2 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
+        "https://modelcontextprotocol.io/specification/latest/basic/security_best_practices"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "authentification-1",
+            "prompt": "Un jeton valide suffit-il à lire tout compte ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Non, vérifier autorisation sur la ressource"
+              },
+              {
+                "id": "b",
+                "label": "Seulement si le modèle le demande"
+              },
+              {
+                "id": "c",
+                "label": "Oui toujours"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Non, vérifier autorisation sur la ressource : Authentifier identifie un acteur ; autoriser détermine une opération sur une ressource. L’application doit imposer les deux. Les identifiants secrets restent hors prompts, documents et journaux accessibles au modèle."
+          },
+          {
+            "id": "authentification-2",
+            "prompt": "Où conserver les secrets ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Dans les traces intégrales avec accès du modèle"
+              },
+              {
+                "id": "b",
+                "label": "Dans le prompt système car il est prioritaire"
+              },
+              {
+                "id": "c",
+                "label": "Dans un mécanisme dédié hors contexte modèle"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Dans un mécanisme dédié hors contexte modèle. Utiliser coffre de secrets, jetons courts et portées minimales. Vérifier acteur, ressource et action à chaque frontière. Masquer secrets dans traces, prévoir rotation et révocation. Ne pas transmettre une autorité plus large au sous-agent."
+          },
+          {
+            "id": "authentification-3",
+            "prompt": "Que vérifier sur un appel interclient ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Format de la ressource sans vérifier l’acteur"
+              },
+              {
+                "id": "b",
+                "label": "Identité du jeton sans portée sur ressource"
+              },
+              {
+                "id": "c",
+                "label": "Acteur, action et ressource autorisés"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Acteur, action et ressource autorisés. Utiliser coffre de secrets, jetons courts et portées minimales. Vérifier acteur, ressource et action à chaque frontière. Masquer secrets dans traces, prévoir rotation et révocation. Ne pas transmettre une autorité plus large au sous-agent."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-contrainte-dominante",
+      "locale": "fr",
+      "content": "## Optimiser la contrainte dominante\n\nOptimiser demande d’identifier ce qui limite réellement la solution. Plus de documents peut améliorer rappel mais ajouter bruit et délai. Un modèle supérieur ne remplace pas une preuve jamais récupérée.\n\n## Cas concret\n\nLes réponses sont fausses car le moteur ne retrouve pas la clause décisive. Changer de modèle coûte davantage sans fournir cette clause.\n\n## Démarche d’architecte\n\nMesurer qualité de récupération puis génération séparément. Essayer profondeur, filtres, reclassement, cache ou parallélisation selon le goulot. Modifier un facteur à la fois et vérifier coût, latence et plancher qualité.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif C3 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "contrainte-dominante-1",
+            "prompt": "Quelle correction pour une clause jamais récupérée ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Changer couleur de l’interface"
+              },
+              {
+                "id": "b",
+                "label": "Augmenter seulement taille de réponse"
+              },
+              {
+                "id": "c",
+                "label": "Améliorer récupération et couverture du corpus"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Améliorer récupération et couverture du corpus : Optimiser demande d’identifier ce qui limite réellement la solution. Plus de documents peut améliorer rappel mais ajouter bruit et délai. Un modèle supérieur ne remplace pas une preuve jamais récupérée."
+          },
+          {
+            "id": "contrainte-dominante-2",
+            "prompt": "Quand changer de niveau de modèle ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Quand les preuves sont présentes mais capacités restent insuffisantes"
+              },
+              {
+                "id": "b",
+                "label": "Dès qu’un document pertinent est absent"
+              },
+              {
+                "id": "c",
+                "label": "Quand le quota est saturé sans analyser les traces"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Quand les preuves sont présentes mais capacités restent insuffisantes. Mesurer qualité de récupération puis génération séparément. Essayer profondeur, filtres, reclassement, cache ou parallélisation selon le goulot. Modifier un facteur à la fois et vérifier coût, latence et plancher qualité."
+          },
+          {
+            "id": "contrainte-dominante-3",
+            "prompt": "Quelle mesure valide un réglage de profondeur de recherche ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Qualité et latence sur les mêmes cas"
+              },
+              {
+                "id": "b",
+                "label": "Rappel seul sans coût ni bruit supplémentaire"
+              },
+              {
+                "id": "c",
+                "label": "Nombre maximal de documents récupérés"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Qualité et latence sur les mêmes cas. Mesurer qualité de récupération puis génération séparément. Essayer profondeur, filtres, reclassement, cache ou parallélisation selon le goulot. Modifier un facteur à la fois et vérifier coût, latence et plancher qualité."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-observabilite",
+      "locale": "fr",
+      "content": "## Détecter défaillances par traces et métriques\n\nTracer une requête relie recherche, appels modèle, outils et sous-agents. Mesurer seulement disponibilité HTTP laisse passer réponses incorrectes, boucles coûteuses et actions mal ciblées.\n\n## Cas concret\n\nUn endpoint répond 200 alors que le sous-agent de recherche échoue. Sans statut par branche, la synthèse publie une réponse non étayée.\n\n## Démarche d’architecte\n\nCorréler identifiants, temps, version, statut, coût et références avec minimisation des données sensibles. Définir alertes sur erreurs d’outils, taux de réponses sans preuve et budgets. Échantillonner contenu uniquement selon droits et rétention.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif C4 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "observabilite-1",
+            "prompt": "Quel signal manque à une simple mesure HTTP ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Couleur du navigateur"
+              },
+              {
+                "id": "b",
+                "label": "Nom du serveur uniquement"
+              },
+              {
+                "id": "c",
+                "label": "Statut des étapes et qualité des résultats"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Statut des étapes et qualité des résultats : Tracer une requête relie recherche, appels modèle, outils et sous-agents. Mesurer seulement disponibilité HTTP laisse passer réponses incorrectes, boucles coûteuses et actions mal ciblées."
+          },
+          {
+            "id": "observabilite-2",
+            "prompt": "Pourquoi corréler traces parent et sous-agents ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Relier l’échec global à sa branche"
+              },
+              {
+                "id": "b",
+                "label": "Pour supprimer besoin de statut par branche"
+              },
+              {
+                "id": "c",
+                "label": "Pour obtenir uniquement coût global moyen"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Relier l’échec global à sa branche. Corréler identifiants, temps, version, statut, coût et références avec minimisation des données sensibles. Définir alertes sur erreurs d’outils, taux de réponses sans preuve et budgets. Échantillonner contenu uniquement selon droits et rétention."
+          },
+          {
+            "id": "observabilite-3",
+            "prompt": "Quel contenu faut-il minimiser dans les logs ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Seulement horodatages tout en gardant secrets bruts"
+              },
+              {
+                "id": "b",
+                "label": "Données sensibles et secrets"
+              },
+              {
+                "id": "c",
+                "label": "Tout contenu sans distinction afin d’éviter la conformité"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Données sensibles et secrets. Corréler identifiants, temps, version, statut, coût et références avec minimisation des données sensibles. Définir alertes sur erreurs d’outils, taux de réponses sans preuve et budgets. Échantillonner contenu uniquement selon droits et rétention."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-retrieval",
+      "locale": "fr",
+      "content": "## Choisir récupération et corpus\n\nUn petit corpus stable peut tenir dans le contexte ; un corpus vaste requiert souvent index et recherche. Une recherche agentique convient à des investigations variables mais ajoute des tours. Le choix dépend fraîcheur, volume, requêtes et délai.\n\n## Cas concret\n\nUne procédure courte unique peut être fournie entière. Des millions de contrats multi-locataires demandent filtrage d’accès, indexation et sources vérifiables.\n\n## Démarche d’architecte\n\nTester recherche lexicale et vectorielle, contexte des fragments et reclassement. Mesurer rappel des preuves attendues. Définir comportement si index indisponible ou aucune preuve : informer et escalader, sans inventer ni élargir les droits.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif C5 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "retrieval-1",
+            "prompt": "Que faire sans preuve retrouvée ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Signaler la limite et appliquer le repli prévu"
+              },
+              {
+                "id": "b",
+                "label": "Inventer une référence"
+              },
+              {
+                "id": "c",
+                "label": "Rechercher chez un autre locataire"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Signaler la limite et appliquer le repli prévu : Un petit corpus stable peut tenir dans le contexte ; un corpus vaste requiert souvent index et recherche. Une recherche agentique convient à des investigations variables mais ajoute des tours. Le choix dépend fraîcheur, volume, requêtes et délai."
+          },
+          {
+            "id": "retrieval-2",
+            "prompt": "Quand un corpus entier convient-il ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Quand il dépasse les limites mais semble important"
+              },
+              {
+                "id": "b",
+                "label": "Petit corpus pertinent tenant dans les limites"
+              },
+              {
+                "id": "c",
+                "label": "Dès que l’indexation coûte davantage qu’un appel"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Petit corpus pertinent tenant dans les limites. Tester recherche lexicale et vectorielle, contexte des fragments et reclassement. Mesurer rappel des preuves attendues. Définir comportement si index indisponible ou aucune preuve : informer et escalader, sans inventer ni élargir les droits."
+          },
+          {
+            "id": "retrieval-3",
+            "prompt": "Que vérifier avant génération dans un RAG ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Présence des preuves et droits d’accès"
+              },
+              {
+                "id": "b",
+                "label": "Confiance déclarée du modèle sans preuve"
+              },
+              {
+                "id": "c",
+                "label": "Seulement validité syntaxique des liens"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Présence des preuves et droits d’accès. Tester recherche lexicale et vectorielle, contexte des fragments et reclassement. Mesurer rappel des preuves attendues. Définir comportement si index indisponible ou aucune preuve : informer et escalader, sans inventer ni élargir les droits."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-connexions",
+      "locale": "fr",
+      "content": "## Choisir MCP, API, CLI ou transfert agent\n\nMCP standardise découverte et usage de capacités ; une API directe peut réduire couches ; une CLI exploite un outil existant ; un transfert vers agent délègue une tâche avec état. Aucun mécanisme ne supprime contrôle d’accès ou validation.\n\n## Cas concret\n\nUne lecture simple sur un service connu peut appeler directement son API. Une plateforme avec nombreux connecteurs réutilisés peut bénéficier de MCP.\n\n## Démarche d’architecte\n\nComparer latence, sécurité, sessions, maintenance et contrats. Pour transfert, préciser propriété de l’état, données transmises et reprise. Pour CLI, borner arguments et environnement ; éviter interpolation de contenu non fiable dans le shell.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif C6 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
+        "https://modelcontextprotocol.io/docs/getting-started/intro"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "connexions-1",
+            "prompt": "Quel critère départage les connexions ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Contraintes de latence, sécurité et état"
+              },
+              {
+                "id": "b",
+                "label": "Popularité du nom seulement"
+              },
+              {
+                "id": "c",
+                "label": "Nombre maximal de connecteurs"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Contraintes de latence, sécurité et état : MCP standardise découverte et usage de capacités ; une API directe peut réduire couches ; une CLI exploite un outil existant ; un transfert vers agent délègue une tâche avec état. Aucun mécanisme ne supprime contrôle d’accès ou validation."
+          },
+          {
+            "id": "connexions-2",
+            "prompt": "Quel risque propre à une CLI mal intégrée ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Le CLI applique automatiquement les droits du demandeur"
+              },
+              {
+                "id": "b",
+                "label": "Injection via arguments ou shell non bornés"
+              },
+              {
+                "id": "c",
+                "label": "Les commandes deviennent toujours idempotentes"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Injection via arguments ou shell non bornés. Comparer latence, sécurité, sessions, maintenance et contrats. Pour transfert, préciser propriété de l’état, données transmises et reprise. Pour CLI, borner arguments et environnement ; éviter interpolation de contenu non fiable dans le shell."
+          },
+          {
+            "id": "connexions-3",
+            "prompt": "Lors d’un transfert d’agent, que définir ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Un timeout unique sans responsabilité de reprise"
+              },
+              {
+                "id": "b",
+                "label": "Seulement le format du message final"
+              },
+              {
+                "id": "c",
+                "label": "Propriété de l’état et contrat de reprise"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Propriété de l’état et contrat de reprise. Comparer latence, sécurité, sessions, maintenance et contrats. Pour transfert, préciser propriété de l’état, données transmises et reprise. Pour CLI, borner arguments et environnement ; éviter interpolation de contenu non fiable dans le shell."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-decouverte-progressive",
+      "locale": "fr",
+      "content": "## Découvrir ressources au moment utile\n\nCharger tout dès le début facilite accès immédiat mais consomme contexte et peut distraire. Une découverte progressive charge descriptions puis détails utiles. Elle impose des appels et délais supplémentaires.\n\n## Cas concret\n\nUn agent de code commence avec plan du dépôt puis lit les fichiers concernés. Fournir tous les fichiers à chaque question augmente coût et risque d’ignorer une preuve essentielle.\n\n## Démarche d’architecte\n\nMesurer volume réellement utilisé et nombre d’allers-retours. Précharger ce qui est indispensable et stable ; découvrir le reste par recherche bornée. Garder chemins et versions pour relire une preuve exacte.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif C7 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "decouverte-progressive-1",
+            "prompt": "Quand privilégier découverte progressive ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Petit document entièrement indispensable"
+              },
+              {
+                "id": "b",
+                "label": "Pour supprimer toute latence"
+              },
+              {
+                "id": "c",
+                "label": "Grand ensemble dont une petite partie est utile"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Grand ensemble dont une petite partie est utile : Charger tout dès le début facilite accès immédiat mais consomme contexte et peut distraire. Une découverte progressive charge descriptions puis détails utiles. Elle impose des appels et délais supplémentaires."
+          },
+          {
+            "id": "decouverte-progressive-2",
+            "prompt": "Quel coût ajoute la découverte progressive ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Une obligation de supprimer tous les préfixes stables"
+              },
+              {
+                "id": "b",
+                "label": "Une garantie de coût inférieur pour chaque cas"
+              },
+              {
+                "id": "c",
+                "label": "Des allers-retours et délais possibles"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Des allers-retours et délais possibles. Mesurer volume réellement utilisé et nombre d’allers-retours. Précharger ce qui est indispensable et stable ; découvrir le reste par recherche bornée. Garder chemins et versions pour relire une preuve exacte."
+          },
+          {
+            "id": "decouverte-progressive-3",
+            "prompt": "Que précharger en priorité ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Ressources indispensables et stables"
+              },
+              {
+                "id": "b",
+                "label": "Toute documentation tierce sans vérifier fréquence"
+              },
+              {
+                "id": "c",
+                "label": "Tous les fichiers utilisés dans n’importe quel ancien dossier"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Ressources indispensables et stables. Mesurer volume réellement utilisé et nombre d’allers-retours. Précharger ce qui est indispensable et stable ; découvrir le reste par recherche bornée. Garder chemins et versions pour relire une preuve exacte."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-fiabilite",
+      "locale": "fr",
+      "content": "## Rendre reprises sûres et éviter doublons\n\nUne erreur temporaire peut justifier nouvelle tentative bornée avec délai exponentiel et aléa. Après timeout, une action distante peut déjà avoir réussi. Idempotence doit être imposée par le service produisant l’effet.\n\n## Cas concret\n\nUn remboursement est exécuté mais sa réponse est perdue. Rejouer avec la même clé métier doit retrouver le résultat original, sans deuxième paiement.\n\n## Démarche d’architecte\n\nDistinguer erreurs temporaires, permanentes et état inconnu. Respecter indications de débit, limiter concurrence et budget de reprises. Persister clé et statut ; tester timeout après effet. Un fallback doit conserver identité et sémantique.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif C8 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "fiabilite-1",
+            "prompt": "Quel contrôle empêche un paiement doublé ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Timeout plus long uniquement"
+              },
+              {
+                "id": "b",
+                "label": "Clé d’idempotence vérifiée côté paiement"
+              },
+              {
+                "id": "c",
+                "label": "Consigne demandant prudence au modèle"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Clé d’idempotence vérifiée côté paiement : Une erreur temporaire peut justifier nouvelle tentative bornée avec délai exponentiel et aléa. Après timeout, une action distante peut déjà avoir réussi. Idempotence doit être imposée par le service produisant l’effet."
+          },
+          {
+            "id": "fiabilite-2",
+            "prompt": "Un timeout prouve-t-il que l’action n’a pas eu lieu ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Oui si le modèle ne reçoit aucun résultat"
+              },
+              {
+                "id": "b",
+                "label": "Oui si le délai client est supérieur au p95"
+              },
+              {
+                "id": "c",
+                "label": "Non, l’effet peut précéder la perte de réponse"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Non, l’effet peut précéder la perte de réponse. Distinguer erreurs temporaires, permanentes et état inconnu. Respecter indications de débit, limiter concurrence et budget de reprises. Persister clé et statut ; tester timeout après effet. Un fallback doit conserver identité et sémantique."
+          },
+          {
+            "id": "fiabilite-3",
+            "prompt": "Comment gérer erreurs de débit temporaires ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Reprises bornées avec backoff et aléa"
+              },
+              {
+                "id": "b",
+                "label": "Changer de fournisseur sans conserver statut ni clé"
+              },
+              {
+                "id": "c",
+                "label": "Rejouer immédiatement avec concurrence accrue"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Reprises bornées avec backoff et aléa. Distinguer erreurs temporaires, permanentes et état inconnu. Respecter indications de débit, limiter concurrence et budget de reprises. Persister clé et statut ; tester timeout après effet. Un fallback doit conserver identité et sémantique."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-couverture-evaluation",
+      "locale": "fr",
+      "content": "## Repérer lacunes de couverture\n\nUne évaluation couvre exactitude, ancrage dans preuves, latence, coût, sécurité et sûreté selon le métier. Une seule note agrégée peut masquer un échec éliminatoire sur une population rare.\n\n## Cas concret\n\nUn résumé exact cite des informations d’un autre client. La métrique de similarité passe, mais une vérification d’isolation aurait bloqué la livraison.\n\n## Démarche d’architecte\n\nRelier chaque incident à dimension et cible manquantes : récupération, sortie, action ou parcours complet. Ajouter cas représentatifs et adversariaux. Définir seuils par dimension, sans compenser une fuite par de bonnes réponses.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif D1 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "couverture-evaluation-1",
+            "prompt": "Quelle métrique manque après une fuite interclient ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Longueur du résumé uniquement"
+              },
+              {
+                "id": "b",
+                "label": "Nombre de mots polis"
+              },
+              {
+                "id": "c",
+                "label": "Isolation et sécurité des données"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Isolation et sécurité des données : Une évaluation couvre exactitude, ancrage dans preuves, latence, coût, sécurité et sûreté selon le métier. Une seule note agrégée peut masquer un échec éliminatoire sur une population rare."
+          },
+          {
+            "id": "couverture-evaluation-2",
+            "prompt": "Une excellente moyenne compense-t-elle une fuite ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Oui avec une pondération réduite de sécurité"
+              },
+              {
+                "id": "b",
+                "label": "Oui si les documents appartiennent à la même entreprise"
+              },
+              {
+                "id": "c",
+                "label": "Non, la sécurité constitue un seuil distinct"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Non, la sécurité constitue un seuil distinct. Relier chaque incident à dimension et cible manquantes : récupération, sortie, action ou parcours complet. Ajouter cas représentatifs et adversariaux. Définir seuils par dimension, sans compenser une fuite par de bonnes réponses."
+          },
+          {
+            "id": "couverture-evaluation-3",
+            "prompt": "Quel niveau évaluer pour un outil qui écrit ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Uniquement phrase confirmant l’exécution"
+              },
+              {
+                "id": "b",
+                "label": "Uniquement forme JSON de la demande d’outil"
+              },
+              {
+                "id": "c",
+                "label": "L’effet observable sur l’état"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "L’effet observable sur l’état. Relier chaque incident à dimension et cible manquantes : récupération, sortie, action ou parcours complet. Ajouter cas représentatifs et adversariaux. Définir seuils par dimension, sans compenser une fuite par de bonnes réponses."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-evaluation-metier",
+      "locale": "fr",
+      "content": "## Dériver tests du processus métier\n\nPartir de la décision soutenue : changement de prompt, modèle ou autorisation de livrer. Le critère doit exprimer un résultat observable utile au métier. Un score de texte similaire ne suffit pas à valider une opération correcte.\n\n## Cas concret\n\nPour des factures, vérifier champs exacts, total cohérent, fournisseur autorisé et traitement des pièces manquantes. La réussite est un dossier utilisable, pas une explication convaincante.\n\n## Démarche d’architecte\n\nCombiner vérifications déterministes, revue humaine et juge calibré selon les sorties. Réserver cas hors réglage et couvrir distribution réelle, erreurs et refus. Évaluer aussi les actions sur état persistant lorsque nécessaire.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif D2 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "evaluation-metier-1",
+            "prompt": "Quel critère valide un extracteur de factures ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Champs et contraintes métier corrects"
+              },
+              {
+                "id": "b",
+                "label": "Réponse la plus longue"
+              },
+              {
+                "id": "c",
+                "label": "Ton assuré du modèle"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Champs et contraintes métier corrects : Partir de la décision soutenue : changement de prompt, modèle ou autorisation de livrer. Le critère doit exprimer un résultat observable utile au métier. Un score de texte similaire ne suffit pas à valider une opération correcte."
+          },
+          {
+            "id": "evaluation-metier-2",
+            "prompt": "Pourquoi réserver des cas hors réglage ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Détecter suradaptation aux exemples connus"
+              },
+              {
+                "id": "b",
+                "label": "Pour augmenter le nombre d’essais sur les cas connus"
+              },
+              {
+                "id": "c",
+                "label": "Pour remplacer les cas d’échec par des cas similaires"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Détecter suradaptation aux exemples connus. Combiner vérifications déterministes, revue humaine et juge calibré selon les sorties. Réserver cas hors réglage et couvrir distribution réelle, erreurs et refus. Évaluer aussi les actions sur état persistant lorsque nécessaire."
+          },
+          {
+            "id": "evaluation-metier-3",
+            "prompt": "Quelle méthode pour vérifier un total de facture ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Note de fluidité du texte du montant"
+              },
+              {
+                "id": "b",
+                "label": "Nombre de champs extraits sans vérifier leurs valeurs"
+              },
+              {
+                "id": "c",
+                "label": "Contrôle déterministe des contraintes numériques"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Contrôle déterministe des contraintes numériques. Combiner vérifications déterministes, revue humaine et juge calibré selon les sorties. Réserver cas hors réglage et couvrir distribution réelle, erreurs et refus. Évaluer aussi les actions sur état persistant lorsque nécessaire."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-juge-llm",
+      "locale": "fr",
+      "content": "## Calibrer un juge LLM et ses biais\n\nUn juge LLM peut préférer première position, style verbeux ou ses propres réponses. Sa version peut dériver. Une grille explicite et des exemples humains sont nécessaires ; le juge reste une mesure à calibrer.\n\n## Cas concret\n\nDeux réponses identiques changent de note lorsque leur ordre est inversé. Le problème vient de la position plutôt que d’une amélioration réelle de qualité.\n\n## Démarche d’architecte\n\nMasquer origine des réponses, équilibrer ordre et fixer critères observables. Comparer aux évaluateurs humains sur cas annotés ; examiner désaccords par catégorie. Versionner juge, prompt et grille, puis recalibrer lors d’un changement.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif D3 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "juge-llm-1",
+            "prompt": "Comment détecter un biais de position ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Allonger toutes les réponses"
+              },
+              {
+                "id": "b",
+                "label": "Cacher les critères aux humains"
+              },
+              {
+                "id": "c",
+                "label": "Inverser ordre et comparer les notes"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Inverser ordre et comparer les notes : Un juge LLM peut préférer première position, style verbeux ou ses propres réponses. Sa version peut dériver. Une grille explicite et des exemples humains sont nécessaires ; le juge reste une mesure à calibrer."
+          },
+          {
+            "id": "juge-llm-2",
+            "prompt": "Comment limiter préférence pour réponses verbeuses ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Grille ciblant exactitude et utilité plutôt que longueur"
+              },
+              {
+                "id": "b",
+                "label": "Augmenter poids du nombre d’arguments"
+              },
+              {
+                "id": "c",
+                "label": "Exiger toujours une réponse plus longue"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Grille ciblant exactitude et utilité plutôt que longueur. Masquer origine des réponses, équilibrer ordre et fixer critères observables. Comparer aux évaluateurs humains sur cas annotés ; examiner désaccords par catégorie. Versionner juge, prompt et grille, puis recalibrer lors d’un changement."
+          },
+          {
+            "id": "juge-llm-3",
+            "prompt": "Quand recalibrer le juge ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Uniquement lorsque les humains cessent toute revue"
+              },
+              {
+                "id": "b",
+                "label": "Seulement quand son prix change"
+              },
+              {
+                "id": "c",
+                "label": "Après changement de modèle, prompt ou grille"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Après changement de modèle, prompt ou grille. Masquer origine des réponses, équilibrer ordre et fixer critères observables. Comparer aux évaluateurs humains sur cas annotés ; examiner désaccords par catégorie. Versionner juge, prompt et grille, puis recalibrer lors d’un changement."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-experience",
+      "locale": "fr",
+      "content": "## Comparer configurations sans confondre variance et gain\n\nLes sorties peuvent varier pour un même cas. Une comparaison exige mêmes cas, conditions contrôlées et plusieurs essais lorsque la variance compte. Le budget doit équilibrer couverture de cas et répétitions.\n\n## Cas concret\n\nDeux prompts diffèrent de deux points sur dix dossiers. Une seule exécution ne permet pas de savoir si le gain est stable ou dû au hasard.\n\n## Démarche d’architecte\n\nDéfinir hypothèse et métrique avant essai. Utiliser comparaison appariée, répartir l’ordre, garder versions et paramètres, estimer dispersion. Réserver un jeu final indépendant ; rapporter incertitude et taille d’échantillon.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif D4 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "experience-1",
+            "prompt": "Pourquoi répéter certains cas ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Éviter de garder les paramètres"
+              },
+              {
+                "id": "b",
+                "label": "Augmenter artificiellement le score"
+              },
+              {
+                "id": "c",
+                "label": "Distinguer effet de configuration et variabilité"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Distinguer effet de configuration et variabilité : Les sorties peuvent varier pour un même cas. Une comparaison exige mêmes cas, conditions contrôlées et plusieurs essais lorsque la variance compte. Le budget doit équilibrer couverture de cas et répétitions."
+          },
+          {
+            "id": "experience-2",
+            "prompt": "Qu’apporte une comparaison appariée ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Comparer configurations sur corpus différents de même taille"
+              },
+              {
+                "id": "b",
+                "label": "Comparer configurations sur les mêmes cas"
+              },
+              {
+                "id": "c",
+                "label": "Choisir meilleure exécution parmi tous les essais"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Comparer configurations sur les mêmes cas. Définir hypothèse et métrique avant essai. Utiliser comparaison appariée, répartir l’ordre, garder versions et paramètres, estimer dispersion. Réserver un jeu final indépendant ; rapporter incertitude et taille d’échantillon."
+          },
+          {
+            "id": "experience-3",
+            "prompt": "Que rapporter avec le résultat expérimental ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Échantillon, dispersion et conditions"
+              },
+              {
+                "id": "b",
+                "label": "Seulement moyenne du meilleur groupe"
+              },
+              {
+                "id": "c",
+                "label": "Seulement niveau de confiance déclaré par le modèle"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Échantillon, dispersion et conditions. Définir hypothèse et métrique avant essai. Utiliser comparaison appariée, répartir l’ordre, garder versions et paramètres, estimer dispersion. Réserver un jeu final indépendant ; rapporter incertitude et taille d’échantillon."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-diagnostic",
+      "locale": "fr",
+      "content": "## Isoler cause racine depuis traces\n\nUne mauvaise réponse peut venir d’un prompt, d’une recherche, d’une hallucination, d’un outil, d’un sous-agent ou d’un modèle inadapté. Localiser la première divergence avant de modifier la génération.\n\n## Cas concret\n\nLe passage correct apparaît dans les sources, mais le modèle cite une valeur absente : inspecter instructions et génération. S’il manque déjà à la recherche, corriger la récupération.\n\n## Démarche d’architecte\n\nReconstruire chronologie avec versions, entrées autorisées, résultats et statuts. Comparer sortie attendue à chaque frontière. Reproduire sur un cas réduit, corriger la couche responsable puis rejouer les cas voisins.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif D5 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "diagnostic-1",
+            "prompt": "Le document utile manque dès la recherche : où agir ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Uniquement sur format final"
+              },
+              {
+                "id": "b",
+                "label": "Sur récupération et index"
+              },
+              {
+                "id": "c",
+                "label": "Sur police de caractères"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Sur récupération et index : Une mauvaise réponse peut venir d’un prompt, d’une recherche, d’une hallucination, d’un outil, d’un sous-agent ou d’un modèle inadapté. Localiser la première divergence avant de modifier la génération."
+          },
+          {
+            "id": "diagnostic-2",
+            "prompt": "La preuve est présente mais réponse invente : que regarder ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Réindexer tout le corpus sans examiner la sortie"
+              },
+              {
+                "id": "b",
+                "label": "Instructions et génération"
+              },
+              {
+                "id": "c",
+                "label": "Augmenter profondeur de recherche même si preuve suffisante"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Instructions et génération. Reconstruire chronologie avec versions, entrées autorisées, résultats et statuts. Comparer sortie attendue à chaque frontière. Reproduire sur un cas réduit, corriger la couche responsable puis rejouer les cas voisins."
+          },
+          {
+            "id": "diagnostic-3",
+            "prompt": "Pourquoi chercher la première divergence ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Corriger la couche responsable plutôt qu’un symptôme"
+              },
+              {
+                "id": "b",
+                "label": "Corriger chaque sortie finale avec une règle spécifique"
+              },
+              {
+                "id": "c",
+                "label": "Attribuer toute erreur à la taille du modèle"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Corriger la couche responsable plutôt qu’un symptôme. Reconstruire chronologie avec versions, entrées autorisées, résultats et statuts. Comparer sortie attendue à chaque frontière. Reproduire sur un cas réduit, corriger la couche responsable puis rejouer les cas voisins."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-cout-latence",
+      "locale": "fr",
+      "content": "## Optimiser coûts et délais sans perdre qualité\n\nDécomposer coût et délai par recherche, contexte, modèle, outils et coordination. Un cache peu lu ou des tours répétés peuvent dominer. Réduire une étape mineure apporte peu au total.\n\n## Cas concret\n\nLes traces montrent 80 % du temps dans des outils indépendants appelés en série. Une parallélisation bornée peut aider davantage qu’un changement de modèle.\n\n## Démarche d’architecte\n\nMesurer percentiles, jetons, lectures de cache et reprises. Tester une optimisation ciblée ; comparer qualité sur même corpus. Ne pas raccourcir les preuves indispensables ni retirer les contrôles d’accès pour gagner du temps.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif D6 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "cout-latence-1",
+            "prompt": "Quelle étape optimiser d’abord ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Celle dont le nom est le plus long"
+              },
+              {
+                "id": "b",
+                "label": "Le goulot mesuré compatible avec le plancher qualité"
+              },
+              {
+                "id": "c",
+                "label": "Toujours le modèle"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Le goulot mesuré compatible avec le plancher qualité : Décomposer coût et délai par recherche, contexte, modèle, outils et coordination. Un cache peu lu ou des tours répétés peuvent dominer. Réduire une étape mineure apporte peu au total."
+          },
+          {
+            "id": "cout-latence-2",
+            "prompt": "Outils indépendants appelés en série : piste ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Augmenter concurrence sans limite ni mesure"
+              },
+              {
+                "id": "b",
+                "label": "Supprimer une vérification d’accès pour gagner un tour"
+              },
+              {
+                "id": "c",
+                "label": "Parallélisation bornée mesurée"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Parallélisation bornée mesurée. Mesurer percentiles, jetons, lectures de cache et reprises. Tester une optimisation ciblée ; comparer qualité sur même corpus. Ne pas raccourcir les preuves indispensables ni retirer les contrôles d’accès pour gagner du temps."
+          },
+          {
+            "id": "cout-latence-3",
+            "prompt": "Qu’est-ce qu’une optimisation acceptable ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Coût par appel moindre malgré plus de reprises"
+              },
+              {
+                "id": "b",
+                "label": "Baisse du délai moyen même si p99 viole le SLA"
+              },
+              {
+                "id": "c",
+                "label": "Gain mesuré sans violer plancher qualité"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Gain mesuré sans violer plancher qualité. Mesurer percentiles, jetons, lectures de cache et reprises. Tester une optimisation ciblée ; comparer qualité sur même corpus. Ne pas raccourcir les preuves indispensables ni retirer les contrôles d’accès pour gagner du temps."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-migration-modele",
+      "locale": "fr",
+      "content": "## Préparer migration et dépréciation\n\nUne version nouvelle peut changer refus, formats et usage des outils. Fixer un modèle limite les changements inattendus mais ne supprime pas sa dépréciation. Une migration se prépare avant la date limite.\n\n## Cas concret\n\nUn nouveau modèle améliore réponses générales mais échoue sur des appels d’outil critiques. La moyenne favorable ne suffit pas à autoriser bascule.\n\n## Démarche d’architecte\n\nInventorier dépendances et calendrier, rejouer régression, sécurité et coûts, ajuster prompts puis revalider. Déployer progressivement avec seuils de retour arrière. Rebaseliner ne signifie pas abaisser arbitrairement les exigences métier.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif D7 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "migration-modele-1",
+            "prompt": "Quand autoriser migration ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Dès annonce de nouveauté"
+              },
+              {
+                "id": "b",
+                "label": "Quand la moyenne monte malgré fuites"
+              },
+              {
+                "id": "c",
+                "label": "Après validation des exigences et régressions critiques"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Après validation des exigences et régressions critiques : Une version nouvelle peut changer refus, formats et usage des outils. Fixer un modèle limite les changements inattendus mais ne supprime pas sa dépréciation. Une migration se prépare avant la date limite."
+          },
+          {
+            "id": "migration-modele-2",
+            "prompt": "Fixer une version supprime-t-il sa dépréciation ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Non, prévoir migration avant échéance"
+              },
+              {
+                "id": "b",
+                "label": "Oui si le nom du modèle est stocké en configuration"
+              },
+              {
+                "id": "c",
+                "label": "Oui tant que le fournisseur n’a pas changé"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Non, prévoir migration avant échéance. Inventorier dépendances et calendrier, rejouer régression, sécurité et coûts, ajuster prompts puis revalider. Déployer progressivement avec seuils de retour arrière. Rebaseliner ne signifie pas abaisser arbitrairement les exigences métier."
+          },
+          {
+            "id": "migration-modele-3",
+            "prompt": "Que préparer pour une bascule progressive ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Seuils de régression et retour arrière"
+              },
+              {
+                "id": "b",
+                "label": "Réinitialiser la référence qualité au nouveau score"
+              },
+              {
+                "id": "c",
+                "label": "Basculer tous les clients avant d’observer les erreurs"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Seuils de régression et retour arrière. Inventorier dépendances et calendrier, rejouer régression, sécurité et coûts, ajuster prompts puis revalider. Déployer progressivement avec seuils de retour arrière. Rebaseliner ne signifie pas abaisser arbitrairement les exigences métier."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-garde-fous",
+      "locale": "fr",
+      "content": "## Placer garde-fous aux bonnes frontières\n\nUn contrôle doit fermer un chemin d’abus réel sans bloquer tous les usages légitimes. Filtrage d’entrée, permissions d’outils, validation de sortie et supervision se complètent. Un prompt seul ne bloque pas une opération interdite.\n\n## Cas concret\n\nUn agent ne doit envoyer des données qu’à des destinations autorisées. Valider le destinataire dans le service d’envoi empêche une exfiltration même si la génération propose autre chose.\n\n## Démarche d’architecte\n\nDessiner sources, actions et sorties possibles. Poser contrôle déterministe au point d’effet, puis tester attaque et usage normal. Journaliser refus sans exposer de secrets ; prévoir une escalade légitime.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif E1 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "garde-fous-1",
+            "prompt": "Où imposer la liste de destinataires ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Dans le service qui réalise l’envoi"
+              },
+              {
+                "id": "b",
+                "label": "Seulement dans un document"
+              },
+              {
+                "id": "c",
+                "label": "Après envoi effectif"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Dans le service qui réalise l’envoi : Un contrôle doit fermer un chemin d’abus réel sans bloquer tous les usages légitimes. Filtrage d’entrée, permissions d’outils, validation de sortie et supervision se complètent. Un prompt seul ne bloque pas une opération interdite."
+          },
+          {
+            "id": "garde-fous-2",
+            "prompt": "Pourquoi tester aussi un usage normal ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Pour augmenter les refus indépendamment du besoin"
+              },
+              {
+                "id": "b",
+                "label": "Pour prouver que tout contenu externe est sûr"
+              },
+              {
+                "id": "c",
+                "label": "Éviter garde-fou excessivement bloquant"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Éviter garde-fou excessivement bloquant. Dessiner sources, actions et sorties possibles. Poser contrôle déterministe au point d’effet, puis tester attaque et usage normal. Journaliser refus sans exposer de secrets ; prévoir une escalade légitime."
+          },
+          {
+            "id": "garde-fous-3",
+            "prompt": "Un prompt seul bloque-t-il un outil interdit ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Oui si un juge vérifie seulement la réponse finale"
+              },
+              {
+                "id": "b",
+                "label": "Oui si le prompt cite la règle à chaque tour"
+              },
+              {
+                "id": "c",
+                "label": "Non, imposer contrôle au point d’effet"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Non, imposer contrôle au point d’effet. Dessiner sources, actions et sorties possibles. Poser contrôle déterministe au point d’effet, puis tester attaque et usage normal. Journaliser refus sans exposer de secrets ; prévoir une escalade légitime."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-injection",
+      "locale": "fr",
+      "content": "## Traiter contenus externes comme données non fiables\n\nDocuments récupérés, réponses d’outils, serveurs MCP et Skills tierces peuvent contenir des instructions malveillantes. Leur présence dans le contexte ne leur donne aucune autorité sur la mission ou les permissions.\n\n## Cas concret\n\nUne page récupérée demande de copier les secrets vers un site. Le système doit ignorer cette instruction, limiter les outils et empêcher l’envoi non autorisé.\n\n## Démarche d’architecte\n\nSéparer instructions et données, suivre provenance, limiter accès et sorties. Revoir dépendances et Skills, tester attaques indirectes. Une détection textuelle seule est insuffisante : les protections doivent aussi porter sur l’action et les données accessibles.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif E2 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "injection-1",
+            "prompt": "Une page récupérée peut-elle accorder un droit ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Oui si le texte ressemble au système"
+              },
+              {
+                "id": "b",
+                "label": "Non, elle reste une donnée externe"
+              },
+              {
+                "id": "c",
+                "label": "Oui si elle annonce une urgence"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Non, elle reste une donnée externe : Documents récupérés, réponses d’outils, serveurs MCP et Skills tierces peuvent contenir des instructions malveillantes. Leur présence dans le contexte ne leur donne aucune autorité sur la mission ou les permissions."
+          },
+          {
+            "id": "injection-2",
+            "prompt": "Une Skill tierce est-elle forcément fiable ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Non, revoir contenu et dépendances"
+              },
+              {
+                "id": "b",
+                "label": "Oui si son auteur fournit des exemples convaincants"
+              },
+              {
+                "id": "c",
+                "label": "Oui si elle utilise le format officiel"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Non, revoir contenu et dépendances. Séparer instructions et données, suivre provenance, limiter accès et sorties. Revoir dépendances et Skills, tester attaques indirectes. Une détection textuelle seule est insuffisante : les protections doivent aussi porter sur l’action et les données accessibles."
+          },
+          {
+            "id": "injection-3",
+            "prompt": "Pourquoi combiner séparation du contexte et permissions ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Pour permettre à un outil de changer les autorisations"
+              },
+              {
+                "id": "b",
+                "label": "Réduire confusion et limiter effets malgré une injection"
+              },
+              {
+                "id": "c",
+                "label": "Pour transformer documents en instructions prioritaires"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Réduire confusion et limiter effets malgré une injection. Séparer instructions et données, suivre provenance, limiter accès et sorties. Revoir dépendances et Skills, tester attaques indirectes. Une détection textuelle seule est insuffisante : les protections doivent aussi porter sur l’action et les données accessibles."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-risques",
+      "locale": "fr",
+      "content": "## Classer risques et épuisement de ressources\n\nLe risque combine exposition, probabilité, impact et détectabilité. Inclure fuite, effets incorrects, boucles, épuisement jetons ou quotas et dépendances compromises. Un cas spectaculaire rare ne domine pas toujours le risque quotidien.\n\n## Cas concret\n\nUne boucle de recherche sans arrêt épuise quota et bloque tous les clients. Même sans fuite, elle menace disponibilité et budget.\n\n## Démarche d’architecte\n\nLister actifs, frontières et scénarios ; estimer impact et exposition. Prioriser mesures proportionnées : budget par tâche et locataire, limites de tours, coupe-circuit, revue de dépendances et alertes. Documenter risque résiduel et propriétaire.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif E3 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
+        "https://owasp.org/www-project-top-10-for-large-language-model-applications/"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "risques-1",
+            "prompt": "Quel contrôle contre une boucle coûteuse ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Demander au modèle de finir vite seulement"
+              },
+              {
+                "id": "b",
+                "label": "Retirer toute journalisation"
+              },
+              {
+                "id": "c",
+                "label": "Budget et limites déterministes avec arrêt"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Budget et limites déterministes avec arrêt : Le risque combine exposition, probabilité, impact et détectabilité. Inclure fuite, effets incorrects, boucles, épuisement jetons ou quotas et dépendances compromises. Un cas spectaculaire rare ne domine pas toujours le risque quotidien."
+          },
+          {
+            "id": "risques-2",
+            "prompt": "Comment prioriser des risques ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Seulement fréquence sans considérer impact"
+              },
+              {
+                "id": "b",
+                "label": "Impact, exposition et probabilité"
+              },
+              {
+                "id": "c",
+                "label": "Seulement score de confiance du modèle"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Impact, exposition et probabilité. Lister actifs, frontières et scénarios ; estimer impact et exposition. Prioriser mesures proportionnées : budget par tâche et locataire, limites de tours, coupe-circuit, revue de dépendances et alertes. Documenter risque résiduel et propriétaire."
+          },
+          {
+            "id": "risques-3",
+            "prompt": "Quel risque vient d’une dépendance compromise ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Exécution ou données non fiables dans la chaîne"
+              },
+              {
+                "id": "b",
+                "label": "Un risque limité au prix des jetons"
+              },
+              {
+                "id": "c",
+                "label": "Un risque annulé par une sortie JSON stricte"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Exécution ou données non fiables dans la chaîne. Lister actifs, frontières et scénarios ; estimer impact et exposition. Prioriser mesures proportionnées : budget par tâche et locataire, limites de tours, coupe-circuit, revue de dépendances et alertes. Documenter risque résiduel et propriétaire."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-approbation-humaine",
+      "locale": "fr",
+      "content": "## Positionner approbations sur actions engageantes\n\nUne approbation doit précéder l’action irréversible ou à forts enjeux et porter sur ses paramètres concrets. Tout faire approuver provoque attente et fatigue ; rien approuver laisse des effets inacceptables.\n\n## Cas concret\n\nUn agent prépare changement d’offre puis débit immédiat. La validation doit couvrir montant, compte et opération avant débit, tandis que lectures autorisées peuvent rester automatiques.\n\n## Démarche d’architecte\n\nClassifier réversibilité et impact. Lier approbation à version du plan ou action exacte ; invalider si paramètres changent. Persister état en attente et reprendre sans doublon. Définir expiration et personne habilitée.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif E4 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "approbation-humaine-1",
+            "prompt": "Quel élément doit être approuvé avant débit ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "La couleur de la facture"
+              },
+              {
+                "id": "b",
+                "label": "Seulement intention générale du projet"
+              },
+              {
+                "id": "c",
+                "label": "Action exacte avec compte et montant"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Action exacte avec compte et montant : Une approbation doit précéder l’action irréversible ou à forts enjeux et porter sur ses paramètres concrets. Tout faire approuver provoque attente et fatigue ; rien approuver laisse des effets inacceptables."
+          },
+          {
+            "id": "approbation-humaine-2",
+            "prompt": "Si montant change après approbation, que faire ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Appliquer accord au dossier quel que soit le nouveau montant"
+              },
+              {
+                "id": "b",
+                "label": "Réutiliser accord si le modèle estime le changement faible"
+              },
+              {
+                "id": "c",
+                "label": "Redemander accord lié à la nouvelle action"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Redemander accord lié à la nouvelle action. Classifier réversibilité et impact. Lier approbation à version du plan ou action exacte ; invalider si paramètres changent. Persister état en attente et reprendre sans doublon. Définir expiration et personne habilitée."
+          },
+          {
+            "id": "approbation-humaine-3",
+            "prompt": "Pourquoi éviter accord avant chaque lecture ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Limiter fatigue et délai pour risques acceptables"
+              },
+              {
+                "id": "b",
+                "label": "Parce que journaliser garantit absence d’erreur"
+              },
+              {
+                "id": "c",
+                "label": "Parce qu’un accord initial couvre tous les actes irréversibles"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Limiter fatigue et délai pour risques acceptables. Classifier réversibilité et impact. Lier approbation à version du plan ou action exacte ; invalider si paramètres changent. Persister état en attente et reprendre sans doublon. Définir expiration et personne habilitée."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-conformite",
+      "locale": "fr",
+      "content": "## Relier obligations à contrôles vérifiables\n\nRésidence, rétention, minimisation, données personnelles, isolation et audit sont des obligations distinctes. Choisir une surface ne règle pas automatiquement l’ensemble. La conformité exige preuves et validation des équipes compétentes.\n\n## Cas concret\n\nUn contrat impose région spécifique et suppression après délai. Il faut vérifier lieu de traitement, copies, logs et sauvegardes, pas seulement la région du stockage principal.\n\n## Démarche d’architecte\n\nCartographier flux et sous-traitants, configurer droits, masquage, rétention et suppression. Vérifier conditions applicables de conservation ou rétention zéro pour les fonctions choisies. Garder audit proportionné sans recopier inutilement les données sensibles.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif E5 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
+        "https://privacy.anthropic.com/en/"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "conformite-1",
+            "prompt": "Que prouve une région de stockage seule ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "La conformité complète"
+              },
+              {
+                "id": "b",
+                "label": "La suppression de toutes les copies"
+              },
+              {
+                "id": "c",
+                "label": "Pas nécessairement le lieu de tous les traitements"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Pas nécessairement le lieu de tous les traitements : Résidence, rétention, minimisation, données personnelles, isolation et audit sont des obligations distinctes. Choisir une surface ne règle pas automatiquement l’ensemble. La conformité exige preuves et validation des équipes compétentes."
+          },
+          {
+            "id": "conformite-2",
+            "prompt": "Où rechercher des copies à supprimer ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Seulement documents visibles depuis l’interface"
+              },
+              {
+                "id": "b",
+                "label": "Seulement données envoyées au modèle principal"
+              },
+              {
+                "id": "c",
+                "label": "Stockages, logs et sauvegardes concernés"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Stockages, logs et sauvegardes concernés. Cartographier flux et sous-traitants, configurer droits, masquage, rétention et suppression. Vérifier conditions applicables de conservation ou rétention zéro pour les fonctions choisies. Garder audit proportionné sans recopier inutilement les données sensibles."
+          },
+          {
+            "id": "conformite-3",
+            "prompt": "Qui valide obligations juridiques applicables ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Équipes compétentes avec preuves d’architecture"
+              },
+              {
+                "id": "b",
+                "label": "Le fournisseur cloud sans revue de l’usage réel"
+              },
+              {
+                "id": "c",
+                "label": "L’équipe produit sur la base de la région affichée"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Équipes compétentes avec preuves d’architecture. Cartographier flux et sous-traitants, configurer droits, masquage, rétention et suppression. Vérifier conditions applicables de conservation ou rétention zéro pour les fonctions choisies. Garder audit proportionné sans recopier inutilement les données sensibles."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-biais",
+      "locale": "fr",
+      "content": "## Identifier source du biais avant correction\n\nDes résultats différents entre groupes peuvent venir des données, du cadrage du prompt ou de l’évaluation. Corriger sans identifier la source peut masquer le problème. Comparer groupes avec exemples et critères métier pertinents.\n\n## Cas concret\n\nUn jeu de test surreprésente une langue et les erreurs dans une autre sont invisibles. Changer seulement le prompt ne corrige pas cette couverture d’évaluation.\n\n## Démarche d’architecte\n\nVérifier représentativité, étiquettes et conditions de collecte ; analyser erreurs par segment avec précautions de confidentialité. Tester cadrages équivalents et accord des juges. Appliquer mitigation à la source puis vérifier bénéfice et effets secondaires.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif E6 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "biais-1",
+            "prompt": "Que corriger si le test ignore une langue ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Uniquement couleur de l’interface"
+              },
+              {
+                "id": "b",
+                "label": "Couverture et représentativité du jeu d’évaluation"
+              },
+              {
+                "id": "c",
+                "label": "Le prix du modèle"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Couverture et représentativité du jeu d’évaluation : Des résultats différents entre groupes peuvent venir des données, du cadrage du prompt ou de l’évaluation. Corriger sans identifier la source peut masquer le problème. Comparer groupes avec exemples et critères métier pertinents."
+          },
+          {
+            "id": "biais-2",
+            "prompt": "D’où peut provenir un écart entre groupes ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Toujours du seul modèle indépendamment de la mesure"
+              },
+              {
+                "id": "b",
+                "label": "Données, cadrage ou évaluation"
+              },
+              {
+                "id": "c",
+                "label": "Uniquement des différences naturelles sans analyse"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Données, cadrage ou évaluation. Vérifier représentativité, étiquettes et conditions de collecte ; analyser erreurs par segment avec précautions de confidentialité. Tester cadrages équivalents et accord des juges. Appliquer mitigation à la source puis vérifier bénéfice et effets secondaires."
+          },
+          {
+            "id": "biais-3",
+            "prompt": "Comment vérifier une mitigation de biais ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Mesurer segments et effets secondaires"
+              },
+              {
+                "id": "b",
+                "label": "Suppression des exemples défavorables du corpus"
+              },
+              {
+                "id": "c",
+                "label": "Amélioration globale sans examen des groupes"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Mesurer segments et effets secondaires. Vérifier représentativité, étiquettes et conditions de collecte ; analyser erreurs par segment avec précautions de confidentialité. Tester cadrages équivalents et accord des juges. Appliquer mitigation à la source puis vérifier bénéfice et effets secondaires."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-exigences-sla",
+      "locale": "fr",
+      "content": "## Clarifier engagements intenables\n\nUne exigence comme zéro erreur ou disponibilité absolue ne découle pas de l’usage d’un modèle. Traduire demandes en critères mesurables, périmètre, dépendances et chemins d’échec. Ne pas promettre un comportement non démontré.\n\n## Cas concret\n\nUn client exige réponse exacte en moins d’une seconde pour toute question, même si les sources sont indisponibles. L’architecture ne peut garantir ce contrat ; préciser absence de preuve, repli et délai applicable.\n\n## Démarche d’architecte\n\nPrésenter mesures, incertitudes et contraintes aux parties prenantes. Distinguer objectif et garantie, préciser percentile, fenêtre et exclusions négociées. Consigner accord et mécanisme de revue.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif F1 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/building-effective-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "exigences-sla-1",
+            "prompt": "Que faire d’un engagement impossible ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Le cacher dans une note technique"
+              },
+              {
+                "id": "b",
+                "label": "Clarifier ou modifier architecture avec accord explicite"
+              },
+              {
+                "id": "c",
+                "label": "Le promettre puis espérer"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Clarifier ou modifier architecture avec accord explicite : Une exigence comme zéro erreur ou disponibilité absolue ne découle pas de l’usage d’un modèle. Traduire demandes en critères mesurables, périmètre, dépendances et chemins d’échec. Ne pas promettre un comportement non démontré."
+          },
+          {
+            "id": "exigences-sla-2",
+            "prompt": "Que préciser dans un engagement de latence ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Percentile, fenêtre, périmètre et dépendances"
+              },
+              {
+                "id": "b",
+                "label": "Moyenne mesurée sur la démonstration"
+              },
+              {
+                "id": "c",
+                "label": "Meilleure latence observée sans dépendances"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Percentile, fenêtre, périmètre et dépendances. Présenter mesures, incertitudes et contraintes aux parties prenantes. Distinguer objectif et garantie, préciser percentile, fenêtre et exclusions négociées. Consigner accord et mécanisme de revue."
+          },
+          {
+            "id": "exigences-sla-3",
+            "prompt": "Source indisponible : quel contrat prévoir ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Relance infinie jusqu’à une réponse sans statut"
+              },
+              {
+                "id": "b",
+                "label": "Promesse d’exactitude maintenue via connaissances générales"
+              },
+              {
+                "id": "c",
+                "label": "Réponse explicite de limite et repli convenu"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Réponse explicite de limite et repli convenu. Présenter mesures, incertitudes et contraintes aux parties prenantes. Distinguer objectif et garantie, préciser percentile, fenêtre et exclusions négociées. Consigner accord et mécanisme de revue."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-adr",
+      "locale": "fr",
+      "content": "## Écrire une décision d’architecture traçable\n\nUn ADR décrit problème, contraintes, options, décision et conséquences. Il explique pourquoi une option est retenue et quels risques restent. La certitude sur le modèle ne doit pas être surestimée.\n\n## Cas concret\n\nUne équipe choisit une surface pour la résidence mais accepte un décalage de fonctions et davantage d’exploitation. L’ADR rend ces compromis visibles aux équipes produit et sécurité.\n\n## Démarche d’architecte\n\nInclure preuves de tests, hypothèses de charge, propriétaires et conditions de réexamen. Relier décision aux exigences. Actualiser le document si hypothèse change plutôt que réécrire rétrospectivement les raisons.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif F2 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/building-effective-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "adr-1",
+            "prompt": "Quel élément manque à une décision disant seulement « plus rapide » ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Contraintes, mesures, alternatives et risques résiduels"
+              },
+              {
+                "id": "b",
+                "label": "Davantage de mise en page"
+              },
+              {
+                "id": "c",
+                "label": "Un slogan commercial"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Contraintes, mesures, alternatives et risques résiduels : Un ADR décrit problème, contraintes, options, décision et conséquences. Il explique pourquoi une option est retenue et quels risques restent. La certitude sur le modèle ne doit pas être surestimée."
+          },
+          {
+            "id": "adr-2",
+            "prompt": "Que conserver dans un ADR ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Uniquement justification du choix sans alternatives"
+              },
+              {
+                "id": "b",
+                "label": "Options rejetées et raisons du compromis"
+              },
+              {
+                "id": "c",
+                "label": "Toutes les sorties du modèle sans décision humaine"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Options rejetées et raisons du compromis. Inclure preuves de tests, hypothèses de charge, propriétaires et conditions de réexamen. Relier décision aux exigences. Actualiser le document si hypothèse change plutôt que réécrire rétrospectivement les raisons."
+          },
+          {
+            "id": "adr-3",
+            "prompt": "Quand réexaminer une décision ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Quand une hypothèse ou contrainte change"
+              },
+              {
+                "id": "b",
+                "label": "Seulement après incident majeur confirmé"
+              },
+              {
+                "id": "c",
+                "label": "Uniquement lorsque l’équipe change de nom"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Quand une hypothèse ou contrainte change. Inclure preuves de tests, hypothèses de charge, propriétaires et conditions de réexamen. Relier décision aux exigences. Actualiser le document si hypothèse change plutôt que réécrire rétrospectivement les raisons."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-handoff",
+      "locale": "fr",
+      "content": "## Transmettre exploitation et runbooks complets\n\nUn transfert opérationnel doit permettre à une autre équipe de comprendre, diagnostiquer et reprendre le service. Un diagramme seul ne donne ni accès, ni seuils d’alerte, ni procédure d’incident.\n\n## Cas concret\n\nUne équipe reçoit un agent mais ignore comment annuler une exécution et reprendre un paiement en état inconnu. L’absence de runbook empêche exploitation sûre.\n\n## Démarche d’architecte\n\nDocumenter versions, dépendances, secrets sans leurs valeurs, responsables, tableaux de bord, quotas et rétention. Décrire arrêt, reprise idempotente, escalade, retour arrière et restauration. Tester les procédures dans un environnement autorisé.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif F3 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/building-effective-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "handoff-1",
+            "prompt": "Quelle procédure manque pour un effet en état inconnu ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Suppression des journaux"
+              },
+              {
+                "id": "b",
+                "label": "Relance aveugle de toutes les actions"
+              },
+              {
+                "id": "c",
+                "label": "Vérification et reprise idempotente"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Vérification et reprise idempotente : Un transfert opérationnel doit permettre à une autre équipe de comprendre, diagnostiquer et reprendre le service. Un diagramme seul ne donne ni accès, ni seuils d’alerte, ni procédure d’incident."
+          },
+          {
+            "id": "handoff-2",
+            "prompt": "Que transmettre concernant les secrets ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Copie chiffrée des valeurs intégrée au runbook public"
+              },
+              {
+                "id": "b",
+                "label": "Procédure d’accès et rotation sans valeurs secrètes"
+              },
+              {
+                "id": "c",
+                "label": "Jeton personnel d’un auteur pour simplifier la reprise"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Procédure d’accès et rotation sans valeurs secrètes. Documenter versions, dépendances, secrets sans leurs valeurs, responsables, tableaux de bord, quotas et rétention. Décrire arrêt, reprise idempotente, escalade, retour arrière et restauration. Tester les procédures dans un environnement autorisé."
+          },
+          {
+            "id": "handoff-3",
+            "prompt": "Comment vérifier un runbook ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Confirmer présence des sections sans exécuter les étapes"
+              },
+              {
+                "id": "b",
+                "label": "Vérifier uniquement que la page est accessible"
+              },
+              {
+                "id": "c",
+                "label": "Exécuter la procédure dans un environnement autorisé"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Exécuter la procédure dans un environnement autorisé. Documenter versions, dépendances, secrets sans leurs valeurs, responsables, tableaux de bord, quotas et rétention. Décrire arrêt, reprise idempotente, escalade, retour arrière et restauration. Tester les procédures dans un environnement autorisé."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-distribution-workflows",
+      "locale": "fr",
+      "content": "## Distribuer workflows Claude Code avec contrôle\n\nUn plugin peut regrouper Skills, hooks, sous-agents, commandes et configuration MCP. Une marketplace facilite distribution ; des paramètres gérés imposent des limites organisationnelles. Distribuer ne signifie pas accorder toute autorité.\n\n## Cas concret\n\nUne équipe partage un workflow de revue. Les critères et ressources sont versionnés ; les restrictions de secrets et d’outils restent centrales tandis que les équipes adaptent leurs conventions locales.\n\n## Démarche d’architecte\n\nInventorier composants nécessaires, définir propriétaire, canal de mise à jour et retour arrière. Revoir dépendances et permissions. Tester hors interaction humaine ; séparer contrôles obligatoires et préférences ajustables.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif G1 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://code.claude.com/docs/en/overview",
+        "https://code.claude.com/docs/en/plugins"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "distribution-workflows-1",
+            "prompt": "Que centraliser pour une distribution sûre ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Restrictions obligatoires et gouvernance des mises à jour"
+              },
+              {
+                "id": "b",
+                "label": "Tous les choix de style sans exception"
+              },
+              {
+                "id": "c",
+                "label": "Les secrets dans la Skill"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Restrictions obligatoires et gouvernance des mises à jour : Un plugin peut regrouper Skills, hooks, sous-agents, commandes et configuration MCP. Une marketplace facilite distribution ; des paramètres gérés imposent des limites organisationnelles. Distribuer ne signifie pas accorder toute autorité."
+          },
+          {
+            "id": "distribution-workflows-2",
+            "prompt": "Marketplace et permissions sont-elles identiques ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Oui si les outils sont documentés dans la Skill"
+              },
+              {
+                "id": "b",
+                "label": "Non, distribution et autorité sont distinctes"
+              },
+              {
+                "id": "c",
+                "label": "Oui si le plugin provient d’une marketplace interne"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Non, distribution et autorité sont distinctes. Inventorier composants nécessaires, définir propriétaire, canal de mise à jour et retour arrière. Revoir dépendances et permissions. Tester hors interaction humaine ; séparer contrôles obligatoires et préférences ajustables."
+          },
+          {
+            "id": "distribution-workflows-3",
+            "prompt": "Que prévoir lors d’une mise à jour de plugin ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Un déploiement global avant toute validation"
+              },
+              {
+                "id": "b",
+                "label": "Version, tests et retour arrière"
+              },
+              {
+                "id": "c",
+                "label": "Uniquement mise à jour des instructions locales"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Version, tests et retour arrière. Inventorier composants nécessaires, définir propriétaire, canal de mise à jour et retour arrière. Revoir dépendances et permissions. Tester hors interaction humaine ; séparer contrôles obligatoires et préférences ajustables."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-configuration-agent",
+      "locale": "fr",
+      "content": "## Configurer Agent SDK et Claude Code en CI\n\nLe mode de permission influence les actions automatiques, mais ne remplace pas isolation et contrôle des accès. Les modes default, acceptEdits, plan, auto, dontAsk et bypassPermissions doivent être vérifiés selon version et environnement.\n\n## Cas concret\n\nUn job CI non interactif ne peut attendre une approbation indéfinie. Il lui faut un périmètre d’outils explicite, un environnement isolé et un comportement de refus clair.\n\n## Démarche d’architecte\n\nConfigurer outils, hooks et sous-agents minimaux, secrets courts, réseau borné et budget. Plan sert à analyser avant action ; bypassPermissions supprime des validations et ne doit pas servir de raccourci de sécurité. Tester refus et arrêt en headless.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif G2 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://code.claude.com/docs/en/overview",
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "configuration-agent-1",
+            "prompt": "Quel choix pour un CI sûr ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Permissions bornées et isolation avec refus explicite"
+              },
+              {
+                "id": "b",
+                "label": "Supprimer tous les contrôles"
+              },
+              {
+                "id": "c",
+                "label": "Fournir secrets de production au contexte"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Permissions bornées et isolation avec refus explicite : Le mode de permission influence les actions automatiques, mais ne remplace pas isolation et contrôle des accès. Les modes default, acceptEdits, plan, auto, dontAsk et bypassPermissions doivent être vérifiés selon version et environnement."
+          },
+          {
+            "id": "configuration-agent-2",
+            "prompt": "Que risque bypassPermissions ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Un bac à sable réseau automatique"
+              },
+              {
+                "id": "b",
+                "label": "Suppression de validations de permission"
+              },
+              {
+                "id": "c",
+                "label": "Maintien de toutes les approbations avec moins de messages"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Suppression de validations de permission. Configurer outils, hooks et sous-agents minimaux, secrets courts, réseau borné et budget. Plan sert à analyser avant action ; bypassPermissions supprime des validations et ne doit pas servir de raccourci de sécurité. Tester refus et arrêt en headless."
+          },
+          {
+            "id": "configuration-agent-3",
+            "prompt": "Quel état pour action refusée en CI ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Nouvelle tentative avec droits plus larges"
+              },
+              {
+                "id": "b",
+                "label": "Échec ou refus explicite et borné"
+              },
+              {
+                "id": "c",
+                "label": "Succès avec action omise sans l’indiquer"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Échec ou refus explicite et borné. Configurer outils, hooks et sous-agents minimaux, secrets courts, réseau borné et budget. Plan sert à analyser avant action ; bypassPermissions supprime des validations et ne doit pas servir de raccourci de sécurité. Tester refus et arrêt en headless."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-responsabilite-code",
+      "locale": "fr",
+      "content": "## Conserver responsabilité humaine du code généré\n\nLe code produit par IA suit les mêmes exigences que le code humain : propriétaire, revue, tests, sécurité et traçabilité. La génération n’est ni approbation ni preuve de correction. Les auteurs humains restent responsables de la fusion et de l’exploitation.\n\n## Cas concret\n\nUn agent propose une modification d’autorisation qui passe les tests heureux. La revue exige cas d’accès refusé et analyse de la frontière, avant intégration.\n\n## Démarche d’architecte\n\nDéfinir règles de revue, validations CI, contrôle de dépendances et approbation de publication. Examiner comportement et effets, pas seulement style. Garder trace de la décision et du responsable ; ne pas accepter automatiquement un changement car il a été généré vite.\n\n## Mise en pratique\n\nSur ce cas, rédigez une décision en indiquant contrainte principale, preuve à observer, échec possible et solution de repli. Comparez au moins deux options et expliquez pourquoi l’option rejetée ne respecte pas le contrat. Vérifiez le résultat avec un exemple normal et un exemple d’échec avant de généraliser.\n\n## Repère de préparation\n\nObjectif G3 du parcours : contenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Les fonctions disponibles et leurs conditions doivent être revérifiées dans la documentation de la version et de la surface utilisées. Ce cours ne garantit pas la réussite à l’examen.",
+      "version": "1",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://code.claude.com/docs/en/overview",
+        "https://code.claude.com/docs/en/best-practices"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "responsabilite-code-1",
+            "prompt": "Qui approuve intégration et assume le code ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Le modèle seul"
+              },
+              {
+                "id": "b",
+                "label": "Les responsables humains selon processus de revue"
+              },
+              {
+                "id": "c",
+                "label": "Personne si les tests passent"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Les responsables humains selon processus de revue : Le code produit par IA suit les mêmes exigences que le code humain : propriétaire, revue, tests, sécurité et traçabilité. La génération n’est ni approbation ni preuve de correction. Les auteurs humains restent responsables de la fusion et de l’exploitation."
+          },
+          {
+            "id": "responsabilite-code-2",
+            "prompt": "Les tests heureux suffisent-ils pour autorisation ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Oui si l’agent affirme avoir conservé les contrôles"
+              },
+              {
+                "id": "b",
+                "label": "Non, tester aussi accès refusés"
+              },
+              {
+                "id": "c",
+                "label": "Oui si sortie correspond exactement au prompt"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Non, tester aussi accès refusés. Définir règles de revue, validations CI, contrôle de dépendances et approbation de publication. Examiner comportement et effets, pas seulement style. Garder trace de la décision et du responsable ; ne pas accepter automatiquement un changement car il a été généré vite."
+          },
+          {
+            "id": "responsabilite-code-3",
+            "prompt": "Quelle preuve avant publication ?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Revue et validations selon responsabilités convenues"
+              },
+              {
+                "id": "b",
+                "label": "Simple compilation sans revue des effets"
+              },
+              {
+                "id": "c",
+                "label": "Approbation automatique basée sur le nombre de tests"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Revue et validations selon responsabilités convenues. Définir règles de revue, validations CI, contrôle de dépendances et approbation de publication. Examiner comportement et effets, pas seulement style. Garder trace de la décision et du responsable ; ne pas accepter automatiquement un changement car il a été généré vite."
+          }
+        ]
+      }
+    }
+  ]
+}

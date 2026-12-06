@@ -7,7 +7,7 @@ import type { Lesson } from '@/domain/learning/entities/lesson';
 import type { LessonProgressStore } from '@/application/learning/record-lesson-completion.use-case';
 import type { QuestionReviewStore } from '@/application/learning/review-questions.use-case';
 import { selectDailyStudy } from '@/application/learning/select-daily-study.use-case';
-import { previewLessons, englishPreviewLessons } from './lesson-preview';
+import { allPreviewLessons, englishPreviewLessons } from './lesson-preview';
 
 export function DailyStudy({
   review,
@@ -41,7 +41,7 @@ export function DailyStudy({
       async function load() {
         try {
           const catalogue =
-            locale === 'en' ? englishPreviewLessons : previewLessons;
+            locale === 'en' ? englishPreviewLessons : allPreviewLessons;
           const eligibleIds =
             loading || storageError
               ? []

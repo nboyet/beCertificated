@@ -25,7 +25,7 @@ import { lessonCodeBlocks } from './lesson-content';
 import { useStudyTime } from './use-study-time';
 import {
   previewLessonId,
-  previewLessons,
+  allPreviewLessons,
   englishPreviewLessons,
 } from './lesson-preview';
 
@@ -195,7 +195,7 @@ export function LessonReaderModal({
                   {
                     (locale === 'en'
                       ? englishPreviewLessons
-                      : previewLessons
+                      : allPreviewLessons
                     ).find((lesson) => lesson.id === result.lesson.id)?.title
                   }
                 </Text>
@@ -370,7 +370,11 @@ export function LessonReaderModal({
                       <Pressable
                         key={link}
                         accessibilityRole="link"
-                        accessibilityLabel={t.microsoftSource(link)}
+                        accessibilityLabel={
+                          result.lesson.id.startsWith('cca-')
+                            ? `Source Claude : ${link}`
+                            : t.microsoftSource(link)
+                        }
                         onPress={() => void openSource(link)}
                         className="min-h-[44px] justify-center"
                       >

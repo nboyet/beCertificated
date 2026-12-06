@@ -1,0 +1,197 @@
+[
+  {
+    "id": "cca-delegation",
+    "title": "Répartir travail entre Claude et humains",
+    "objective": "A1"
+  },
+  {
+    "id": "cca-architecture",
+    "title": "Évaluer une architecture de bout en bout",
+    "objective": "A2"
+  },
+  {
+    "id": "cca-patterns",
+    "title": "Choisir workflow, agent ou Skill",
+    "objective": "A3"
+  },
+  {
+    "id": "cca-orchestrateur",
+    "title": "Décomposer orchestrateur et sous-agents",
+    "objective": "A4"
+  },
+  {
+    "id": "cca-valeur",
+    "title": "Arbitrer valeur, coût et objectifs de service",
+    "objective": "A5"
+  },
+  {
+    "id": "cca-deploiement-runtime",
+    "title": "Choisir surface de déploiement et runtime",
+    "objective": "A6"
+  },
+  {
+    "id": "cca-choix-modele",
+    "title": "Sélectionner un modèle avec contraintes mesurées",
+    "objective": "B1"
+  },
+  {
+    "id": "cca-prompt-systeme",
+    "title": "Diagnostiquer un prompt système ambigu",
+    "objective": "B2"
+  },
+  {
+    "id": "cca-techniques-prompt",
+    "title": "Choisir exemples, raisonnement et sortie structurée",
+    "objective": "B3"
+  },
+  {
+    "id": "cca-budget-contexte",
+    "title": "Calculer économie de contexte et jetons",
+    "objective": "B4"
+  },
+  {
+    "id": "cca-cache-skills",
+    "title": "Organiser préfixes stables et ressources réutilisables",
+    "objective": "B5"
+  },
+  {
+    "id": "cca-cycle-contexte",
+    "title": "Gérer effort, mémoire et longues sessions",
+    "objective": "B6"
+  },
+  {
+    "id": "cca-outils-privileges",
+    "title": "Limiter outils et privilèges",
+    "objective": "C1"
+  },
+  {
+    "id": "cca-authentification",
+    "title": "Séparer identité, autorisation et secrets",
+    "objective": "C2"
+  },
+  {
+    "id": "cca-contrainte-dominante",
+    "title": "Optimiser la contrainte dominante",
+    "objective": "C3"
+  },
+  {
+    "id": "cca-observabilite",
+    "title": "Détecter défaillances par traces et métriques",
+    "objective": "C4"
+  },
+  {
+    "id": "cca-retrieval",
+    "title": "Choisir récupération et corpus",
+    "objective": "C5"
+  },
+  {
+    "id": "cca-connexions",
+    "title": "Choisir MCP, API, CLI ou transfert agent",
+    "objective": "C6"
+  },
+  {
+    "id": "cca-decouverte-progressive",
+    "title": "Découvrir ressources au moment utile",
+    "objective": "C7"
+  },
+  {
+    "id": "cca-fiabilite",
+    "title": "Rendre reprises sûres et éviter doublons",
+    "objective": "C8"
+  },
+  {
+    "id": "cca-couverture-evaluation",
+    "title": "Repérer lacunes de couverture",
+    "objective": "D1"
+  },
+  {
+    "id": "cca-evaluation-metier",
+    "title": "Dériver tests du processus métier",
+    "objective": "D2"
+  },
+  {
+    "id": "cca-juge-llm",
+    "title": "Calibrer un juge LLM et ses biais",
+    "objective": "D3"
+  },
+  {
+    "id": "cca-experience",
+    "title": "Comparer configurations sans confondre variance et gain",
+    "objective": "D4"
+  },
+  {
+    "id": "cca-diagnostic",
+    "title": "Isoler cause racine depuis traces",
+    "objective": "D5"
+  },
+  {
+    "id": "cca-cout-latence",
+    "title": "Optimiser coûts et délais sans perdre qualité",
+    "objective": "D6"
+  },
+  {
+    "id": "cca-migration-modele",
+    "title": "Préparer migration et dépréciation",
+    "objective": "D7"
+  },
+  {
+    "id": "cca-garde-fous",
+    "title": "Placer garde-fous aux bonnes frontières",
+    "objective": "E1"
+  },
+  {
+    "id": "cca-injection",
+    "title": "Traiter contenus externes comme données non fiables",
+    "objective": "E2"
+  },
+  {
+    "id": "cca-risques",
+    "title": "Classer risques et épuisement de ressources",
+    "objective": "E3"
+  },
+  {
+    "id": "cca-approbation-humaine",
+    "title": "Positionner approbations sur actions engageantes",
+    "objective": "E4"
+  },
+  {
+    "id": "cca-conformite",
+    "title": "Relier obligations à contrôles vérifiables",
+    "objective": "E5"
+  },
+  {
+    "id": "cca-biais",
+    "title": "Identifier source du biais avant correction",
+    "objective": "E6"
+  },
+  {
+    "id": "cca-exigences-sla",
+    "title": "Clarifier engagements intenables",
+    "objective": "F1"
+  },
+  {
+    "id": "cca-adr",
+    "title": "Écrire une décision d’architecture traçable",
+    "objective": "F2"
+  },
+  {
+    "id": "cca-handoff",
+    "title": "Transmettre exploitation et runbooks complets",
+    "objective": "F3"
+  },
+  {
+    "id": "cca-distribution-workflows",
+    "title": "Distribuer workflows Claude Code avec contrôle",
+    "objective": "G1"
+  },
+  {
+    "id": "cca-configuration-agent",
+    "title": "Configurer Agent SDK et Claude Code en CI",
+    "objective": "G2"
+  },
+  {
+    "id": "cca-responsabilite-code",
+    "title": "Conserver responsabilité humaine du code généré",
+    "objective": "G3"
+  }
+]

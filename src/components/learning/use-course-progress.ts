@@ -11,6 +11,7 @@ export function useCourseProgress(
   active: boolean,
   readerOpen: boolean,
   store: LessonProgressStore,
+  courseLessons: readonly { id: string }[] = previewLessons,
 ) {
   const [completed, setCompleted] = useState<string[] | null>(null);
   const [error, setError] = useState(false);
@@ -31,13 +32,13 @@ export function useCourseProgress(
     setError(false);
     try {
       const lessons = await Promise.all(
-        previewLessons.map(async ({ id }) =>
+        courseLessons.map(async ({ id }) =>
           (await store.read(id)) ? id : null,
         ),
       );
       const savedXp = await store.readXp();
       const savedMastery = await store.readMastery(
-        previewLessons.map((lesson) => lesson.id),
+        courseLessons.map((lesson) => lesson.id),
       );
       const savedProfile = await store.readProfile();
       if (current === version.current) {
@@ -49,7 +50,7 @@ export function useCourseProgress(
     } catch {
       if (current === version.current) setError(true);
     }
-  }, [store]);
+  }, [store, courseLessons]);
   useFocusEffect(
     useCallback(() => {
       if (active && !readerOpen) void refresh();

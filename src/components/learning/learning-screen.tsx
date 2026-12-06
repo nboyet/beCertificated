@@ -1,3 +1,5 @@
+import { claudeCourse } from '@/infrastructure/learning/courses';
+import { previewLessons } from './lesson-preview';
 import { ai200FullMockQuestionsEn } from '@/infrastructure/learning/ai-200-full-mock.en';
 import { ai200MockQuestionsEn } from '@/infrastructure/learning/ai-200-mock.en';
 import { useLanguage } from '@/i18n/language';
@@ -39,9 +41,18 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const focusPending = useRef(false);
   const pageHeading = useRef<ComponentRef<typeof RNText>>(null);
+  const [courseId, setCourseId] = useState('ai-200');
+  const claude = courseId === claudeCourse.id;
+  const courseLessons = claude ? claudeCourse.lessons : previewLessons;
   const [coursePage, setCoursePage] = useState(false);
   const [reviewPage, setReviewPage] = useState(false);
   const [examPage, setExamPage] = useState<'short' | 'full' | null>(null);
+  useEffect(() => {
+    if (locale === 'en' && claude) {
+      setCourseId('ai-200');
+      setCoursePage(false);
+    }
+  }, [locale, claude]);
   const { width } = useWindowDimensions();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -61,11 +72,12 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
     closeReader,
     rows,
     openSource,
-  } = useLearningScreen(downloads);
+  } = useLearningScreen(downloads, courseId);
   const progress = useCourseProgress(
     coursePage && !downloads,
     result !== null,
     lessonProgressStore,
+    courseLessons,
   );
   useEffect(() => {
     if (!focusPending.current) return;
@@ -175,7 +187,9 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                 {downloads
                   ? t.downloads
                   : coursePage
-                    ? t.courseJourney
+                    ? claude
+                      ? claudeCourse.title
+                      : t.courseJourney
                     : t.lessons}
               </Text>
               {downloads && (
@@ -197,7 +211,25 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
             />
           )}
           {!downloads && !coursePage && (
-            <CourseHero compact={compact} open={() => showCourse(true)} />
+            <>
+              <CourseHero
+                compact={compact}
+                open={() => {
+                  setCourseId('ai-200');
+                  showCourse(true);
+                }}
+              />
+              {locale === 'fr' && (
+                <CourseHero
+                  compact={compact}
+                  title={claudeCourse.title}
+                  open={() => {
+                    setCourseId(claudeCourse.id);
+                    showCourse(true);
+                  }}
+                />
+              )}
+            </>
           )}
           {!downloads && !coursePage && (
             <Pressable
@@ -222,7 +254,9 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                 <View className="gap-[8px]">
                   <Text accessibilityLiveRegion="polite">
                     {t.courseProgressCount(
-                      progress.completed.length,
+                      progress.completed.filter((id) =>
+                        rows.some((row) => row.id === id),
+                      ).length,
                       rows.length,
                     )}
                   </Text>
@@ -279,7 +313,9 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                       accessibilityRole="header"
                       className="text-[24px] tracking-[-0.6px] font-bold text-foreground"
                     >
-                      AI-200 · Azure
+                      {locale === 'fr'
+                        ? 'AI-200 · Azure / Claude Certified Architect – Professional'
+                        : 'AI-200 · Azure'}
                     </Text>
                   </View>
                   <Text className="text-[#53654F] border-[#D7DFCD] border-[1px] rounded-[8px] p-[10px] text-[11px] font-bold">
@@ -288,6 +324,9 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                 </View>
               )}
               <CourseCard
+                key={courseId}
+                lessons={courseLessons}
+                sections={claude ? claudeCourse.sections : undefined}
                 downloads={downloads}
                 progressAvailable={progress.completed !== null}
                 savedCount={saved.length}
@@ -307,7 +346,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                 open={open}
                 remove={remove}
               />
-              {coursePage && !downloads && (
+              {coursePage && !downloads && !claude && (
                 <View className="gap-[12px] mt-[24px]">
                   <Pressable
                     accessibilityRole="button"

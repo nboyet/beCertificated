@@ -1,3 +1,7 @@
+import {
+  claudeCourse,
+  learningCourses,
+} from '@/infrastructure/learning/courses';
 import catalog from '@/infrastructure/learning/ai-200-catalog.json';
 import englishCatalog from './ai-200-catalog.en.json';
 import type { DownloadedLessonRemover } from '@/application/learning/remove-downloaded-lesson.use-case';
@@ -21,12 +25,18 @@ export const previewLessonId = 'acr-images-tags';
 export const previewCourseId = 'ai-200';
 export const previewLessons = catalog;
 export const englishPreviewLessons = englishCatalog;
+export const allPreviewLessons = [...catalog, ...claudeCourse.lessons];
+const allLessonIds = allPreviewLessons.map((lesson) => lesson.id);
 export const unlockedIds: readonly string[] = previewLessons.map(
   (lesson) => lesson.id,
 );
 export const previewAccess: CourseAccessReader = {
   async listUnlockedLessonIds(courseId) {
-    return courseId === previewCourseId ? unlockedIds : [];
+    return (
+      learningCourses
+        .find((course) => course.id === courseId)
+        ?.lessons.map((lesson) => lesson.id) ?? []
+    );
   },
 };
 function approvedScreenshot(base64: string): boolean {
@@ -63,7 +73,7 @@ function validLesson(value: unknown, stored = false): Lesson | undefined {
         ? /^```[a-z][a-z0-9-]*\n(?:(?!```)[\s\S])+\n```$/u.test(block)
         : !block.includes('```'),
     );
-  return unlockedIds.includes(lesson.id) &&
+  return allLessonIds.includes(lesson.id) &&
     (lesson.locale === 'fr' || lesson.locale === 'en') &&
     lesson.content.trim().length > 0 &&
     (acr || predictableFences) &&
@@ -94,7 +104,18 @@ function validLesson(value: unknown, stored = false): Lesson | undefined {
         const url = new URL(link);
         return (
           url.protocol === 'https:' &&
-          url.hostname === 'learn.microsoft.com' &&
+          (catalog.some((entry) => entry.id === lesson.id)
+            ? url.hostname === 'learn.microsoft.com'
+            : [
+                'platform.claude.com',
+                'docs.anthropic.com',
+                'code.claude.com',
+                'www.anthropic.com',
+                'privacy.anthropic.com',
+                'owasp.org',
+                'modelcontextprotocol.io',
+                'cc.sj-cdn.net',
+              ].includes(url.hostname)) &&
           !url.username &&
           !url.password
         );
@@ -105,7 +126,11 @@ function validLesson(value: unknown, stored = false): Lesson | undefined {
     ? lesson
     : undefined;
 }
-export function createPreviewSource(): LessonSource {
+export function createPreviewSource(courseId = previewCourseId): LessonSource {
+  const ids =
+    learningCourses
+      .find((course) => course.id === courseId)
+      ?.lessons.map((lesson) => lesson.id) ?? [];
   const publications = new Map<
     LessonLocale,
     Promise<readonly Lesson[] | undefined>
@@ -128,7 +153,7 @@ export function createPreviewSource(): LessonSource {
         return undefined;
       const response = await fetch(
         new URL(
-          `courses/ai-200.${locale}.json`,
+          `courses/${courseId}.${locale}.json`,
           `${origin.replace(/\/$/u, '')}/`,
         ).href,
       );
@@ -143,11 +168,12 @@ export function createPreviewSource(): LessonSource {
         return undefined;
       const lessons = payload.lessons.map((lesson) => validLesson(lesson));
       if (
-        lessons.length !== unlockedIds.length ||
+        lessons.length !== ids.length ||
         !lessons.every((lesson): lesson is Lesson => lesson !== undefined) ||
-        new Set(lessons.map((lesson) => lesson.id)).size !==
-          unlockedIds.length ||
-        lessons.some((lesson) => lesson.locale !== locale)
+        new Set(lessons.map((lesson) => lesson.id)).size !== ids.length ||
+        lessons.some(
+          (lesson) => lesson.locale !== locale || !ids.includes(lesson.id),
+        )
       )
         return undefined;
       return lessons;
@@ -157,7 +183,7 @@ export function createPreviewSource(): LessonSource {
   }
   return {
     async fetch(id, locale) {
-      if (!unlockedIds.includes(id)) return undefined;
+      if (!ids.includes(id)) return undefined;
       if (!publications.has(locale)) publications.set(locale, load(locale));
       return (await publications.get(locale))?.find(
         (lesson) => lesson.id === id && lesson.locale === locale,
@@ -206,7 +232,7 @@ export async function listPreviewDownloads(
 ): Promise<readonly Lesson[]> {
   const lessons: Lesson[] = [];
   for (const language of locale ? [locale] : (['fr', 'en'] as const)) {
-    for (const id of unlockedIds) {
+    for (const id of allLessonIds) {
       const download = await previewDownloads.read(id, language);
       if (download.status === LessonDownloadStatus.Complete)
         lessons.push(download.lesson);

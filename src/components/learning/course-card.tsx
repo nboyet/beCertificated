@@ -21,8 +21,12 @@ export function CourseCard({
   rows,
   open,
   remove,
+  lessons = catalog,
+  sections,
 }: {
   downloads: boolean;
+  lessons?: readonly { id: string; objective: string }[];
+  sections?: string[][];
   progressAvailable?: boolean;
   savedCount: number;
   saving: boolean;
@@ -102,18 +106,20 @@ export function CourseCard({
               remove={remove}
             />
           ))
-        : [
-            ['C', t.containers],
-            ['D', t.data],
-            ['I', t.integration],
-            ['S', t.securityMonitoring],
-          ].map(([prefix, title]) => {
-            const lessons = rows.filter((row) =>
-              catalog
+        : (
+            sections ?? [
+              ['C', t.containers],
+              ['D', t.data],
+              ['I', t.integration],
+              ['S', t.securityMonitoring],
+            ]
+          ).map(([prefix, title]) => {
+            const sectionLessons = rows.filter((row) =>
+              lessons
                 .find((entry) => entry.id === row.id)
                 ?.objective.startsWith(prefix),
             );
-            const completed = lessons.filter(
+            const completed = sectionLessons.filter(
               (lesson) => lesson.completed,
             ).length;
             const isExpanded = expanded.includes(prefix);
@@ -141,25 +147,25 @@ export function CourseCard({
                 </Pressable>
                 {progressAvailable ? (
                   <>
-                    <Text>{t.progress(completed, lessons.length)}</Text>
+                    <Text>{t.progress(completed, sectionLessons.length)}</Text>
                     <View
                       accessible
                       accessibilityRole="progressbar"
                       accessibilityLabel={t.sectionProgress(title)}
                       accessibilityValue={{
                         min: 0,
-                        max: lessons.length,
+                        max: sectionLessons.length,
                         now: completed,
                       }}
                       aria-valuemin={0}
-                      aria-valuemax={lessons.length}
+                      aria-valuemax={sectionLessons.length}
                       aria-valuenow={completed}
                       className="h-[8px] rounded-full bg-secondary overflow-hidden"
                     >
                       <View
                         className="h-full bg-[#08766F]"
                         style={{
-                          width: `${lessons.length ? (completed / lessons.length) * 100 : 0}%`,
+                          width: `${sectionLessons.length ? (completed / sectionLessons.length) * 100 : 0}%`,
                         }}
                       />
                     </View>
@@ -170,7 +176,7 @@ export function CourseCard({
                   </Text>
                 )}
                 {isExpanded &&
-                  lessons.map((lesson, index) => (
+                  sectionLessons.map((lesson, index) => (
                     <LessonRow
                       key={`${lesson.id}/${lesson.locale}`}
                       lesson={lesson}
