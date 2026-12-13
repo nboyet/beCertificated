@@ -44,10 +44,10 @@ export function LessonRow({
           ? { borderColor: '#087A61', borderWidth: 2 }
           : undefined
       }
-      className="flex-row items-center gap-[14px] py-[23px] border-b-[1px] border-[#EDF0E9] active:opacity-[0.65]"
+      className="flex-row items-center gap-[14px] py-[23px] border-b-[1px] border-[#E6EAF1] active:opacity-[0.65]"
     >
-      <View className="w-[43px] h-[48px] rounded-[12px] bg-[#F0F1EA] items-center justify-center">
-        <Text className="text-[14px] font-bold text-[#4A655A]">
+      <View className="w-[43px] h-[48px] rounded-[12px] bg-[#EEF2F8] items-center justify-center">
+        <Text className="text-[14px] font-bold text-[#52627B]">
           {String(index + 1).padStart(2, '0')}
         </Text>
       </View>
@@ -77,7 +77,7 @@ export function LessonRow({
           </Text>
         )}
       </View>
-      {!locked && <Text className="text-[23px] text-[#35675C] p-[5px]">↗</Text>}
+      {!locked && <Text className="text-[23px] text-[#2459D3] p-[5px]">↗</Text>}
     </Pressable>
   );
 }

@@ -5,6 +5,15 @@ export const claudeCourse = {
   id: 'claude-architect',
   title: 'Claude Certified Architect – Professional',
   lessons: claude,
+  sectionsEn: [
+    ['A', 'Solution design and architecture'],
+    ['B', 'Claude models, prompting, and context engineering'],
+    ['C', 'Integration'],
+    ['D', 'Evaluation, testing, and optimization'],
+    ['E', 'Governance, safety, and risk management'],
+    ['F', 'Stakeholder communication and lifecycle management'],
+    ['G', 'Developer productivity and operational enablement'],
+  ],
   sections: [
     ['A', 'Architecture de solutions'],
     ['B', 'Modèles, prompts et contexte'],

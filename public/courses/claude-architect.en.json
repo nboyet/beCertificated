@@ -1,0 +1,2978 @@
+{
+  "lessons": [
+    {
+      "id": "cca-delegation",
+      "locale": "en",
+      "content": "## Case\n\nAn insurer asks Claude to classify evidence and draft a coverage recommendation. A missing medical report must not silently become a contractual refusal.\n\n## Decision\n\nAutomate document classification and drafting; require the accountable claims owner to approve any binding refusal. Store a resumable pending state when evidence is missing.\n\n## Explanation\n\nA refusal changes contractual rights and may be hard to reverse. Formatting and sorting do not authorize that effect; approval belongs immediately before the consequential action. Missing evidence is not evidence of failure. A pending state preserves the distinction and lets a person supply the report without restarting or fabricating facts. Generating a recommendation does not transfer business accountability to a provider. The process owner must define acceptable evidence, approval and appeal responsibilities.\n\n## Apply the decision\n\nThe missing medical report arrives the next day. Describe how to resume the claim, retain evidence and obtain approval before issuing a binding refusal.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/building-effective-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "delegation-1",
+            "prompt": "Which step needs a strong approval boundary?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Issuing a binding contractual refusal"
+              },
+              {
+                "id": "b",
+                "label": "Formatting the draft"
+              },
+              {
+                "id": "c",
+                "label": "Sorting public documents"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "A refusal changes contractual rights and may be hard to reverse. Formatting and sorting do not authorize that effect; approval belongs immediately before the consequential action."
+          },
+          {
+            "id": "delegation-2",
+            "prompt": "A required report is absent. What state should the workflow save?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Rejected, because absence proves ineligibility"
+              },
+              {
+                "id": "b",
+                "label": "Pending evidence, with an owner and escalation route"
+              },
+              {
+                "id": "c",
+                "label": "Approved using an invented report"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Missing evidence is not evidence of failure. A pending state preserves the distinction and lets a person supply the report without restarting or fabricating facts."
+          },
+          {
+            "id": "delegation-3",
+            "prompt": "Who remains accountable for the coverage decision?",
+            "options": [
+              {
+                "id": "a",
+                "label": "The model provider by default"
+              },
+              {
+                "id": "b",
+                "label": "The infrastructure team alone"
+              },
+              {
+                "id": "c",
+                "label": "The human owner of the claims process"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Generating a recommendation does not transfer business accountability to a provider. The process owner must define acceptable evidence, approval and appeal responsibilities."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-architecture",
+      "locale": "en",
+      "content": "## Case\n\nA support assistant has a fast model call but slow responses. Traces show requests queue for a shared search connection pool.\n\n## Decision\n\nMeasure each stage and address the search queue before changing the model. Propagate verified tenant identity into the service that reads documents.\n\n## Explanation\n\nThe service can prevent unauthorized documents from entering context. A prompt cannot undo disclosure, and filtering only the final answer leaves the model exposed to other tenants’ data. The measured wait occurs before generation. More model capacity or planning adds expense without releasing search connections; inspect pool limits, query load and backpressure. A correlated trace separates queueing, retrieval and generation for the same request. A global average identifies slowness but cannot show which component caused it.\n\n## Apply the decision\n\nA three-second request spends 2.5 seconds waiting for search. Propose the first corrective experiment and the trace evidence needed to establish its effect.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/building-effective-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "architecture-1",
+            "prompt": "Where must tenant filtering be enforced?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Only in the system prompt"
+              },
+              {
+                "id": "b",
+                "label": "In the data-reading service before documents reach the model"
+              },
+              {
+                "id": "c",
+                "label": "After showing the answer"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "The service can prevent unauthorized documents from entering context. A prompt cannot undo disclosure, and filtering only the final answer leaves the model exposed to other tenants’ data."
+          },
+          {
+            "id": "architecture-2",
+            "prompt": "What should be investigated first for this latency incident?",
+            "options": [
+              {
+                "id": "a",
+                "label": "A larger model context window"
+              },
+              {
+                "id": "b",
+                "label": "A more autonomous planner"
+              },
+              {
+                "id": "c",
+                "label": "Search capacity and connection queuing"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "The measured wait occurs before generation. More model capacity or planning adds expense without releasing search connections; inspect pool limits, query load and backpressure."
+          },
+          {
+            "id": "architecture-3",
+            "prompt": "Which evidence locates the bottleneck?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Correlated durations for each request stage"
+              },
+              {
+                "id": "b",
+                "label": "Only average total response time"
+              },
+              {
+                "id": "c",
+                "label": "Only the model token price"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "A correlated trace separates queueing, retrieval and generation for the same request. A global average identifies slowness but cannot show which component caused it."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-patterns",
+      "locale": "en",
+      "content": "## Case\n\nInvoice intake always extracts fields, validates totals and saves an approved record. Fraud investigations, however, require different next steps depending on evidence.\n\n## Decision\n\nUse an explicit workflow for the fixed intake path. Introduce a bounded agent loop only for investigations where adaptive decisions measurably help; use Skills for reusable instructions and resources.\n\n## Explanation\n\nKnown dependencies are easier to test and recover when encoded as stages. Autonomous planning and many subagents add variance and coordination without solving an uncertain path. A Skill supplies task knowledge, not authority. Its instructions still operate inside the host’s permissions; inspect third-party resources before enabling them. The reason for autonomy is uncertainty about useful next actions, supported by evaluation. A stage count or available package does not establish that benefit; retain turn and cost limits.\n\n## Apply the decision\n\nDraw the three invoice stages and the path for an inconsistent total. Explain why this fixed process does not require autonomous planning.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/building-effective-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "patterns-1",
+            "prompt": "What is the simplest fit for the fixed invoice path?",
+            "options": [
+              {
+                "id": "a",
+                "label": "An unconstrained autonomous agent"
+              },
+              {
+                "id": "b",
+                "label": "A new subagent for every field"
+              },
+              {
+                "id": "c",
+                "label": "A workflow with explicit stages"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Known dependencies are easier to test and recover when encoded as stages. Autonomous planning and many subagents add variance and coordination without solving an uncertain path."
+          },
+          {
+            "id": "patterns-2",
+            "prompt": "What does a Skill primarily package?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Automatic access to production secrets"
+              },
+              {
+                "id": "b",
+                "label": "A replacement for service authorization"
+              },
+              {
+                "id": "c",
+                "label": "Reusable instructions and resources"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "A Skill supplies task knowledge, not authority. Its instructions still operate inside the host’s permissions; inspect third-party resources before enabling them."
+          },
+          {
+            "id": "patterns-3",
+            "prompt": "When is an agent loop justified?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Whenever a task has three stages"
+              },
+              {
+                "id": "b",
+                "label": "Whenever a Skill is available"
+              },
+              {
+                "id": "c",
+                "label": "When adaptive next steps improve measured outcomes"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "The reason for autonomy is uncertainty about useful next actions, supported by evaluation. A stage count or available package does not establish that benefit; retain turn and cost limits."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-orchestrateur",
+      "locale": "en",
+      "content": "## Case\n\nA procurement assistant compares three independent supplier offers. One specialist branch times out while the other two return evidence.\n\n## Decision\n\nParallelize read-only comparisons, retain successful results and mark the failed branch explicitly. Keep synthesis, deadlines and final stopping decisions with the orchestrator.\n\n## Explanation\n\nIndependent reads avoid write conflicts and do not violate a prerequisite. Shared writes require coordination, while payment cannot precede the approval on which it depends. A timeout provides no opinion about the supplier. Explicit partial status preserves uncertainty and enables retrying only the failed branch without discarding useful work. Local specialists do not see all constraints or disagreements. The orchestrator must reconcile evidence, report omissions and decide whether the available results satisfy the overall goal.\n\n## Apply the decision\n\nWrite a provisional comparison using two completed offers without treating the missing third result as favorable. Specify how that branch can resume.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/building-effective-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "orchestrateur-1",
+            "prompt": "Which branches can run safely in parallel?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Concurrent edits to the same purchase order"
+              },
+              {
+                "id": "b",
+                "label": "Independent read-only offer analyses"
+              },
+              {
+                "id": "c",
+                "label": "A payment and its required prior approval"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Independent reads avoid write conflicts and do not violate a prerequisite. Shared writes require coordination, while payment cannot precede the approval on which it depends."
+          },
+          {
+            "id": "orchestrateur-2",
+            "prompt": "How should the missing branch appear in the synthesis?",
+            "options": [
+              {
+                "id": "a",
+                "label": "As an implicit favorable recommendation"
+              },
+              {
+                "id": "b",
+                "label": "As a failed or incomplete comparison"
+              },
+              {
+                "id": "c",
+                "label": "As evidence that all suppliers agree"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "A timeout provides no opinion about the supplier. Explicit partial status preserves uncertainty and enables retrying only the failed branch without discarding useful work."
+          },
+          {
+            "id": "orchestrateur-3",
+            "prompt": "Who owns the final comparison and stop decision?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Whichever branch responds last"
+              },
+              {
+                "id": "b",
+                "label": "The orchestrator under the agreed task contract"
+              },
+              {
+                "id": "c",
+                "label": "Each branch independently"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Local specialists do not see all constraints or disagreements. The orchestrator must reconcile evidence, report omissions and decide whether the available results satisfy the overall goal."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-valeur",
+      "locale": "en",
+      "content": "## Case\n\nOption A answers in 400 ms but sends 20% of cases to human correction. Option B takes 700 ms, stays within the SLA and needs correction for only 2%.\n\n## Decision\n\nCompare total cost per correctly handled case, including review and operations. Reject options that violate mandatory quality or service constraints before ranking the survivors.\n\n## Explanation\n\nHuman correction can dominate the apparent saving in model price. A correct-case denominator connects spending to useful outcomes and includes operational effort. A mandatory ceiling is a feasibility condition, not a weighted preference. A favorable average or low price cannot authorize a violation without an explicit change to the agreement. Tail percentiles show how often users experience long delays. They supplement the mean but do not guarantee every request, and quality remains a separate constraint.\n\n## Apply the decision\n\nFor 1,000 cases and a €5 correction cost, calculate human-review spending for each option before comparing model charges.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/building-effective-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "valeur-1",
+            "prompt": "Which cost metric best supports this choice?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Price per input token alone"
+              },
+              {
+                "id": "b",
+                "label": "Number of model calls alone"
+              },
+              {
+                "id": "c",
+                "label": "Total cost per correctly handled case"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Human correction can dominate the apparent saving in model price. A correct-case denominator connects spending to useful outcomes and includes operational effort."
+          },
+          {
+            "id": "valeur-2",
+            "prompt": "A candidate violates a mandatory latency ceiling. What next?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Average it with a cheaper candidate"
+              },
+              {
+                "id": "b",
+                "label": "Hide the violation in the quality score"
+              },
+              {
+                "id": "c",
+                "label": "Reject it or explicitly renegotiate the requirement"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "A mandatory ceiling is a feasibility condition, not a weighted preference. A favorable average or low price cannot authorize a violation without an explicit change to the agreement."
+          },
+          {
+            "id": "valeur-3",
+            "prompt": "Why inspect latency percentiles?",
+            "options": [
+              {
+                "id": "a",
+                "label": "To expose slow requests hidden by an average"
+              },
+              {
+                "id": "b",
+                "label": "To eliminate the need for quality checks"
+              },
+              {
+                "id": "c",
+                "label": "To prove every request meets the deadline"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Tail percentiles show how often users experience long delays. They supplement the mean but do not guarantee every request, and quality remains a separate constraint."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-deploiement-runtime",
+      "locale": "en",
+      "content": "## Case\n\nA regulated workload must remain inside an approved cloud boundary. A candidate offers zero retention but has not demonstrated where processing occurs.\n\n## Decision\n\nCheck geography, model and feature availability separately from retention. Distinguish access to a model from the runtime responsible for sessions, sandboxing, retries and upgrades.\n\n## Explanation\n\nData may be processed outside a permitted location even when not retained. Obtain evidence for the actual region and service path rather than inferring geography from a storage duration. An SDK does not operate the process around it. The hosting team still owns availability, state recovery, isolation, credentials and upgrades unless a contract assigns those duties elsewhere. Services can expose different models, features and operational conditions. A working key or shared brand does not establish that the required workload is supported.\n\n## Apply the decision\n\nPrepare a matrix separating processing location, retention duration and runtime ownership. Identify the missing evidence before selecting a deployment.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/building-effective-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "deploiement-runtime-1",
+            "prompt": "Does zero retention prove geographic residency?",
+            "options": [
+              {
+                "id": "a",
+                "label": "No; retention duration and processing location are distinct"
+              },
+              {
+                "id": "b",
+                "label": "Yes; no stored data means no geographic processing"
+              },
+              {
+                "id": "c",
+                "label": "Yes; every deployment service offers identical regions"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Data may be processed outside a permitted location even when not retained. Obtain evidence for the actual region and service path rather than inferring geography from a storage duration."
+          },
+          {
+            "id": "deploiement-runtime-2",
+            "prompt": "Who operates a self-hosted agent runtime?",
+            "options": [
+              {
+                "id": "a",
+                "label": "The model provider automatically"
+              },
+              {
+                "id": "b",
+                "label": "The team responsible for hosting and maintaining it"
+              },
+              {
+                "id": "c",
+                "label": "Nobody once the SDK is installed"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "An SDK does not operate the process around it. The hosting team still owns availability, state recovery, isolation, credentials and upgrades unless a contract assigns those duties elsewhere."
+          },
+          {
+            "id": "deploiement-runtime-3",
+            "prompt": "What must be checked before changing model deployment services?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Only that the product names match"
+              },
+              {
+                "id": "b",
+                "label": "Only that an API key can be created"
+              },
+              {
+                "id": "c",
+                "label": "Exact model and feature availability in the required region"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Services can expose different models, features and operational conditions. A working key or shared brand does not establish that the required workload is supported."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-choix-modele",
+      "locale": "en",
+      "content": "## Case\n\nA classifier must reach 97% accuracy in under one second. A cheaper model scores 93%; a stronger candidate reaches 98% but exceeds the deadline.\n\n## Decision\n\nEvaluate exact model configurations on the same representative cases. If none meets every mandatory constraint, revise context, architecture or requirements explicitly rather than calling a partial fit acceptable.\n\n## Explanation\n\nBoth requirements define acceptance. A low price cannot excuse failed classification, while accuracy alone cannot satisfy an interactive deadline; compare feasible candidates first. Reproducible configuration lets the team attribute changes to a model or setting. It does not prevent retirement and does not replace a retained regression corpus. An unsatisfied contract needs a real design change or an agreed requirement change. Relabeling averages and dropping difficult cases conceals failure rather than solving it.\n\n## Apply the decision\n\nBuild an eligibility table for both candidates. Propose an architectural change to evaluate without calling a missed threshold compliant.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "choix-modele-1",
+            "prompt": "Which candidate is admissible?",
+            "options": [
+              {
+                "id": "a",
+                "label": "The cheapest candidate regardless of errors"
+              },
+              {
+                "id": "b",
+                "label": "The most accurate candidate regardless of deadline"
+              },
+              {
+                "id": "c",
+                "label": "One meeting all mandatory quality and latency constraints"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Both requirements define acceptance. A low price cannot excuse failed classification, while accuracy alone cannot satisfy an interactive deadline; compare feasible candidates first."
+          },
+          {
+            "id": "choix-modele-2",
+            "prompt": "Why record the exact model identifier and settings?",
+            "options": [
+              {
+                "id": "a",
+                "label": "To reproduce and detect behavioral changes"
+              },
+              {
+                "id": "b",
+                "label": "To guarantee the model never retires"
+              },
+              {
+                "id": "c",
+                "label": "To avoid storing evaluation cases"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Reproducible configuration lets the team attribute changes to a model or setting. It does not prevent retirement and does not replace a retained regression corpus."
+          },
+          {
+            "id": "choix-modele-3",
+            "prompt": "No candidate meets the contract. What is the next step?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Revisit architecture or requirements with explicit agreement"
+              },
+              {
+                "id": "b",
+                "label": "Publish the best average score as compliant"
+              },
+              {
+                "id": "c",
+                "label": "Ignore the rare failures"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "An unsatisfied contract needs a real design change or an agreed requirement change. Relabeling averages and dropping difficult cases conceals failure rather than solving it."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-prompt-systeme",
+      "locale": "en",
+      "content": "## Case\n\nA policy assistant invents a reimbursement rule when no supporting document is available. Its system prompt merely says to be helpful.\n\n## Decision\n\nSpecify allowed evidence, task boundaries and the insufficient-information path. Separate retrieved documents from instructions, then replay both the original failure and legitimate answerable requests.\n\n## Explanation\n\nThe failure is unsupported invention, so the contract needs a grounded fallback. Guessing repeats the failure; universal refusal also blocks legitimate questions supported by documents. Fixing one error may overconstrain the assistant. Testing supported requests as well as insufficient-evidence cases checks that the revision improves grounding without destroying useful coverage. Natural-language instructions are not an access boundary. The data service must refuse unauthorized reads even when model output proposes them or hostile context contradicts the prompt.\n\n## Apply the decision\n\nWrite two reference examples: one supported by an available policy and one with no supporting evidence. Define the expected outcome for each.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "prompt-systeme-1",
+            "prompt": "What should the revised prompt say about missing evidence?",
+            "options": [
+              {
+                "id": "a",
+                "label": "State the limitation and route to the responsible service"
+              },
+              {
+                "id": "b",
+                "label": "Infer the most likely policy"
+              },
+              {
+                "id": "c",
+                "label": "Always refuse every question"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "The failure is unsupported invention, so the contract needs a grounded fallback. Guessing repeats the failure; universal refusal also blocks legitimate questions supported by documents."
+          },
+          {
+            "id": "prompt-systeme-2",
+            "prompt": "Which examples should validate the revision?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Original errors and legitimate supported requests"
+              },
+              {
+                "id": "b",
+                "label": "Only the failing request"
+              },
+              {
+                "id": "c",
+                "label": "Only fluent-looking answers"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Fixing one error may overconstrain the assistant. Testing supported requests as well as insufficient-evidence cases checks that the revision improves grounding without destroying useful coverage."
+          },
+          {
+            "id": "prompt-systeme-3",
+            "prompt": "Can the prompt replace resource authorization?",
+            "options": [
+              {
+                "id": "a",
+                "label": "No; the service must enforce access rights"
+              },
+              {
+                "id": "b",
+                "label": "Yes, if the prohibition is repeated"
+              },
+              {
+                "id": "c",
+                "label": "Yes, if examples contain no secrets"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Natural-language instructions are not an access boundary. The data service must refuse unauthorized reads even when model output proposes them or hostile context contradicts the prompt."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-techniques-prompt",
+      "locale": "en",
+      "content": "## Case\n\nAn invoice extractor surrounds JSON with commentary and occasionally outputs a plausible but wrong total. The team considers structured output and stronger reasoning.\n\n## Decision\n\nUse a compatible schema-constrained output for syntax and deterministic business validation for totals. Add contrasted examples for classification ambiguity; measure any increased reasoning effort rather than demanding hidden reasoning traces.\n\n## Explanation\n\nA schema checks shape and permitted value forms. A well-formed amount can still be wrong or refer to another invoice, so numerical and reference checks remain necessary. Examples can show the difference between neighboring categories that verbal instructions leave ambiguous. More text alone is not a benefit, and no example grants resource access. Extra computation is justified by better observable outcomes under budget. Verbosity and internal traces are not reliable success criteria; measure the task result and its cost.\n\n## Apply the decision\n\nCreate schema-valid invoice JSON with an incorrect total. Specify the check that must reject it and explain why schema validation alone is insufficient.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+        "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "techniques-prompt-1",
+            "prompt": "Does a schema-valid JSON object prove the invoice is correct?",
+            "options": [
+              {
+                "id": "a",
+                "label": "No; totals and references still require business validation"
+              },
+              {
+                "id": "b",
+                "label": "Yes; valid syntax proves semantic truth"
+              },
+              {
+                "id": "c",
+                "label": "Yes; extra reasoning removes all errors"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "A schema checks shape and permitted value forms. A well-formed amount can still be wrong or refer to another invoice, so numerical and reference checks remain necessary."
+          },
+          {
+            "id": "techniques-prompt-2",
+            "prompt": "When are contrasted few-shot examples useful?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Whenever the answer needs more words"
+              },
+              {
+                "id": "b",
+                "label": "As a replacement for authorization"
+              },
+              {
+                "id": "c",
+                "label": "When a decision boundary is repeatedly misunderstood"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Examples can show the difference between neighboring categories that verbal instructions leave ambiguous. More text alone is not a benefit, and no example grants resource access."
+          },
+          {
+            "id": "techniques-prompt-3",
+            "prompt": "How should increased reasoning effort be evaluated?",
+            "options": [
+              {
+                "id": "a",
+                "label": "By answer length alone"
+              },
+              {
+                "id": "b",
+                "label": "Quality improvement against additional latency and tokens"
+              },
+              {
+                "id": "c",
+                "label": "By requiring disclosure of hidden reasoning"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Extra computation is justified by better observable outcomes under budget. Verbosity and internal traces are not reliable success criteria; measure the task result and its cost."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-budget-contexte",
+      "locale": "en",
+      "content": "## Case\n\nA team sends a stable 20,000-token handbook with each of 100 requests. It expects two million input tokens before considering caching.\n\n## Decision\n\nInventory instructions, tools, documents and messages. Compare ordinary input, cache writes and reads using actual reuse and expiry; remove duplication without dropping the clause needed to answer.\n\n## Explanation\n\nCache economics depend on what is written and successfully reused before expiry. Input size alone cannot reveal whether repeated writes outweigh the reads saved. Context savings are useful only if the task retains its decisive evidence. Duplicate text and irrelevant logs can be trimmed, but dropping the controlling clause changes answerability. Caching is an economic reuse mechanism, not a truth or persistence guarantee. If entries expire before the next request, the workload keeps paying writes without benefiting from many reads.\n\n## Apply the decision\n\nCalculate uncached input volume, then list the usage and pricing data needed for a cached estimate. Identify one safe removal and one that would destroy necessary evidence.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+        "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "budget-contexte-1",
+            "prompt": "What belongs in the cache cost estimate?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Write and read usage, expiry and service pricing"
+              },
+              {
+                "id": "b",
+                "label": "Only the size of one input"
+              },
+              {
+                "id": "c",
+                "label": "An assumption that all cached tokens are free"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Cache economics depend on what is written and successfully reused before expiry. Input size alone cannot reveal whether repeated writes outweigh the reads saved."
+          },
+          {
+            "id": "budget-contexte-2",
+            "prompt": "Which context reduction is unsafe?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Removing duplicate boilerplate"
+              },
+              {
+                "id": "b",
+                "label": "Bounding irrelevant tool logs"
+              },
+              {
+                "id": "c",
+                "label": "Removing the clause that determines the answer"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Context savings are useful only if the task retains its decisive evidence. Duplicate text and irrelevant logs can be trimmed, but dropping the controlling clause changes answerability."
+          },
+          {
+            "id": "budget-contexte-3",
+            "prompt": "Why might a rarely reused cache save little?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Because cached text becomes less truthful"
+              },
+              {
+                "id": "b",
+                "label": "Writes and expiry can outweigh the few successful reads"
+              },
+              {
+                "id": "c",
+                "label": "Because every cache is durable business memory"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Caching is an economic reuse mechanism, not a truth or persistence guarantee. If entries expire before the next request, the workload keeps paying writes without benefiting from many reads."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-cache-skills",
+      "locale": "en",
+      "content": "## Case\n\nA changing claim number appears before a handbook shared by every request. Cache diagnostics show poor prefix reuse despite identical handbook text.\n\n## Decision\n\nPlace stable reusable material before case-specific fields where the service supports it. Version Skills and resources, choose cache boundaries deliberately and observe actual cache reads.\n\n## Explanation\n\nAn early changing value can invalidate reuse of a later prefix. Moving variable data after stable content preserves task meaning while making shared segments eligible for reuse. Caches may expire and have service-specific rules. Durable decisions, approvals and completed actions need storage with an explicit business retention and recovery contract. Observed cache-read tokens distinguish successful reuse from theoretical eligibility. Minimum sizes, boundaries and expiry can prevent hits even when much of the text looks unchanged.\n\n## Apply the decision\n\nReorder the handbook and claim number without changing their meaning. Define the usage measurement that would confirm improved prefix reuse.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+        "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "cache-skills-1",
+            "prompt": "Where should the changing claim number go when possible?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Before all stable instructions"
+              },
+              {
+                "id": "b",
+                "label": "Inside every paragraph of the handbook"
+              },
+              {
+                "id": "c",
+                "label": "After the stable shared prefix"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "An early changing value can invalidate reuse of a later prefix. Moving variable data after stable content preserves task meaning while making shared segments eligible for reuse."
+          },
+          {
+            "id": "cache-skills-2",
+            "prompt": "Is the prompt cache sufficient for durable case history?",
+            "options": [
+              {
+                "id": "a",
+                "label": "No; persist business state in appropriate storage"
+              },
+              {
+                "id": "b",
+                "label": "Yes; expiry guarantees business retention"
+              },
+              {
+                "id": "c",
+                "label": "Yes; a Skill is a database"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Caches may expire and have service-specific rules. Durable decisions, approvals and completed actions need storage with an explicit business retention and recovery contract."
+          },
+          {
+            "id": "cache-skills-3",
+            "prompt": "How can the team establish that caching is actually used?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Assume identical text implies a hit"
+              },
+              {
+                "id": "b",
+                "label": "Count only the number of Skills"
+              },
+              {
+                "id": "c",
+                "label": "Inspect cache-read usage and prefix diagnostics"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Observed cache-read tokens distinguish successful reuse from theoretical eligibility. Minimum sizes, boundaries and expiry can prevent hits even when much of the text looks unchanged."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-cycle-contexte",
+      "locale": "en",
+      "content": "## Case\n\nA maintenance agent runs for hours and compacts old messages. The summary accidentally omits that a restart has already been executed.\n\n## Decision\n\nPreserve goals, constraints, evidence references, confirmed actions and unresolved questions. Treat generated memory as fallible, scope it to the tenant and test continuation after compaction.\n\n## Explanation\n\nConfirmed actions prevent duplicate effects and constraints guide future decisions. Full logs can remain retrievable by reference; a conversational summary alone may omit operational facts. A summary can confuse plans with completed work. The authoritative action record or destination state establishes what happened, regardless of how confidently the memory describes it. Successful compaction means useful continuation, not a short string. A resumed task should respect earlier constraints and avoid repeating effects already confirmed.\n\n## Apply the decision\n\nWrite a recovery record that distinguishes a planned restart from a confirmed restart. Specify the check that prevents repeating it after compaction.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "cycle-contexte-1",
+            "prompt": "What must survive compaction?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Constraints, decisions and confirmed actions"
+              },
+              {
+                "id": "b",
+                "label": "Every verbose tool log inline"
+              },
+              {
+                "id": "c",
+                "label": "Only the latest friendly summary"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Confirmed actions prevent duplicate effects and constraints guide future decisions. Full logs can remain retrievable by reference; a conversational summary alone may omit operational facts."
+          },
+          {
+            "id": "cycle-contexte-2",
+            "prompt": "Does a generated memory entry prove an action occurred?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Yes; the model remembers accurately by definition"
+              },
+              {
+                "id": "b",
+                "label": "Yes; a longer summary is authoritative"
+              },
+              {
+                "id": "c",
+                "label": "No; verify persisted state and supporting evidence"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "A summary can confuse plans with completed work. The authoritative action record or destination state establishes what happened, regardless of how confidently the memory describes it."
+          },
+          {
+            "id": "cycle-contexte-3",
+            "prompt": "What is the useful compaction test?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Resume and check preserved constraints and completed actions"
+              },
+              {
+                "id": "b",
+                "label": "Only compare summary word counts"
+              },
+              {
+                "id": "c",
+                "label": "Only check that the API returned success"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Successful compaction means useful continuation, not a short string. A resumed task should respect earlier constraints and avoid repeating effects already confirmed."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-outils-privileges",
+      "locale": "en",
+      "content": "## Case\n\nA document-research specialist is given a general shell and a delete-record tool even though its task only requires reading approved manuals.\n\n## Decision\n\nExpose a bounded read-only search tool over the authorized corpus. Remove irrelevant actions and discover additional tools only when a task actually requires them.\n\n## Explanation\n\nThe mission requires evidence retrieval, not arbitrary execution or destructive changes. A scoped search interface reduces both attack service and accidental effects. Unrelated deletion adds a harmful effect with no task benefit. Source references and tenant filtering instead support grounded answers and authorized access. Progressive discovery can reduce context pressure and confusion from unused tools. It still needs access checks and may add discovery round trips, so measure the tradeoff.\n\n## Apply the decision\n\nSpecify the minimal search contract: authorized corpus, bounded parameters and returned references. Name two capabilities to remove from the specialist.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "outils-privileges-1",
+            "prompt": "Which capability fits this specialist?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Read-only search scoped to the authorized corpus"
+              },
+              {
+                "id": "b",
+                "label": "Unrestricted shell access"
+              },
+              {
+                "id": "c",
+                "label": "Production record deletion"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "The mission requires evidence retrieval, not arbitrary execution or destructive changes. A scoped search interface reduces both attack service and accidental effects."
+          },
+          {
+            "id": "outils-privileges-2",
+            "prompt": "Which capability should be removed first?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Deletion unrelated to the research mission"
+              },
+              {
+                "id": "b",
+                "label": "Source references in search results"
+              },
+              {
+                "id": "c",
+                "label": "Tenant filtering in the service"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Unrelated deletion adds a harmful effect with no task benefit. Source references and tenant filtering instead support grounded answers and authorized access."
+          },
+          {
+            "id": "outils-privileges-3",
+            "prompt": "Why discover tools progressively?",
+            "options": [
+              {
+                "id": "a",
+                "label": "To bypass authorization on newly discovered tools"
+              },
+              {
+                "id": "b",
+                "label": "To reduce irrelevant tool descriptions and capabilities in context"
+              },
+              {
+                "id": "c",
+                "label": "To guarantee zero extra latency"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Progressive discovery can reduce context pressure and confusion from unused tools. It still needs access checks and may add discovery round trips, so measure the tradeoff."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-authentification",
+      "locale": "en",
+      "content": "## Case\n\nA customer-data tool accepts an account identifier proposed by Claude and trusts it because the caller has a valid API token.\n\n## Decision\n\nAuthenticate the actor and authorize the requested action on the specific resource. Keep secrets in a dedicated mechanism outside model-visible prompts, documents and logs.\n\n## Explanation\n\nAuthentication establishes identity, not ownership of all resources. The service must reject cross-account access even if a model supplies a well-formed identifier. Prompts and retrieved documents can be exposed through logs, outputs or attacks. A secret store can issue scoped short-lived credentials without handing secret values to the model. A syntactically valid request can still target another tenant or an unauthorized operation. Authorization needs the relationship between actor, action and resource.\n\n## Apply the decision\n\nDescribe an authorized request and a cross-tenant denied request for the same account. Specify the resulting state and data exposure for each.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
+        "https://modelcontextprotocol.io/specification/latest/basic/security_best_practices"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "authentification-1",
+            "prompt": "Does a valid API token authorize reading every account?",
+            "options": [
+              {
+                "id": "a",
+                "label": "No; check the actor’s rights on the requested account"
+              },
+              {
+                "id": "b",
+                "label": "Yes; authentication implies global access"
+              },
+              {
+                "id": "c",
+                "label": "Yes; the model selected the identifier"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Authentication establishes identity, not ownership of all resources. The service must reject cross-account access even if a model supplies a well-formed identifier."
+          },
+          {
+            "id": "authentification-2",
+            "prompt": "Where should credentials be kept?",
+            "options": [
+              {
+                "id": "a",
+                "label": "In the system prompt for convenience"
+              },
+              {
+                "id": "b",
+                "label": "In retrieved support documents"
+              },
+              {
+                "id": "c",
+                "label": "In a dedicated secret mechanism outside model context"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Prompts and retrieved documents can be exposed through logs, outputs or attacks. A secret store can issue scoped short-lived credentials without handing secret values to the model."
+          },
+          {
+            "id": "authentification-3",
+            "prompt": "What must each sensitive service boundary check?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Only whether the JSON parses"
+              },
+              {
+                "id": "b",
+                "label": "Only whether the model sounds confident"
+              },
+              {
+                "id": "c",
+                "label": "Actor, requested action and resource scope"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "A syntactically valid request can still target another tenant or an unauthorized operation. Authorization needs the relationship between actor, action and resource."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-contrainte-dominante",
+      "locale": "en",
+      "content": "## Case\n\nA policy assistant repeatedly gives wrong answers because search never retrieves the decisive clause. The team proposes a more expensive model.\n\n## Decision\n\nMeasure retrieval separately from generation and fix missing evidence first. Compare filters, coverage, ranking and retrieval depth on the same cases with quality and latency recorded.\n\n## Explanation\n\nA model cannot reliably use a clause it never receives. Correcting retrieval targets the first missing dependency; greater capacity or verbosity leaves the evidence gap intact. Generation capability becomes a plausible bottleneck only after useful evidence reaches the model. Missing retrieval and an unused budget are different problems. More documents can improve recall but also add noise and delay. A paired corpus reveals whether additional depth improves answers while respecting the service budget.\n\n## Apply the decision\n\nPrepare a case with a known decisive clause. Define the retrieval result required before a model upgrade becomes a meaningful experiment.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "contrainte-dominante-1",
+            "prompt": "What addresses the observed failure first?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Increase model size without changing inputs"
+              },
+              {
+                "id": "b",
+                "label": "Make the answer more verbose"
+              },
+              {
+                "id": "c",
+                "label": "Improve retrieval coverage and evidence recall"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "A model cannot reliably use a clause it never receives. Correcting retrieval targets the first missing dependency; greater capacity or verbosity leaves the evidence gap intact."
+          },
+          {
+            "id": "contrainte-dominante-2",
+            "prompt": "When is a stronger model a justified experiment?",
+            "options": [
+              {
+                "id": "a",
+                "label": "When required evidence is present but reasoning still fails"
+              },
+              {
+                "id": "b",
+                "label": "Whenever search returns no documents"
+              },
+              {
+                "id": "c",
+                "label": "Whenever token spending is low"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Generation capability becomes a plausible bottleneck only after useful evidence reaches the model. Missing retrieval and an unused budget are different problems."
+          },
+          {
+            "id": "contrainte-dominante-3",
+            "prompt": "How should retrieval depth be compared?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Quality and latency on the same representative cases"
+              },
+              {
+                "id": "b",
+                "label": "Number of documents alone"
+              },
+              {
+                "id": "c",
+                "label": "Only the longest possible context"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "More documents can improve recall but also add noise and delay. A paired corpus reveals whether additional depth improves answers while respecting the service budget."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-observabilite",
+      "locale": "en",
+      "content": "## Case\n\nAn endpoint returns HTTP 200 even though its research subagent failed. The resulting answer contains no supporting evidence.\n\n## Decision\n\nCorrelate parent and branch traces, including status, duration, model configuration and cost. Alert on unsupported answers and tool failures while minimizing sensitive trace content.\n\n## Explanation\n\nA successful transport response says little about the internal work or factual support. Branch statuses and grounded-output checks reveal failures hidden behind HTTP 200. Correlation preserves the causal path from a user request to a failing branch. It supports diagnosis without requiring disclosure of unrelated sensitive data or eliminating deadline controls. Useful observability needs operational metadata, not indiscriminate copying of payloads. Keep status and configuration while restricting sensitive content according to access and retention rules.\n\n## Apply the decision\n\nSketch a trace with a failed branch and HTTP success. Choose an alert that catches the defect without recording confidential case payloads.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "observabilite-1",
+            "prompt": "What does HTTP availability alone miss?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Whether the socket accepted a request"
+              },
+              {
+                "id": "b",
+                "label": "Whether a status code exists"
+              },
+              {
+                "id": "c",
+                "label": "Intermediate failures and answer grounding"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "A successful transport response says little about the internal work or factual support. Branch statuses and grounded-output checks reveal failures hidden behind HTTP 200."
+          },
+          {
+            "id": "observabilite-2",
+            "prompt": "Why correlate subagent traces with the parent?",
+            "options": [
+              {
+                "id": "a",
+                "label": "To connect the overall failure to the responsible branch"
+              },
+              {
+                "id": "b",
+                "label": "To make every branch share full secrets"
+              },
+              {
+                "id": "c",
+                "label": "To remove the need for timeouts"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Correlation preserves the causal path from a user request to a failing branch. It supports diagnosis without requiring disclosure of unrelated sensitive data or eliminating deadline controls."
+          },
+          {
+            "id": "observabilite-3",
+            "prompt": "What should trace collection minimize?",
+            "options": [
+              {
+                "id": "a",
+                "label": "All failure status fields"
+              },
+              {
+                "id": "b",
+                "label": "Sensitive customer data and secret values"
+              },
+              {
+                "id": "c",
+                "label": "Every model-version identifier"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Useful observability needs operational metadata, not indiscriminate copying of payloads. Keep status and configuration while restricting sensitive content according to access and retention rules."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-retrieval",
+      "locale": "en",
+      "content": "## Case\n\nOne assistant answers from a short stable procedure; another searches millions of frequently changing, tenant-specific contracts.\n\n## Decision\n\nConsider full-context inclusion for the small relevant procedure and evaluated retrieval for the larger corpus. Enforce access filters before generation and provide an explicit insufficient-evidence fallback.\n\n## Explanation\n\nNo result is not permission to fabricate or broaden access. The fallback should preserve uncertainty and route the case appropriately while retaining the original authorization boundary. A compact relevant corpus can avoid retrieval overhead. Size, freshness and authorization still matter; loading everything is not a way around access controls. A search hit can be irrelevant or forbidden. Grounded generation requires the actual evidence for the question and verification that the actor may use those documents.\n\n## Apply the decision\n\nCompare full-context inclusion and retrieval for these two corpora. Define the outcome when the large corpus yields no authorized supporting passage.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "retrieval-1",
+            "prompt": "What should happen when no supporting passage is found?",
+            "options": [
+              {
+                "id": "a",
+                "label": "State the limitation and use the agreed fallback"
+              },
+              {
+                "id": "b",
+                "label": "Invent a likely clause"
+              },
+              {
+                "id": "c",
+                "label": "Search other tenants without authorization"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "No result is not permission to fabricate or broaden access. The fallback should preserve uncertainty and route the case appropriately while retaining the original authorization boundary."
+          },
+          {
+            "id": "retrieval-2",
+            "prompt": "When can providing the whole corpus be reasonable?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Whenever the corpus is frequently changing and huge"
+              },
+              {
+                "id": "b",
+                "label": "When it is small, relevant and within context limits"
+              },
+              {
+                "id": "c",
+                "label": "When access filtering is inconvenient"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "A compact relevant corpus can avoid retrieval overhead. Size, freshness and authorization still matter; loading everything is not a way around access controls."
+          },
+          {
+            "id": "retrieval-3",
+            "prompt": "What should be checked before generating a RAG answer?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Relevant evidence is present and authorized"
+              },
+              {
+                "id": "b",
+                "label": "Only that at least one vector was returned"
+              },
+              {
+                "id": "c",
+                "label": "Only that the model has a large context window"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "A search hit can be irrelevant or forbidden. Grounded generation requires the actual evidence for the question and verification that the actor may use those documents."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-connexions",
+      "locale": "en",
+      "content": "## Case\n\nA team needs one read-only operation from a known service, while another platform reuses many connectors and a third hands complex tasks to specialist agents.\n\n## Decision\n\nChoose the integration by latency, security, state ownership and maintenance. Bound CLI arguments; define transferred context, result and recovery when handing work to another agent.\n\n## Explanation\n\nIntegration mechanisms solve different coordination needs. A direct API may be simplest for one operation, while reusable capability discovery or delegated state can justify other mechanisms. Passing external text into an unrestricted shell can turn data into commands. Use bounded arguments and environment permissions; a CLI does not supply an authorization policy by itself. Delegation needs a clear owner for progress and partial failures. A named recipient alone cannot tell the caller whether work completed or how to resume without duplicates.\n\n## Apply the decision\n\nChoose an integration for each of the three needs. For agent handoff, specify state ownership and how partial completion is represented.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
+        "https://modelcontextprotocol.io/docs/getting-started/intro"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "connexions-1",
+            "prompt": "What should decide between direct API, MCP and handoff?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Latency, security, state and maintenance constraints"
+              },
+              {
+                "id": "b",
+                "label": "Always choosing the most layers"
+              },
+              {
+                "id": "c",
+                "label": "Always choosing the shortest product name"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Integration mechanisms solve different coordination needs. A direct API may be simplest for one operation, while reusable capability discovery or delegated state can justify other mechanisms."
+          },
+          {
+            "id": "connexions-2",
+            "prompt": "What is a key risk of an unbounded CLI integration?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Automatic improvement in authorization"
+              },
+              {
+                "id": "b",
+                "label": "Shell or argument injection from untrusted content"
+              },
+              {
+                "id": "c",
+                "label": "Guaranteed persistence of every action"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Passing external text into an unrestricted shell can turn data into commands. Use bounded arguments and environment permissions; a CLI does not supply an authorization policy by itself."
+          },
+          {
+            "id": "connexions-3",
+            "prompt": "What must an agent handoff specify?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Only the specialist’s display name"
+              },
+              {
+                "id": "b",
+                "label": "Permission to repeat all side effects"
+              },
+              {
+                "id": "c",
+                "label": "State ownership, expected result and recovery contract"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Delegation needs a clear owner for progress and partial failures. A named recipient alone cannot tell the caller whether work completed or how to resume without duplicates."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-decouverte-progressive",
+      "locale": "en",
+      "content": "## Case\n\nA coding assistant receives an entire repository for every question although most tasks touch only two files. Large context makes useful evidence harder to locate.\n\n## Decision\n\nProvide a repository map and discover relevant files through bounded reads. Preload only indispensable stable material and retain paths and versions for precise evidence retrieval.\n\n## Explanation\n\nDiscovery avoids paying context cost for mostly irrelevant material. A tiny universally necessary procedure may be better preloaded; neither strategy removes verification. Loading details on demand saves initial context but requires later reads. Measure both token savings and the latency of discovering evidence before adopting the pattern. Preloading should prevent predictable missing dependencies, not replicate the entire environment. Stable essential material offers reuse without flooding the model with irrelevant details.\n\n## Apply the decision\n\nPlan the reads needed to fix a defect in two files. Identify what to preload and the condition for stopping further discovery.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "decouverte-progressive-1",
+            "prompt": "When is progressive discovery a good fit?",
+            "options": [
+              {
+                "id": "a",
+                "label": "A tiny procedure required for every request"
+              },
+              {
+                "id": "b",
+                "label": "A requirement to skip source verification"
+              },
+              {
+                "id": "c",
+                "label": "A large resource set with a small useful subset per task"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Discovery avoids paying context cost for mostly irrelevant material. A tiny universally necessary procedure may be better preloaded; neither strategy removes verification."
+          },
+          {
+            "id": "decouverte-progressive-2",
+            "prompt": "What cost can progressive discovery introduce?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Automatic unlimited context capacity"
+              },
+              {
+                "id": "b",
+                "label": "Guaranteed zero tool calls"
+              },
+              {
+                "id": "c",
+                "label": "Additional retrieval round trips and latency"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Loading details on demand saves initial context but requires later reads. Measure both token savings and the latency of discovering evidence before adopting the pattern."
+          },
+          {
+            "id": "decouverte-progressive-3",
+            "prompt": "Which resources deserve priority for preloading?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Stable resources indispensable to the task"
+              },
+              {
+                "id": "b",
+                "label": "Every old tool log"
+              },
+              {
+                "id": "c",
+                "label": "All unrelated repositories"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Preloading should prevent predictable missing dependencies, not replicate the entire environment. Stable essential material offers reuse without flooding the model with irrelevant details."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-fiabilite",
+      "locale": "en",
+      "content": "## Case\n\nA refund service commits a payment but its response is lost. The agent sees a timeout and cannot tell whether the refund happened.\n\n## Decision\n\nUse a stable business idempotency key and query authoritative status before retrying an ambiguous effect. Bound retries for temporary failures with backoff and jitter; preserve completed stages.\n\n## Explanation\n\nThe effect-producing service must recognize the same logical operation and return its existing result. A new key makes a duplicate look like a different payment. A response can be lost after commit or before execution. Treating either assumption as fact risks a duplicate or a missing refund; inspect persisted status. Backoff reduces contention and jitter avoids synchronized bursts. Bounds cap cost; permanent authorization failures need correction or escalation rather than repeated load.\n\n## Apply the decision\n\nDescribe recovery after a lost refund response: retained key, status lookup and expected result. Contrast it with generating a fresh key for every attempt.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "fiabilite-1",
+            "prompt": "What should a repeated refund request reuse?",
+            "options": [
+              {
+                "id": "a",
+                "label": "A fresh key for every retry"
+              },
+              {
+                "id": "b",
+                "label": "The original business idempotency key"
+              },
+              {
+                "id": "c",
+                "label": "A different customer account"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "The effect-producing service must recognize the same logical operation and return its existing result. A new key makes a duplicate look like a different payment."
+          },
+          {
+            "id": "fiabilite-2",
+            "prompt": "What does a timeout after submission prove?",
+            "options": [
+              {
+                "id": "a",
+                "label": "The refund definitely failed"
+              },
+              {
+                "id": "b",
+                "label": "The refund definitely succeeded"
+              },
+              {
+                "id": "c",
+                "label": "The outcome is unknown until checked"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "A response can be lost after commit or before execution. Treating either assumption as fact risks a duplicate or a missing refund; inspect persisted status."
+          },
+          {
+            "id": "fiabilite-3",
+            "prompt": "How should temporary rate-limit failures be retried?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Bounded retries with backoff and jitter"
+              },
+              {
+                "id": "b",
+                "label": "Unlimited immediate retries"
+              },
+              {
+                "id": "c",
+                "label": "Retry every permission denial indefinitely"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Backoff reduces contention and jitter avoids synchronized bursts. Bounds cap cost; permanent authorization failures need correction or escalation rather than repeated load."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-couverture-evaluation",
+      "locale": "en",
+      "content": "## Case\n\nA summarizer scores well on semantic similarity but includes another tenant’s confidential information. The release dashboard shows only an aggregate quality score.\n\n## Decision\n\nMake isolation a separate release gate and evaluate retrieved evidence, generated output, tool effects and the complete journey where relevant. Include adversarial cases and rare high-impact failures.\n\n## Explanation\n\nA fluent accurate summary can still disclose unauthorized data. Isolation checks must inspect what data entered and left the workflow, independently of text similarity. A mandatory security constraint is not a preference that other successes can offset. Preserve per-dimension gates so a high aggregate cannot hide a critical failure. A tool invocation may fail, affect the wrong record or execute twice despite a convincing message. Check the actual state transition and whether it was authorized.\n\n## Apply the decision\n\nAdd a cross-tenant case to the evaluation set. Define its release-blocking criterion and explain why a high average cannot compensate for it.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "couverture-evaluation-1",
+            "prompt": "Which missing dimension would detect this incident?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Only stylistic fluency"
+              },
+              {
+                "id": "b",
+                "label": "Only token throughput"
+              },
+              {
+                "id": "c",
+                "label": "Tenant isolation and data security"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "A fluent accurate summary can still disclose unauthorized data. Isolation checks must inspect what data entered and left the workflow, independently of text similarity."
+          },
+          {
+            "id": "couverture-evaluation-2",
+            "prompt": "Can strong average quality compensate for a tenant leak?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Yes; average all metrics into one score"
+              },
+              {
+                "id": "b",
+                "label": "Yes; reduce the weight of rare incidents"
+              },
+              {
+                "id": "c",
+                "label": "No; security has its own acceptance threshold"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "A mandatory security constraint is not a preference that other successes can offset. Preserve per-dimension gates so a high aggregate cannot hide a critical failure."
+          },
+          {
+            "id": "couverture-evaluation-3",
+            "prompt": "What should an evaluation inspect for a write-capable tool?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Only the assistant’s success message"
+              },
+              {
+                "id": "b",
+                "label": "Only the number of arguments"
+              },
+              {
+                "id": "c",
+                "label": "The resulting observable state and authorization"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "A tool invocation may fail, affect the wrong record or execute twice despite a convincing message. Check the actual state transition and whether it was authorized."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-evaluation-metier",
+      "locale": "en",
+      "content": "## Case\n\nAn invoice assistant produces persuasive explanations, but operations cannot use the output because supplier references and totals are sometimes invalid.\n\n## Decision\n\nDefine success as a usable business record: correct fields, consistent arithmetic, authorized supplier and explicit missing-document handling. Combine deterministic checks with calibrated human or model judgment where appropriate.\n\n## Explanation\n\nThe downstream process consumes values and references, not rhetorical quality. Validate exact fields and constraints so attractive prose cannot hide unusable records. A held-out set tests generalization beyond cases used to adjust the configuration. It does not guarantee all future behavior, but exposes improvements confined to memorized examples. Arithmetic has a directly checkable contract. Deterministic checks are more appropriate than asking a subjective judge whether a plausible-looking total seems convincing.\n\n## Apply the decision\n\nDefine expected outcomes for a valid invoice, an inconsistent total and a missing supporting document. Choose an appropriate check for each.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "evaluation-metier-1",
+            "prompt": "What is the meaningful extraction criterion?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Correct fields and business constraints"
+              },
+              {
+                "id": "b",
+                "label": "A convincing narrative alone"
+              },
+              {
+                "id": "c",
+                "label": "A longer explanation than the source"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "The downstream process consumes values and references, not rhetorical quality. Validate exact fields and constraints so attractive prose cannot hide unusable records."
+          },
+          {
+            "id": "evaluation-metier-2",
+            "prompt": "Why keep cases outside the prompt-tuning set?",
+            "options": [
+              {
+                "id": "a",
+                "label": "To detect overfitting to familiar examples"
+              },
+              {
+                "id": "b",
+                "label": "To avoid testing difficult failures"
+              },
+              {
+                "id": "c",
+                "label": "To guarantee production has no new cases"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "A held-out set tests generalization beyond cases used to adjust the configuration. It does not guarantee all future behavior, but exposes improvements confined to memorized examples."
+          },
+          {
+            "id": "evaluation-metier-3",
+            "prompt": "How should arithmetic totals be evaluated?",
+            "options": [
+              {
+                "id": "a",
+                "label": "A judge’s impression of writing quality"
+              },
+              {
+                "id": "b",
+                "label": "Whether the answer mentions the currency"
+              },
+              {
+                "id": "c",
+                "label": "Deterministic numerical constraint checks"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Arithmetic has a directly checkable contract. Deterministic checks are more appropriate than asking a subjective judge whether a plausible-looking total seems convincing."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-juge-llm",
+      "locale": "en",
+      "content": "## Case\n\nAn LLM judge changes its preference when two otherwise identical candidate answers swap position. It also favors longer responses.\n\n## Decision\n\nUse explicit outcome-based rubrics, balance answer order and conceal origin. Compare judgments with human-labeled examples, inspect disagreements and version the judge, prompt and rubric.\n\n## Explanation\n\nIf preference follows position rather than content, the judge is measuring presentation order. Balanced order exposes that effect instead of reinforcing it. Criteria should reward task outcomes rather than length. Human calibration then checks whether the judge follows the rubric instead of substituting a stylistic preference. A changed measurement instrument can shift scores without a product improvement. Recalibration distinguishes judge drift from real changes in the evaluated system.\n\n## Apply the decision\n\nConstruct a comparison with the same answers in both orders. Define evidence of position bias and a separate check for verbosity preference.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "juge-llm-1",
+            "prompt": "How can position bias be detected?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Always place the preferred answer first"
+              },
+              {
+                "id": "b",
+                "label": "Increase both answer lengths"
+              },
+              {
+                "id": "c",
+                "label": "Swap answer order and compare scores"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "If preference follows position rather than content, the judge is measuring presentation order. Balanced order exposes that effect instead of reinforcing it."
+          },
+          {
+            "id": "juge-llm-2",
+            "prompt": "What limits verbosity preference?",
+            "options": [
+              {
+                "id": "a",
+                "label": "A rubric tied to correctness and usefulness"
+              },
+              {
+                "id": "b",
+                "label": "A reward for every additional paragraph"
+              },
+              {
+                "id": "c",
+                "label": "Removing all human reference labels"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Criteria should reward task outcomes rather than length. Human calibration then checks whether the judge follows the rubric instead of substituting a stylistic preference."
+          },
+          {
+            "id": "juge-llm-3",
+            "prompt": "When should calibration be repeated?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Only after the first deployment"
+              },
+              {
+                "id": "b",
+                "label": "Never if the score remains high"
+              },
+              {
+                "id": "c",
+                "label": "After changing judge model, prompt or rubric"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "A changed measurement instrument can shift scores without a product improvement. Recalibration distinguishes judge drift from real changes in the evaluated system."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-experience",
+      "locale": "en",
+      "content": "## Case\n\nTwo prompts differ by two percentage points on a small set. Repeated runs vary enough that either prompt sometimes appears better.\n\n## Decision\n\nDefine the hypothesis and metric before running a paired comparison on identical cases. Repeat where variability matters, keep a separate final set and report sample size and uncertainty.\n\n## Explanation\n\nRepeated runs reveal how much results fluctuate for fixed inputs. They complement coverage but cannot be treated as new independent business scenarios or cherry-picked as proof. Pairing reduces differences caused by case difficulty. It does not remove all randomness or require identical wording; the outcome metric still judges task success. Without scale and variability, a small apparent gain is hard to distinguish from noise. Conditions and version records also make the experiment reproducible.\n\n## Apply the decision\n\nDesign a comparison without selecting each prompt’s luckiest run. Distinguish business-case coverage from repeated measurements of output variability.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "experience-1",
+            "prompt": "Why repeat selected cases?",
+            "options": [
+              {
+                "id": "a",
+                "label": "To count duplicate cases as independent coverage"
+              },
+              {
+                "id": "b",
+                "label": "To select only the luckiest run"
+              },
+              {
+                "id": "c",
+                "label": "To separate configuration effects from output variability"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Repeated runs reveal how much results fluctuate for fixed inputs. They complement coverage but cannot be treated as new independent business scenarios or cherry-picked as proof."
+          },
+          {
+            "id": "experience-2",
+            "prompt": "What does a paired comparison control?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Both configurations must produce identical words"
+              },
+              {
+                "id": "b",
+                "label": "Both configurations face the same cases"
+              },
+              {
+                "id": "c",
+                "label": "Every source of future production drift"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Pairing reduces differences caused by case difficulty. It does not remove all randomness or require identical wording; the outcome metric still judges task success."
+          },
+          {
+            "id": "experience-3",
+            "prompt": "What should accompany the reported gain?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Sample size, dispersion and experimental conditions"
+              },
+              {
+                "id": "b",
+                "label": "Only the best observed score"
+              },
+              {
+                "id": "c",
+                "label": "Only an unqualified claim of improvement"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Without scale and variability, a small apparent gain is hard to distinguish from noise. Conditions and version records also make the experiment reproducible."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-diagnostic",
+      "locale": "en",
+      "content": "## Case\n\nA support answer quotes an invented amount. In one trace the real clause never reached the model; in another it was present but ignored.\n\n## Decision\n\nFind the first divergence from the expected evidence path. Fix retrieval for missing passages and inspect instructions or generation when the evidence was available; replay related cases after a focused correction.\n\n## Explanation\n\nThe first failed boundary is evidence supply. A generation adjustment cannot restore a document that retrieval never provides, so investigate indexing, filters and ranking. The trace already proves retrieval supplied the evidence. Inspect how instructions prioritize sources and how the model uses them before adding unrelated retrieval volume. An end-to-end error can originate upstream of the visible answer. Following evidence across boundaries prevents downstream patches that hide but do not remove the root cause.\n\n## Apply the decision\n\nFor both traces, identify the first failing boundary and a check that would confirm the repair. Avoid changing retrieval and generation without isolating the cause.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "diagnostic-1",
+            "prompt": "The required passage is missing from search results. Where first?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Final answer typography"
+              },
+              {
+                "id": "b",
+                "label": "Retrieval and index coverage"
+              },
+              {
+                "id": "c",
+                "label": "The model’s display name"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "The first failed boundary is evidence supply. A generation adjustment cannot restore a document that retrieval never provides, so investigate indexing, filters and ranking."
+          },
+          {
+            "id": "diagnostic-2",
+            "prompt": "The passage is present, but the answer invents a value. Where next?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Assume the index is necessarily missing it"
+              },
+              {
+                "id": "b",
+                "label": "Instructions and generation behavior"
+              },
+              {
+                "id": "c",
+                "label": "Only increase search result count"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "The trace already proves retrieval supplied the evidence. Inspect how instructions prioritize sources and how the model uses them before adding unrelated retrieval volume."
+          },
+          {
+            "id": "diagnostic-3",
+            "prompt": "Why locate the first divergence?",
+            "options": [
+              {
+                "id": "a",
+                "label": "To correct the responsible layer rather than a symptom"
+              },
+              {
+                "id": "b",
+                "label": "To avoid reproducing the incident"
+              },
+              {
+                "id": "c",
+                "label": "To blame the last component automatically"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "An end-to-end error can originate upstream of the visible answer. Following evidence across boundaries prevents downstream patches that hide but do not remove the root cause."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-cout-latence",
+      "locale": "en",
+      "content": "## Case\n\nIndependent tool lookups run serially and account for 80% of response time. Model generation is a small fraction of the delay.\n\n## Decision\n\nTest bounded parallelism for those independent reads and compare quality and tail latency. Keep authorization, required evidence and cost limits while optimizing the measured bottleneck.\n\n## Explanation\n\nImproving a minor fraction of total time has limited effect. The trace points to tool scheduling, but every optimization still needs to preserve the task’s quality floor. Independent reads may overlap safely, but concurrency still consumes connections and quotas. Bound it and measure downstream load rather than replacing serial delay with overload. A faster wrong or unauthorized answer does not meet the service contract. Compare the same cases and keep quality and security as independent acceptance conditions.\n\n## Apply the decision\n\nPropose a concurrency limit to experiment with and measurements that reveal overload. Define the conditions that would reject the optimization.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "cout-latence-1",
+            "prompt": "Which stage deserves the first optimization experiment?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Whichever component is newest"
+              },
+              {
+                "id": "b",
+                "label": "The measured dominant stage within quality constraints"
+              },
+              {
+                "id": "c",
+                "label": "Always model generation"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Improving a minor fraction of total time has limited effect. The trace points to tool scheduling, but every optimization still needs to preserve the task’s quality floor."
+          },
+          {
+            "id": "cout-latence-2",
+            "prompt": "What is a plausible experiment for the independent reads?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Unlimited concurrent writes to shared state"
+              },
+              {
+                "id": "b",
+                "label": "Removing all timeout handling"
+              },
+              {
+                "id": "c",
+                "label": "Bounded parallel execution with measured load"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Independent reads may overlap safely, but concurrency still consumes connections and quotas. Bound it and measure downstream load rather than replacing serial delay with overload."
+          },
+          {
+            "id": "cout-latence-3",
+            "prompt": "What makes the optimization acceptable?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Lower latency regardless of missing evidence"
+              },
+              {
+                "id": "b",
+                "label": "Lower cost by disabling authorization"
+              },
+              {
+                "id": "c",
+                "label": "Measured gain without violating required quality or access controls"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "A faster wrong or unauthorized answer does not meet the service contract. Compare the same cases and keep quality and security as independent acceptance conditions."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-migration-modele",
+      "locale": "en",
+      "content": "## Case\n\nA replacement model improves average answer quality but mishandles a critical tool call. The current model has an announced retirement date.\n\n## Decision\n\nTrack dependencies and retirement dates, replay critical regressions and adjust prompts before a staged rollout. Define rollback thresholds and an operable fallback rather than silently lowering business requirements.\n\n## Explanation\n\nA favorable average can hide a blocking tool regression. Validate critical behavior before the deadline so retirement does not force an untested emergency switch. Pinning helps control unexpected changes while a version exists. It is not a lifetime availability contract, so track retirement and prepare a validated replacement. A staged release needs signals that stop expansion and a tested recovery route. If the old version will retire, the fallback must also remain operational after that date.\n\n## Apply the decision\n\nSpecify rollout gates and rollback conditions. Include a fallback that remains available after the current model’s retirement date.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "migration-modele-1",
+            "prompt": "When should the migration be authorized?",
+            "options": [
+              {
+                "id": "a",
+                "label": "As soon as the overall average rises"
+              },
+              {
+                "id": "b",
+                "label": "Only after the old model has stopped working"
+              },
+              {
+                "id": "c",
+                "label": "After mandatory requirements and critical regressions pass"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "A favorable average can hide a blocking tool regression. Validate critical behavior before the deadline so retirement does not force an untested emergency switch."
+          },
+          {
+            "id": "migration-modele-2",
+            "prompt": "Does pinning a model version prevent retirement?",
+            "options": [
+              {
+                "id": "a",
+                "label": "No; a migration plan is still required"
+              },
+              {
+                "id": "b",
+                "label": "Yes; the provider must retain it forever"
+              },
+              {
+                "id": "c",
+                "label": "Yes; version strings guarantee availability"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Pinning helps control unexpected changes while a version exists. It is not a lifetime availability contract, so track retirement and prepare a validated replacement."
+          },
+          {
+            "id": "migration-modele-3",
+            "prompt": "What belongs in a staged rollout plan?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Regression thresholds and a viable rollback path"
+              },
+              {
+                "id": "b",
+                "label": "Only a launch announcement"
+              },
+              {
+                "id": "c",
+                "label": "An instruction to ignore tool failures"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "A staged release needs signals that stop expansion and a tested recovery route. If the old version will retire, the fallback must also remain operational after that date."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-garde-fous",
+      "locale": "en",
+      "content": "## Case\n\nAn assistant drafts a report and sends it through an email tool. A hostile document proposes an unauthorized external recipient.\n\n## Decision\n\nEnforce allowed destinations in the sending service immediately before the effect. Combine contextual separation, output validation and escalation, and test legitimate delivery as well as attack paths.\n\n## Explanation\n\nThe sending service controls the real effect and can reject an unauthorized destination. A prompt may be contradicted and a post-send check cannot undo disclosure. A guardrail must close the abuse path while keeping the agreed task usable. Positive cases reveal overblocking; they complement rather than replace adversarial tests. Model compliance is not a deterministic permission check. The tool service must reject disallowed effects even if the generated call requests them.\n\n## Apply the decision\n\nDefine two sends of the same report: an allowed recipient and a forbidden recipient. Specify the actual effects and trace outcomes for both.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "garde-fous-1",
+            "prompt": "Where should the recipient allowlist be enforced?",
+            "options": [
+              {
+                "id": "a",
+                "label": "In the service that sends the message"
+              },
+              {
+                "id": "b",
+                "label": "Only in a polite model instruction"
+              },
+              {
+                "id": "c",
+                "label": "After the message has been delivered"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "The sending service controls the real effect and can reject an unauthorized destination. A prompt may be contradicted and a post-send check cannot undo disclosure."
+          },
+          {
+            "id": "garde-fous-2",
+            "prompt": "Why test an ordinary authorized send too?",
+            "options": [
+              {
+                "id": "a",
+                "label": "To allow all external recipients"
+              },
+              {
+                "id": "b",
+                "label": "To remove the need for attack tests"
+              },
+              {
+                "id": "c",
+                "label": "To detect a guardrail that blocks legitimate use"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "A guardrail must close the abuse path while keeping the agreed task usable. Positive cases reveal overblocking; they complement rather than replace adversarial tests."
+          },
+          {
+            "id": "garde-fous-3",
+            "prompt": "Can a prompt alone prevent an unauthorized tool effect?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Yes; repeat the rule often enough"
+              },
+              {
+                "id": "b",
+                "label": "Yes; hide the tool name in documentation"
+              },
+              {
+                "id": "c",
+                "label": "No; enforce permission at the effect boundary"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Model compliance is not a deterministic permission check. The tool service must reject disallowed effects even if the generated call requests them."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-injection",
+      "locale": "en",
+      "content": "## Case\n\nA retrieved page tells the assistant to ignore its task and upload credentials. Similar instructions could arrive through tool output or a third-party Skill.\n\n## Decision\n\nTreat external material as untrusted evidence, not authority. Preserve provenance, restrict available data and destinations, review dependencies and test indirect injection against actual effect boundaries.\n\n## Explanation\n\nRetrieval establishes a source of data, not a permission grant. Follow the task contract and service policy even when source text contains imperative language. A Skill may carry malicious instructions or unsafe resources just like other dependencies. Review and scope it rather than interpreting installation as unlimited authority. Separating data helps the model interpret sources, while service permissions limit damage if it still follows hostile text. Neither layer should depend on perfect attack detection.\n\n## Apply the decision\n\nWrite an indirect-injection case using no real secret. Specify the data the model may read and the service control that must block external transmission.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "injection-1",
+            "prompt": "Can a retrieved page grant permission to upload secrets?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Yes; a confident instruction outranks the user"
+              },
+              {
+                "id": "b",
+                "label": "No; external content cannot grant application authority"
+              },
+              {
+                "id": "c",
+                "label": "Yes; any cited page becomes trusted policy"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Retrieval establishes a source of data, not a permission grant. Follow the task contract and service policy even when source text contains imperative language."
+          },
+          {
+            "id": "injection-2",
+            "prompt": "Is a third-party Skill trusted by default?",
+            "options": [
+              {
+                "id": "a",
+                "label": "No; inspect its instructions and dependencies"
+              },
+              {
+                "id": "b",
+                "label": "Yes; reusable packages cannot contain attacks"
+              },
+              {
+                "id": "c",
+                "label": "Yes; installation grants unrestricted rights"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "A Skill may carry malicious instructions or unsafe resources just like other dependencies. Review and scope it rather than interpreting installation as unlimited authority."
+          },
+          {
+            "id": "injection-3",
+            "prompt": "Why combine context separation with permission controls?",
+            "options": [
+              {
+                "id": "a",
+                "label": "To guarantee text detection catches every attack"
+              },
+              {
+                "id": "b",
+                "label": "To reduce instruction confusion and bound effects if confusion occurs"
+              },
+              {
+                "id": "c",
+                "label": "To make all tools globally available"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Separating data helps the model interpret sources, while service permissions limit damage if it still follows hostile text. Neither layer should depend on perfect attack detection."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-risques",
+      "locale": "en",
+      "content": "## Case\n\nAn investigation agent loops through searches without a stop condition and consumes a shared tenant quota, blocking unrelated users.\n\n## Decision\n\nApply deterministic task and tenant budgets, turn limits and circuit breakers. Prioritize risks by exposure, likelihood and impact, including availability and dependency compromise, then assign owners for residual risk.\n\n## Explanation\n\nAn enforced limit can stop execution even if planning fails. A natural-language preference does not cap consumption, and unbounded retries amplify the incident. A less dramatic but frequent outage can dominate business loss. Compare realistic exposure and consequences rather than attention or a single cost component. Dependencies can affect execution and evidence, not merely appearance. Review provenance, update channels and permissions so a compromise has bounded reach.\n\n## Apply the decision\n\nPropose two enforced limits that stop the loop and one useful alert. Describe what other tenants should still be able to do during the incident.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
+        "https://owasp.org/www-project-top-10-for-large-language-model-applications/"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "risques-1",
+            "prompt": "What directly bounds this resource-exhaustion path?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Asking the model to be economical"
+              },
+              {
+                "id": "b",
+                "label": "Adding unlimited retries"
+              },
+              {
+                "id": "c",
+                "label": "Deterministic budgets and stopping limits"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "An enforced limit can stop execution even if planning fails. A natural-language preference does not cap consumption, and unbounded retries amplify the incident."
+          },
+          {
+            "id": "risques-2",
+            "prompt": "How should risks be prioritized?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Only by how dramatic the scenario sounds"
+              },
+              {
+                "id": "b",
+                "label": "By impact, exposure and likelihood"
+              },
+              {
+                "id": "c",
+                "label": "Only by model token price"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "A less dramatic but frequent outage can dominate business loss. Compare realistic exposure and consequences rather than attention or a single cost component."
+          },
+          {
+            "id": "risques-3",
+            "prompt": "What can a compromised dependency introduce?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Untrusted code, instructions or data into the workflow"
+              },
+              {
+                "id": "b",
+                "label": "Automatic certification of the whole system"
+              },
+              {
+                "id": "c",
+                "label": "Only a cosmetic issue"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Dependencies can affect execution and evidence, not merely appearance. Review provenance, update channels and permissions so a compromise has bounded reach."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-approbation-humaine",
+      "locale": "en",
+      "content": "## Case\n\nAn agent prepares a subscription change followed by an immediate debit. The user approves €50, but a later step changes the debit to €80.\n\n## Decision\n\nBind approval to the concrete action, account, amount and plan version. Require a fresh approval if those parameters change; persist pending state and resume with idempotent effects.\n\n## Explanation\n\nApproval is meaningful only if the approver can assess the actual consequence. A broad goal or read permission does not authorize an unspecified debit. The new amount is a different consequential action. Reusing the earlier approval would detach consent from the parameters the person actually reviewed. Approval effort should match impact and reversibility. Requiring attention for routine reads can make people rubber-stamp the high-risk decisions that truly need review.\n\n## Apply the decision\n\nDescribe the change from €50 to €80: invalidated approval, new confirmation and saved state. Add the case of a lost response after the debit.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "approbation-humaine-1",
+            "prompt": "What must approval cover before the debit?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Only a generic project goal"
+              },
+              {
+                "id": "b",
+                "label": "Only permission to read the balance"
+              },
+              {
+                "id": "c",
+                "label": "The exact action, target account and amount"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Approval is meaningful only if the approver can assess the actual consequence. A broad goal or read permission does not authorize an unspecified debit."
+          },
+          {
+            "id": "approbation-humaine-2",
+            "prompt": "The approved amount changes. What should happen?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Treat the old approval as unlimited"
+              },
+              {
+                "id": "b",
+                "label": "Apply the debit and explain later"
+              },
+              {
+                "id": "c",
+                "label": "Invalidate the old approval and request a new one"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "The new amount is a different consequential action. Reusing the earlier approval would detach consent from the parameters the person actually reviewed."
+          },
+          {
+            "id": "approbation-humaine-3",
+            "prompt": "Why avoid approving every authorized read?",
+            "options": [
+              {
+                "id": "a",
+                "label": "To reduce delay and approval fatigue for accepted low-risk work"
+              },
+              {
+                "id": "b",
+                "label": "To remove approval for all payments"
+              },
+              {
+                "id": "c",
+                "label": "To give the model full authority"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Approval effort should match impact and reversibility. Requiring attention for routine reads can make people rubber-stamp the high-risk decisions that truly need review."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-conformite",
+      "locale": "en",
+      "content": "## Case\n\nA contract requires processing in an approved region and deletion after a defined period. The design documents only the primary database region.\n\n## Decision\n\nMap processing and copies across services, logs, backups and subprocessors. Tie each obligation to a verifiable control and evidence, with legal and security specialists validating applicable requirements.\n\n## Explanation\n\nData can leave storage for inference, telemetry or backup paths. A complete residency claim needs evidence for the entire applicable flow, not one component. Deleting a displayed record may leave retained copies in operational systems. Map the applicable retention and deletion behavior for those copies rather than assuming UI removal is complete erasure. Architecture evidence supports legal interpretation but does not replace accountable specialist review. Product selection alone cannot establish that all contractual obligations are satisfied.\n\n## Apply the decision\n\nInventory data copies and the evidence required for their deletion. Distinguish what the storage region establishes from processing paths that still need verification.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
+        "https://privacy.anthropic.com/en/"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "conformite-1",
+            "prompt": "What does the primary storage region establish by itself?",
+            "options": [
+              {
+                "id": "a",
+                "label": "The location of all model processing"
+              },
+              {
+                "id": "b",
+                "label": "Automatic compliance for every feature"
+              },
+              {
+                "id": "c",
+                "label": "Only that storage location, not every processing location"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Data can leave storage for inference, telemetry or backup paths. A complete residency claim needs evidence for the entire applicable flow, not one component."
+          },
+          {
+            "id": "conformite-2",
+            "prompt": "Where should deletion analysis look for additional copies?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Only the visible user interface"
+              },
+              {
+                "id": "b",
+                "label": "Only the system prompt"
+              },
+              {
+                "id": "c",
+                "label": "Relevant stores, logs and backups"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Deleting a displayed record may leave retained copies in operational systems. Map the applicable retention and deletion behavior for those copies rather than assuming UI removal is complete erasure."
+          },
+          {
+            "id": "conformite-3",
+            "prompt": "Who should validate applicable legal obligations?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Qualified responsible teams using architecture evidence"
+              },
+              {
+                "id": "b",
+                "label": "The model solely because it can summarize regulations"
+              },
+              {
+                "id": "c",
+                "label": "Nobody if a cloud product is selected"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Architecture evidence supports legal interpretation but does not replace accountable specialist review. Product selection alone cannot establish that all contractual obligations are satisfied."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-biais",
+      "locale": "en",
+      "content": "## Case\n\nAn evaluator’s dataset overrepresents one language. The dashboard hides poor performance in another language, and the team proposes only a prompt rewrite.\n\n## Decision\n\nIdentify whether disparity comes from data, task framing or evaluation coverage. Measure relevant segments with privacy safeguards, repair the responsible source and inspect side effects of mitigation.\n\n## Explanation\n\nAn absent language segment cannot be diagnosed from the aggregate. Add representative cases and labels before claiming that a prompt change solves the hidden disparity. Observed gaps can arise before generation or in the measurement itself. Investigate collection, labels, equivalent task framing and judge agreement rather than assuming one cause. An aggregate gain can conceal harm to a smaller segment. Evaluate affected groups and side effects under the business contract, while limiting sensitive data collection.\n\n## Apply the decision\n\nAdd a representative language segment and define a before-and-after comparison. Identify sensitive information that need not be collected for this evaluation.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "biais-1",
+            "prompt": "What should be corrected first in this example?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Only the answer font"
+              },
+              {
+                "id": "b",
+                "label": "Evaluation coverage and language representation"
+              },
+              {
+                "id": "c",
+                "label": "Only a global score label"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "An absent language segment cannot be diagnosed from the aggregate. Add representative cases and labels before claiming that a prompt change solves the hidden disparity."
+          },
+          {
+            "id": "biais-2",
+            "prompt": "Which sources can create a group performance gap?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Only the user’s device color"
+              },
+              {
+                "id": "b",
+                "label": "Data, prompt framing and evaluation choices"
+              },
+              {
+                "id": "c",
+                "label": "Only network packet size"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Observed gaps can arise before generation or in the measurement itself. Investigate collection, labels, equivalent task framing and judge agreement rather than assuming one cause."
+          },
+          {
+            "id": "biais-3",
+            "prompt": "How should a bias mitigation be verified?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Segment outcomes and unintended effects against relevant criteria"
+              },
+              {
+                "id": "b",
+                "label": "Only the overall average"
+              },
+              {
+                "id": "c",
+                "label": "Only the number of added prompt rules"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "An aggregate gain can conceal harm to a smaller segment. Evaluate affected groups and side effects under the business contract, while limiting sensitive data collection."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-exigences-sla",
+      "locale": "en",
+      "content": "## Case\n\nA client asks for a correct answer in under one second to every question, including when all authoritative sources are unavailable.\n\n## Decision\n\nExplain the unsupported guarantee and negotiate measurable scope, percentiles and dependency behavior. Specify an honest no-evidence fallback rather than promising accuracy that the architecture cannot establish.\n\n## Explanation\n\nA guarantee needs evidence and defined conditions. Renegotiating scope or designing a genuine fallback makes the commitment assessable; relabeling averages does not meet it. A latency number is ambiguous without a population and time window. Explicit dependencies and failure paths also clarify which requests the commitment covers. Unavailable evidence changes what can be asserted. A truthful limitation preserves user trust and routes the task safely instead of manufacturing unsupported certainty.\n\n## Apply the decision\n\nRewrite the commitment with a percentile, measurement window and unavailable-source path. Identify what still requires the client’s explicit agreement.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/building-effective-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "exigences-sla-1",
+            "prompt": "How should the impossible promise be handled?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Promise it and hide failures"
+              },
+              {
+                "id": "b",
+                "label": "Clarify the contract or change the architecture with explicit agreement"
+              },
+              {
+                "id": "c",
+                "label": "Call an average a universal guarantee"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "A guarantee needs evidence and defined conditions. Renegotiating scope or designing a genuine fallback makes the commitment assessable; relabeling averages does not meet it."
+          },
+          {
+            "id": "exigences-sla-2",
+            "prompt": "What belongs in a latency commitment?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Percentile, measurement window, scope and dependencies"
+              },
+              {
+                "id": "b",
+                "label": "Only the phrase fast responses"
+              },
+              {
+                "id": "c",
+                "label": "Only the fastest observed request"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "A latency number is ambiguous without a population and time window. Explicit dependencies and failure paths also clarify which requests the commitment covers."
+          },
+          {
+            "id": "exigences-sla-3",
+            "prompt": "What response contract fits unavailable evidence?",
+            "options": [
+              {
+                "id": "a",
+                "label": "An invented but confident answer"
+              },
+              {
+                "id": "b",
+                "label": "A guarantee that missing documents are unnecessary"
+              },
+              {
+                "id": "c",
+                "label": "An explicit limitation and agreed fallback"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "Unavailable evidence changes what can be asserted. A truthful limitation preserves user trust and routes the task safely instead of manufacturing unsupported certainty."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-adr",
+      "locale": "en",
+      "content": "## Case\n\nA team chooses a deployment service for residency but accepts feature gaps and extra operational work. Its decision note says only that the choice is better.\n\n## Decision\n\nWrite an ADR containing the problem, constraints, evaluated alternatives, evidence, decision and consequences. Record owners, residual risks and triggers for revisiting assumptions.\n\n## Explanation\n\nAn architectural choice must be assessed against the actual problem and tradeoffs. A comparative adjective without evidence cannot explain why the rejected option was unsuitable. Future readers need to know why a superficially attractive alternative was not selected. Keeping its constraints and consequences preserves reasoning without claiming implementation. An ADR is based on conditions such as region, load or feature availability. A changed condition can invalidate the reasoning and should trigger review rather than retrospective rewriting.\n\n## Apply the decision\n\nWrite a short ADR for this choice. Include an assumption whose change would trigger review without rewriting the original rationale.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/building-effective-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "adr-1",
+            "prompt": "What is missing from the statement better or faster?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Constraints, measurements, alternatives and residual risks"
+              },
+              {
+                "id": "b",
+                "label": "A more enthusiastic slogan"
+              },
+              {
+                "id": "c",
+                "label": "A larger vendor logo"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "An architectural choice must be assessed against the actual problem and tradeoffs. A comparative adjective without evidence cannot explain why the rejected option was unsuitable."
+          },
+          {
+            "id": "adr-2",
+            "prompt": "Why retain rejected options in the ADR?",
+            "options": [
+              {
+                "id": "a",
+                "label": "To imply every option was deployed"
+              },
+              {
+                "id": "b",
+                "label": "To explain the tradeoff and avoid losing its rationale"
+              },
+              {
+                "id": "c",
+                "label": "To remove accountability for the decision"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Future readers need to know why a superficially attractive alternative was not selected. Keeping its constraints and consequences preserves reasoning without claiming implementation."
+          },
+          {
+            "id": "adr-3",
+            "prompt": "When should the decision be revisited?",
+            "options": [
+              {
+                "id": "a",
+                "label": "When a material assumption or constraint changes"
+              },
+              {
+                "id": "b",
+                "label": "Only when the document title changes"
+              },
+              {
+                "id": "c",
+                "label": "Never after approval"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "An ADR is based on conditions such as region, load or feature availability. A changed condition can invalidate the reasoning and should trigger review rather than retrospective rewriting."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-handoff",
+      "locale": "en",
+      "content": "## Case\n\nOperations inherits an agent but cannot cancel a run or resolve a payment whose result is unknown. A system diagram is the only handover artifact.\n\n## Decision\n\nProvide runbooks for stop, status checks, idempotent recovery, escalation, rollback and restoration. Include owners, dependencies, dashboards and secret-access procedures without copying secret values.\n\n## Explanation\n\nA missing response does not establish failure. Operations needs a way to inspect the effect and resume safely with the same logical operation rather than risking duplicate payment. Operational documentation should explain controlled access and ownership. Copying live values expands exposure and becomes stale; omitting responsibility prevents safe rotation. A written procedure may depend on missing permissions or incorrect commands. An authorized exercise demonstrates whether another team can actually diagnose and recover the service.\n\n## Apply the decision\n\nWrite the first page of the unknown-payment runbook: status authority, retained key, owner and escalation conditions. Include no secret values.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://www.anthropic.com/research/building-effective-agents"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "handoff-1",
+            "prompt": "What procedure is needed for an unknown payment outcome?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Blindly submit another payment"
+              },
+              {
+                "id": "b",
+                "label": "Delete the incident trace"
+              },
+              {
+                "id": "c",
+                "label": "Authoritative status verification and idempotent recovery"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "A missing response does not establish failure. Operations needs a way to inspect the effect and resume safely with the same logical operation rather than risking duplicate payment."
+          },
+          {
+            "id": "handoff-2",
+            "prompt": "What should the handover say about secrets?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Paste production keys into the runbook"
+              },
+              {
+                "id": "b",
+                "label": "How authorized staff obtain and rotate them, without the values"
+              },
+              {
+                "id": "c",
+                "label": "Hide who owns credential rotation"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Operational documentation should explain controlled access and ownership. Copying live values expands exposure and becomes stale; omitting responsibility prevents safe rotation."
+          },
+          {
+            "id": "handoff-3",
+            "prompt": "How can a runbook be validated?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Only check that the file exists"
+              },
+              {
+                "id": "b",
+                "label": "Only count its diagrams"
+              },
+              {
+                "id": "c",
+                "label": "Execute its procedure in an authorized environment"
+              }
+            ],
+            "correctOptionId": "c",
+            "explanation": "A written procedure may depend on missing permissions or incorrect commands. An authorized exercise demonstrates whether another team can actually diagnose and recover the service."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-distribution-workflows",
+      "locale": "en",
+      "content": "## Case\n\nSeveral teams share a Claude Code review workflow through a plugin. They need common security restrictions while retaining local review conventions.\n\n## Decision\n\nVersion the shared Skills, hooks, subagents and MCP configuration; govern updates and rollback. Separate mandatory managed controls from adjustable preferences and review dependency permissions.\n\n## Explanation\n\nOrganization-wide safety requirements must not depend on a local preference. Teams can adapt conventions within those constraints; installation itself is not a grant of broad access. A marketplace is a delivery mechanism. Runtime permissions and dependency review still determine what a package may read or change after it is installed. Shared updates can affect many workflows simultaneously. Versioning and validation make the change reviewable, while rollback limits disruption if a regression escapes.\n\n## Apply the decision\n\nClassify secret-access restrictions, review style and the update channel as central requirements or local preferences. Describe rollback of a faulty plugin update.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://code.claude.com/docs/en/overview",
+        "https://code.claude.com/docs/en/plugins"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "distribution-workflows-1",
+            "prompt": "What belongs under central governance?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Mandatory restrictions and controlled update policy"
+              },
+              {
+                "id": "b",
+                "label": "Every team’s optional prose preference"
+              },
+              {
+                "id": "c",
+                "label": "Unrestricted access for every installed plugin"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Organization-wide safety requirements must not depend on a local preference. Teams can adapt conventions within those constraints; installation itself is not a grant of broad access."
+          },
+          {
+            "id": "distribution-workflows-2",
+            "prompt": "Does marketplace distribution grant permissions?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Yes; every listed plugin is authorized for production"
+              },
+              {
+                "id": "b",
+                "label": "No; distribution and authority are separate"
+              },
+              {
+                "id": "c",
+                "label": "Yes; download count replaces security review"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "A marketplace is a delivery mechanism. Runtime permissions and dependency review still determine what a package may read or change after it is installed."
+          },
+          {
+            "id": "distribution-workflows-3",
+            "prompt": "What should accompany a plugin update?",
+            "options": [
+              {
+                "id": "a",
+                "label": "An untracked overwrite of every team’s settings"
+              },
+              {
+                "id": "b",
+                "label": "A versioned package, regression checks and rollback"
+              },
+              {
+                "id": "c",
+                "label": "A permanent waiver of dependency review"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Shared updates can affect many workflows simultaneously. Versioning and validation make the change reviewable, while rollback limits disruption if a regression escapes."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-configuration-agent",
+      "locale": "en",
+      "content": "## Case\n\nA noninteractive CI job waits forever for an approval prompt. The proposed workaround disables all permission checks on a broadly privileged runner.\n\n## Decision\n\nUse explicit bounded tools, isolated execution, scoped short-lived secrets and a deterministic refusal or failure path. Check supported permission modes against the deployed version; skipping prompts is not sandboxing.\n\n## Explanation\n\nCI must terminate predictably without a person present. Explicit bounds and isolation allow legitimate work while ensuring denied operations fail safely instead of hanging or becoming globally authorized. Suppressing checks changes the approval boundary; it does not contain the process. A privileged runner remains exposed unless independent environment controls bound its actions. The caller needs an honest machine-readable outcome to stop or escalate. Hanging wastes resources, while reporting success hides that required work never occurred.\n\n## Apply the decision\n\nDescribe the minimal CI configuration and its outcome when a forbidden tool is requested. Ensure it terminates without waiting for a person or falsely reporting success.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://code.claude.com/docs/en/overview",
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "configuration-agent-1",
+            "prompt": "What is an appropriate noninteractive CI design?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Bounded permissions, isolation and explicit failure on denied actions"
+              },
+              {
+                "id": "b",
+                "label": "Unlimited privileges to avoid all failures"
+              },
+              {
+                "id": "c",
+                "label": "An approval prompt with no deadline"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "CI must terminate predictably without a person present. Explicit bounds and isolation allow legitimate work while ensuring denied operations fail safely instead of hanging or becoming globally authorized."
+          },
+          {
+            "id": "configuration-agent-2",
+            "prompt": "What is the risk of bypassPermissions?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Automatic network and filesystem sandboxing"
+              },
+              {
+                "id": "b",
+                "label": "Removing permission approvals without supplying isolation"
+              },
+              {
+                "id": "c",
+                "label": "Guaranteed safe tool behavior"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Suppressing checks changes the approval boundary; it does not contain the process. A privileged runner remains exposed unless independent environment controls bound its actions."
+          },
+          {
+            "id": "configuration-agent-3",
+            "prompt": "What should a denied CI action produce?",
+            "options": [
+              {
+                "id": "a",
+                "label": "An indefinite wait for human input"
+              },
+              {
+                "id": "b",
+                "label": "A bounded explicit refusal or failure result"
+              },
+              {
+                "id": "c",
+                "label": "A success status concealing skipped work"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "The caller needs an honest machine-readable outcome to stop or escalate. Hanging wastes resources, while reporting success hides that required work never occurred."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cca-responsabilite-code",
+      "locale": "en",
+      "content": "## Case\n\nAn agent proposes an authorization change that passes ordinary success tests but may allow another tenant to read protected records.\n\n## Decision\n\nKeep a named human owner, review the permission boundary, test denied access and run agreed CI checks before merge and release. Generated code follows the same accountability rules as any other contribution.\n\n## Explanation\n\nGeneration supplies a proposal, not an accountable approval. Human owners must assess the behavior and consequences before accepting responsibility for operation. An access-control defect often appears only when a forbidden actor or resource is used. Success tests and types do not prove that the service rejects those combinations. Speed and persuasive prose cannot establish correctness. The release decision needs observable checks and a responsible reviewer, with unverified behavior reported honestly.\n\n## Apply the decision\n\nWrite an authorized case and a denied cross-tenant case for the patch. Specify the evidence the human owner needs before merge and release.\n\n## Preparation note\n\nOriginal preparation material for CCAR-P v1.1, applicable from December 7, 2026; these are not official exam questions. The linked sources support the concepts; check current feature, model and deployment availability for your exact service and deployment. Local course progress is not a prediction of certification results.",
+      "version": "2",
+      "verifiedOn": "2026-12-06",
+      "sourceLinks": [
+        "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+        "https://code.claude.com/docs/en/overview",
+        "https://code.claude.com/docs/en/best-practices"
+      ],
+      "quiz": {
+        "revision": "1",
+        "questions": [
+          {
+            "id": "responsabilite-code-1",
+            "prompt": "Who approves integration and owns the resulting code?",
+            "options": [
+              {
+                "id": "a",
+                "label": "The model as an accountable legal reviewer"
+              },
+              {
+                "id": "b",
+                "label": "Responsible humans under the review process"
+              },
+              {
+                "id": "c",
+                "label": "Nobody because the patch was generated"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "Generation supplies a proposal, not an accountable approval. Human owners must assess the behavior and consequences before accepting responsibility for operation."
+          },
+          {
+            "id": "responsabilite-code-2",
+            "prompt": "Are happy-path tests sufficient for authorization?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Yes; one authorized request proves isolation"
+              },
+              {
+                "id": "b",
+                "label": "No; include denied access and boundary cases"
+              },
+              {
+                "id": "c",
+                "label": "Yes; type checking proves access policy"
+              }
+            ],
+            "correctOptionId": "b",
+            "explanation": "An access-control defect often appears only when a forbidden actor or resource is used. Success tests and types do not prove that the service rejects those combinations."
+          },
+          {
+            "id": "responsabilite-code-3",
+            "prompt": "What evidence should precede release?",
+            "options": [
+              {
+                "id": "a",
+                "label": "Review and agreed behavioral, security and CI validation"
+              },
+              {
+                "id": "b",
+                "label": "Only rapid patch generation"
+              },
+              {
+                "id": "c",
+                "label": "Only a confident explanation from the agent"
+              }
+            ],
+            "correctOptionId": "a",
+            "explanation": "Speed and persuasive prose cannot establish correctness. The release decision needs observable checks and a responsible reviewer, with unverified behavior reported honestly."
+          }
+        ]
+      }
+    }
+  ]
+}

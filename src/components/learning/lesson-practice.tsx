@@ -54,13 +54,13 @@ export function LessonPractice({
         accessibilityLabel={
           Platform.OS === 'web' ? t.simulatedTagsDigests : undefined
         }
-        className="gap-[8px] bg-[#DFE8DA] p-[12px] rounded-[8px]"
+        className="gap-[8px] bg-[#EEF2F8] p-[12px] rounded-[8px]"
       >
         {practice.tags.map((item) =>
           Platform.OS === 'web' ? (
             <span
               key={item.tag}
-              style={{ overflowWrap: 'anywhere', color: '#243E37' }}
+              style={{ overflowWrap: 'anywhere', color: '#27364F' }}
             >
               {item.tag} : {item.digest}
             </span>
@@ -77,7 +77,7 @@ export function LessonPractice({
             display: 'flex',
             flexDirection: 'column',
             gap: 8,
-            color: '#243E37',
+            color: '#27364F',
           }}
         >
           {t.imageReference}
@@ -135,7 +135,7 @@ export function LessonPractice({
                     borderRadius: 8,
                     border: '1px solid #A5B4A4',
                     padding: 10,
-                    color: '#243E37',
+                    color: '#27364F',
                   }}
                 >
                   <input
@@ -149,7 +149,7 @@ export function LessonPractice({
                         new Map(current).set(question.id, option.id),
                       )
                     }
-                    style={{ accentColor: '#08766F', flexShrink: 0 }}
+                    style={{ accentColor: '#2459D3', flexShrink: 0 }}
                   />
                   <Text className="flex-1">{option.label}</Text>
                 </label>
@@ -167,7 +167,7 @@ export function LessonPractice({
                   }
                   className="min-h-[44px] flex-row items-center gap-[10px] rounded-[8px] border-[1px] border-[#A5B4A4] p-[10px]"
                 >
-                  <Text aria-hidden className="text-[#08766F]">
+                  <Text aria-hidden className="text-[#2459D3]">
                     {checked ? '◉' : '○'}
                   </Text>
                   <Text className="flex-1">{option.label}</Text>
@@ -186,7 +186,7 @@ export function LessonPractice({
         onPress={() => (feedback ? reset() : submit())}
         className="min-h-[44px] justify-center"
       >
-        <Text className="text-[#08766F] font-bold">
+        <Text className="text-[#2459D3] font-bold">
           {feedback ? t.restartPractice : t.submitAnswers}
         </Text>
       </Pressable>
@@ -200,7 +200,7 @@ export function LessonPractice({
         onPress={onReturn}
         className="min-h-[44px] justify-center"
       >
-        <Text className="text-[#08766F] font-bold">
+        <Text className="text-[#2459D3] font-bold">
           {t.returnToLessonButton}
         </Text>
       </Pressable>

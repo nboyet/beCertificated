@@ -7,7 +7,7 @@ import type { Lesson } from '@/domain/learning/entities/lesson';
 import type { LessonProgressStore } from '@/application/learning/record-lesson-completion.use-case';
 import type { QuestionReviewStore } from '@/application/learning/review-questions.use-case';
 import { selectDailyStudy } from '@/application/learning/select-daily-study.use-case';
-import { allPreviewLessons, englishPreviewLessons } from './lesson-preview';
+import { allPreviewLessons, allEnglishLessons } from './lesson-preview';
 
 export function DailyStudy({
   review,
@@ -41,7 +41,7 @@ export function DailyStudy({
       async function load() {
         try {
           const catalogue =
-            locale === 'en' ? englishPreviewLessons : allPreviewLessons;
+            locale === 'en' ? allEnglishLessons : allPreviewLessons;
           const eligibleIds =
             loading || storageError
               ? []
@@ -93,7 +93,7 @@ export function DailyStudy({
         next && (
           <Pressable
             accessibilityRole="button"
-            className="min-h-[48px] justify-center rounded-[8px] bg-[#08766F] p-[16px]"
+            className="min-h-[48px] justify-center rounded-[8px] bg-[#2459D3] p-[16px]"
             onPress={() => (next === 'review' ? review() : open(next.id))}
           >
             <Text className="text-white font-bold">

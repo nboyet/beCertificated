@@ -91,7 +91,7 @@ export function LessonQuiz({
         onPress={onReturn}
         className="min-h-[44px] justify-center"
       >
-        <Text className="text-[#08766F] font-bold">
+        <Text className="text-[#2459D3] font-bold">
           {t.returnToLessonButton}
         </Text>
       </Pressable>
@@ -134,12 +134,12 @@ export function LessonQuiz({
                     borderRadius: 8,
                     border: '1px solid #A5B4A4',
                     padding: 10,
-                    color: '#243E37',
+                    color: '#27364F',
                     background: 'transparent',
                     textAlign: 'left',
                   }}
                 >
-                  <Text aria-hidden className="text-[#08766F]">
+                  <Text aria-hidden className="text-[#2459D3]">
                     {answer === option.id ? '◉' : '○'}
                   </Text>
                   <Text className="flex-1">{option.label}</Text>
@@ -163,7 +163,7 @@ export function LessonQuiz({
                   }
                   className="min-h-[44px] flex-row items-center gap-[10px] rounded-[8px] border-[1px] border-[#A5B4A4] p-[10px]"
                 >
-                  <Text aria-hidden className="text-[#08766F]">
+                  <Text aria-hidden className="text-[#2459D3]">
                     {answer === option.id ? '◉' : '○'}
                   </Text>
                   <Text className="flex-1">{option.label}</Text>
@@ -193,7 +193,7 @@ export function LessonQuiz({
             }}
             className="min-h-[44px] justify-center"
           >
-            <Text className="text-[#08766F] font-bold">{t.next}</Text>
+            <Text className="text-[#2459D3] font-bold">{t.next}</Text>
           </Pressable>
         </>
       ) : (
@@ -215,7 +215,7 @@ export function LessonQuiz({
                 onPress={() => void saveResult()}
                 className="min-h-[44px] justify-center"
               >
-                <Text className="text-[#08766F] font-bold">
+                <Text className="text-[#2459D3] font-bold">
                   {t.retryResultSave}
                 </Text>
               </Pressable>

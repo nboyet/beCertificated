@@ -25,7 +25,7 @@ export default function AppTabs() {
       <TabList asChild>
         <View role="tablist" style={styles.nav}>
           <Text className="hidden min-[381px]:flex" style={styles.brand}>
-            bC<Text style={{ color: '#EF9A65' }}>.</Text>
+            bC<Text style={{ color: '#B46D4E' }}>.</Text>
           </Text>
           <TabTrigger name="lessons" href="/" asChild>
             <TabButton>{t.lessons}</TabButton>
@@ -56,7 +56,7 @@ function TabButton({
       style={[styles.tab, isFocused ? styles.active : styles.inactive]}
     >
       <Text
-        style={[styles.label, { color: isFocused ? '#FFFCEB' : '#C1D4C8' }]}
+        style={[styles.label, { color: isFocused ? '#FFFFFF' : '#52627B' }]}
       >
         {children}
       </Text>
@@ -73,10 +73,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     borderRadius: 17,
-    backgroundColor: '#173F3B',
+    backgroundColor: '#FFFFFF',
     padding: 7,
     maxWidth: '95%',
-    shadowColor: '#142D21',
+    shadowColor: '#17243D',
     shadowOpacity: 0.1,
     shadowRadius: 15,
     shadowOffset: { width: 0, height: 5 },
@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
   brand: {
     fontWeight: '800',
     fontSize: 22,
-    color: '#FFFCEB',
+    color: '#17243D',
     paddingHorizontal: 7,
   },
   tab: {
@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 11,
   },
-  active: { backgroundColor: '#355B50' },
+  active: { backgroundColor: '#2459D3' },
   inactive: { backgroundColor: 'transparent' },
   label: { fontSize: 11, fontWeight: '600' },
 });

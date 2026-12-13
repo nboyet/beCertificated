@@ -10,6 +10,10 @@ The user prefers automated tests, especially unit tests, and will perform physic
 
 ## Agreed personal-release scope
 
+### Refonte FR/EN et contenu pédagogique — accord du 2026-12-13
+
+L’utilisateur approuve la refonte complète FR/EN ainsi que le cas d’usage et les tests proposés dans [DESIGN.md](DESIGN.md#proposition-de-session-du-2026-12-13--accord-utilisateur). L’apprenant local choisit AI-200 ou Claude, télécharge explicitement puis étudie hors ligne. Claude EN comprend 39 leçons et 117 questions originales sourcées ; les explications génériques AI-200 EN sont remplacées et le français Claude est amélioré. Identités persistées, progression, XP sans doublon et copie précédente après échec de mise à jour restent préservés. Les deux parcours ont une importance visuelle comparable, bleu Azure et cuivre Claude ; accueil et lecteur lisibles en FR/EN à 390×844 et sur bureau, sans débordement de page. Cet accord autorise l’implémentation test-first, sans constituer une preuve de livraison ou d’acceptation sur appareil.
+
 ### Préparation Claude Certified Architect Professional — accord du 2026-12-06
 
 L’apprenant local souhaite préparer Claude Certified Architect Professional en français, avec des leçons et quiz couvrant tout le référentiel du [guide officiel de l’examen](https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946331/Claude_Certified_Architect_-_Professional_Exam_Guide.pdf). Cet accord ajoute ce parcours au périmètre accepté ; les mentions historiques reportant les cursus supplémentaires ou proposant ce parcours ne constituent plus son statut actuel.

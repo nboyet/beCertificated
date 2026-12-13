@@ -3,7 +3,7 @@
     {
       "id": "acr-images-tags",
       "locale": "en",
-      "content": "## Understanding an image reference\n\nmonregistre.azurecr.io/api:v1 identifies a *container image* of your API. This package contains the application and its dependencies. In this example, it is built from a Dockerfile.\n\nThe *container registry*, here monregistre.azurecr.io, stores and distributes these images. The *repository*, here api, groups versions of an application. The *tag*, here v1, is a readable name attached to an image.\n\nAzure Container Registry (ACR) provides this shared private storage. You publish the image once, then authorized runtime services retrieve it to launch containers. You can therefore deploy the same package without rebuilding the application on every machine.\n\n## Distinguishing tags and digests\n\nSeveral tags can identify the same image. **A tag can be reassigned.** **latest therefore does not guarantee the most recent version.** The *digest* identifies the content. Use it to retrieve exactly the same image.\n\n## Finding tags in the Azure portal\n\nIn your existing registry in the Azure portal, follow Services → Repositories → api → Tags → v1. api and v1 appear after publication.\n\n[[screenshot]]\n\n## Publishing from an existing Dockerfile\n\nTo publish, install Azure CLI and Docker with its engine running. Sign in to Azure with az login. Internet access and permissions to read registry metadata, view repositories and publish images are required. Open the folder containing the existing Dockerfile. Replace monregistre with your registry's short name. Its actual server name, which may have a suffix, is retrieved automatically. api and v1 are examples. Choose an unused tag if v1 exists, unless you intend to replace it. The complete blocks publish an image. To browse only, set registre and image, then run only the final two repository commands. These commands use your existing registry.\n\n```bash\nregistre=\"monregistre\"\n# Choose the repository and an unused tag\nimage=\"api\"\netiquette=\"v1\"\n# Retrieve the actual server of the existing registry\nserveur=$(az acr show --name \"$registre\" --query loginServer --output tsv) &&\n# Build from the Dockerfile in the current folder\ndocker build --tag \"$image:$etiquette\" . &&\n# Give the image its remote reference\ndocker tag \"$image:$etiquette\" \"$serveur/$image:$etiquette\" &&\n# Authenticate Docker then publish the image\naz acr login --name \"$registre\" &&\ndocker push \"$serveur/$image:$etiquette\" &&\n# List the repositories in the registry\naz acr repository list --name \"$registre\" --output table &&\n# List tags in the api repository\naz acr repository show-tags --name \"$registre\" --repository \"$image\" --output table\n```\n\n```powershell\n$registre = \"monregistre\"\n# Choose the repository and an unused tag\n$image = \"api\"\n$etiquette = \"v1\"\n& {\n  # Retrieve the actual server of the existing registry\n  $serveur = az acr show --name \"$registre\" --query loginServer --output tsv\n  if ($LASTEXITCODE -ne 0) { throw \"Command failed: publication stopped.\" }\n  # Build from the Dockerfile in the current folder\n  docker build --tag \"${image}:${etiquette}\" .\n  if ($LASTEXITCODE -ne 0) { throw \"Command failed: publication stopped.\" }\n  # Give the image its remote reference\n  docker tag \"${image}:${etiquette}\" \"${serveur}/${image}:${etiquette}\"\n  if ($LASTEXITCODE -ne 0) { throw \"Command failed: publication stopped.\" }\n  # Authenticate Docker then publish the image\n  az acr login --name \"$registre\"\n  if ($LASTEXITCODE -ne 0) { throw \"Command failed: publication stopped.\" }\n  docker push \"${serveur}/${image}:${etiquette}\"\n  if ($LASTEXITCODE -ne 0) { throw \"Command failed: publication stopped.\" }\n}\n# List the repositories in the registry\naz acr repository list --name \"$registre\" --output table\n# List tags in the api repository\naz acr repository show-tags --name \"$registre\" --repository \"$image\" --output table\n```",
+      "content": "## Understanding an image reference\n\nmonregistre.azurecr.io/api:v1 identifies a *container image* of your API. This package contains the application and its dependencies. In this example, it is built from a Dockerfile.\n\nThe *container registry*, here monregistre.azurecr.io, stores and distributes these images. The *repository*, here api, groups versions of an application. The *tag*, here v1, is a readable name attached to an image.\n\nAzure Container Registry (ACR) provides this shared private storage. You publish the image once, then authorized runtime services retrieve it to launch containers. You can therefore deploy the same package without rebuilding the application on every machine.\n\n## Distinguishing tags and digests\n\nSeveral tags can identify the same image. **A tag can be reassigned.** **latest therefore does not guarantee the most recent version.** The *digest* identifies the content. Use it to retrieve exactly the same image.\n\n## Finding tags in the Azure portal\n\nIn your existing registry in the Azure portal, follow Services → Repositories → api → Tags → v1. api and v1 appear after publication.\n\n[[screenshot]]\n\n## Publishing from an existing Dockerfile\n\nTo publish, install Azure CLI and Docker with its engine running. Sign in to Azure with az login. Internet access and permissions to read registry metadata, view repositories and publish images are required. Open the folder containing the existing Dockerfile. Replace monregistre with your registry's short name. Its actual server name, which may have a suffix, is retrieved automatically. api and v1 are examples. Choose an unused tag if v1 exists, unless you intend to replace it. The complete blocks publish an image. To browse only, set registre and image, then run only the final two repository commands. These commands use your existing registry.\n\n```bash\nregistre=\"monregistre\"\n# Choose the repository and an unused tag\nimage=\"api\"\netiquette=\"v1\"\n# Retrieve the actual server of the existing registry\nserveur=$(az acr show --name \"$registre\" --query loginServer --output tsv) &&\n# Build from the Dockerfile in the current folder\ndocker build --tag \"$image:$etiquette\" . &&\n# Give the image its remote reference\ndocker tag \"$image:$etiquette\" \"$serveur/$image:$etiquette\" &&\n# Authenticate Docker then publish the image\naz acr login --name \"$registre\" &&\ndocker push \"$serveur/$image:$etiquette\" &&\n# List the repositories in the registry\naz acr repository list --name \"$registre\" --output table &&\n# List tags in the api repository\naz acr repository show-tags --name \"$registre\" --repository \"$image\" --output table\n```\n\n```powershell\n$registre = \"monregistre\"\n# Choose the repository and an unused tag\n$image = \"api\"\n$etiquette = \"v1\"\n& {\n  # Retrieve the actual server of the existing registry\n  $serveur = az acr show --name \"$registre\" --query loginServer --output tsv\n  if ($LASTEXITCODE -ne 0) { throw \"Command failed: publication stopped.\" }\n  # Build from the Dockerfile in the current folder\n  docker build --tag \"${image}:${etiquette}\" .\n  if ($LASTEXITCODE -ne 0) { throw \"Command failed: publication stopped.\" }\n  # Give the image its remote reference\n  docker tag \"${image}:${etiquette}\" \"${serveur}/${image}:${etiquette}\"\n  if ($LASTEXITCODE -ne 0) { throw \"Command failed: publication stopped.\" }\n  # Authenticate Docker then publish the image\n  az acr login --name \"$registre\"\n  if ($LASTEXITCODE -ne 0) { throw \"Command failed: publication stopped.\" }\n  docker push \"${serveur}/${image}:${etiquette}\"\n  if ($LASTEXITCODE -ne 0) { throw \"Command failed: publication stopped.\" }\n}\n# List the repositories in the registry\naz acr repository list --name \"$registre\" --output table\n# List tags in the api repository\naz acr repository show-tags --name \"$registre\" --repository \"$image\" --output table\n```\n\n## Make the scenario decision\n\nFor a production release, record the approved digest of `api:v1` before publishing a fix. If `v1` is reassigned, the digest still identifies the validated package; the tag alone no longer does.",
       "version": "6",
       "verifiedOn": "2026-11-28",
       "sourceLinks": [
@@ -165,7 +165,7 @@
               }
             ],
             "correctOptionId": "option-1",
-            "explanation": "The digest. This choice matches the behavior described in the lesson."
+            "explanation": "The digest identifies image content even when a tag is reassigned. A workstation name or Dockerfile name cannot retrieve the exact published artifact."
           },
           {
             "id": "question-2",
@@ -185,7 +185,7 @@
               }
             ],
             "correctOptionId": "option-2",
-            "explanation": "It stores an image. This choice matches the behavior described in the lesson."
+            "explanation": "Publishing stores the built image in ACR. The running service keeps its approved version until its deployment changes; pushing an image does not deploy it or delete older versions."
           },
           {
             "id": "question-3",
@@ -205,7 +205,7 @@
               }
             ],
             "correctOptionId": "option-3",
-            "explanation": "Versions in use and needed for rollback. This choice matches the behavior described in the lesson."
+            "explanation": "Deleting an image can break a deployment or remove its rollback target. Check which versions remain in use before deletion; a registry name or timestamp cannot establish that they are safe to remove."
           }
         ]
       }
@@ -240,7 +240,7 @@
               }
             ],
             "correctOptionId": "option-1",
-            "explanation": "ACR Tasks. This choice matches the behavior described in the lesson."
+            "explanation": "ACR Tasks builds in Azure from the submitted context and Dockerfile, so the workstation needs no Docker engine. Event Grid routes events and KQL queries data; neither builds this image."
           },
           {
             "id": "question-2",
@@ -260,7 +260,7 @@
               }
             ],
             "correctOptionId": "option-2",
-            "explanation": "The submitted context. This choice matches the behavior described in the lesson."
+            "explanation": "The final dot supplies the current directory as the build context, whose files are uploaded to ACR. The image tag comes from --image; the dot specifies neither a tag nor an HTTP port."
           },
           {
             "id": "question-3",
@@ -280,7 +280,7 @@
               }
             ],
             "correctOptionId": "option-3",
-            "explanation": "Local secrets. This choice matches the behavior described in the lesson."
+            "explanation": "Build-context files can enter image layers. Exclude local credentials and unnecessary files with .dockerignore while retaining the source files required for the build."
           }
         ]
       }
@@ -288,7 +288,7 @@
     {
       "id": "app-service-conteneur-configuration",
       "locale": "en",
-      "content": "A document summarization API exists as an ACR image. An already authorized Linux App Service application must expose it over HTTP and supply the AI service address. The image stays the same across environments; settings determine its behavior.\n\n## Connecting the image and access\n\nConfiguring the application to pull the image requires the full registry, repository and version name. A managed identity authorized to read the registry avoids storing an ACR password in code. The identity that downloads the image and the identity used by the program to call another service involve distinct permissions that must be checked.\n\n## Injecting configuration\n\nIn the classic Linux custom container model, application settings become environment variables in the container. This example adds a public service address, without a key:\n\n```bash\n# Bash: classic model; ACR image and identity already authorized.\naz webapp config container set --resource-group rg-formation \\\n  --name api-resume --container-image-name monregistre.azurecr.io/resume:r4 \\\n  --container-registry-url https://monregistre.azurecr.io --output none\naz webapp config appsettings set --resource-group rg-formation \\\n  --name api-resume --settings AI_ENDPOINT=https://service-existant.example/ --output none\n```\n\nThe program reads `AI_ENDPOINT` at startup. A secret value can come from a Key Vault reference with appropriate read permissions; it must not be embedded in the `Dockerfile` or written to logs.\n\n## Understanding a failed startup\n\nThe container must listen on the expected interface and port. For the classic custom container model, `WEBSITES_PORT` specifies a port other than the expected default; the sidecar container model uses its own target port configuration. Check the model before changing settings. A missing image, denied access and a process that exits immediately require different fixes.",
+      "content": "A document summarization API exists as an ACR image. An already authorized Linux App Service application must expose it over HTTP and supply the AI service address. The image stays the same across environments; settings determine its behavior.\n\n## Authorize the private image pull\n\nConfiguring the application to pull the image requires the full registry, repository and version name. A managed identity authorized to read the registry avoids storing an ACR password in code. The identity that downloads the image and the identity used by the program to call another service involve distinct permissions that must be checked.\n\n## Pass environment settings to the container\n\nIn the classic Linux custom container model, application settings become environment variables in the container. This example adds a public service address, without a key:\n\n```bash\n# Bash: classic model; ACR image and identity already authorized.\naz webapp config container set --resource-group rg-formation \\\n  --name api-resume --container-image-name monregistre.azurecr.io/resume:r4 \\\n  --container-registry-url https://monregistre.azurecr.io --output none\naz webapp config appsettings set --resource-group rg-formation \\\n  --name api-resume --settings AI_ENDPOINT=https://service-existant.example/ --output none\n```\n\nThe program reads `AI_ENDPOINT` at startup. A secret value can come from a Key Vault reference with appropriate read permissions; it must not be embedded in the `Dockerfile` or written to logs.\n\n## Diagnose image, permission and startup failures\n\nThe container must listen on the expected interface and port. For the classic custom container model, `WEBSITES_PORT` specifies a port other than the expected default; the sidecar container model uses its own target port configuration. Check the model before changing settings. A missing image, denied access and a process that exits immediately require different fixes.",
       "version": "1",
       "verifiedOn": "2026-11-29",
       "sourceLinks": [
@@ -315,7 +315,7 @@
               }
             ],
             "correctOptionId": "option-1",
-            "explanation": "An application setting. This choice matches the behavior described in the lesson."
+            "explanation": "Classic Linux custom containers receive App Service application settings as environment variables. The program can read AI_ENDPOINT at startup without rebuilding its image."
           },
           {
             "id": "question-2",
@@ -335,7 +335,7 @@
               }
             ],
             "correctOptionId": "option-2",
-            "explanation": "An authorized managed identity. This choice matches the behavior described in the lesson."
+            "explanation": "The managed identity needs permission to pull from the registry. Creating an identity alone grants no registry access, and a repository name supplies neither authentication nor authorization."
           },
           {
             "id": "question-3",
@@ -355,7 +355,7 @@
               }
             ],
             "correctOptionId": "option-3",
-            "explanation": "The container model used. This choice matches the behavior described in the lesson."
+            "explanation": "Classic custom containers use WEBSITES_PORT for a nondefault port; sidecar-enabled apps configure a target port differently. Identify the container model before changing settings that may not apply."
           }
         ]
       }
@@ -363,7 +363,7 @@
     {
       "id": "container-apps-revisions",
       "locale": "en",
-      "content": "An Azure semantic search API currently uses the image `recherche:r12`. The team wants to compare `r13` without immediately removing the stable version. In Container Apps, a revision represents an immutable snapshot of an application's configuration.\n\n## Understanding the environment\n\nThe Container Apps environment provides shared context, including networking and logging. Within it, the application defines its containers, resources, ingress and scaling rules. A new image or a change to container resources produces a new revision; however, not every application change creates a revision.\n\n```bash\n# Bash: update an existing application in its current environment.\naz containerapp update --resource-group rg-formation --name recherche \\\n  --image monregistre.azurecr.io/recherche:r13\n```\n\n## Distinguishing readiness from traffic\n\nIn single revision mode, the platform manages the transition to the new revision. In multiple revision mode, several revisions can remain active and HTTP traffic can be split between them. For example, 90% to the stable revision and 10% to the candidate limits initial exposure; the two shares must total 100%.\n\n## Preparing diagnostics\n\nBefore increasing this share, check the candidate's readiness probes, errors and latency. Routing traffic back to the previous revision does not automatically restore a database's former state. Schema changes must therefore remain compatible with active versions. Secrets and other application scope settings must also be examined: revision immutability does not isolate all its external dependencies.",
+      "content": "An Azure semantic search API currently uses the image `recherche:r12`. The team wants to compare `r13` without immediately removing the stable version. In Container Apps, a revision represents an immutable snapshot of an application's configuration.\n\n## Choose the revision mode before rollout\n\nThe Container Apps environment provides shared context, including networking and logging. Within it, the application defines its containers, resources, ingress and scaling rules. A new image or a change to container resources produces a new revision; however, not every application change creates a revision.\n\n```bash\n# Bash: update an existing application in its current environment.\naz containerapp update --resource-group rg-formation --name recherche \\\n  --image monregistre.azurecr.io/recherche:r13\n```\n\n## Distinguishing readiness from traffic\n\nIn single revision mode, the platform manages the transition to the new revision. In multiple revision mode, several revisions can remain active and HTTP traffic can be split between them. For example, 90% to the stable revision and 10% to the candidate limits initial exposure; the two shares must total 100%.\n\n## Compare errors and latency between revisions\n\nBefore increasing this share, check the candidate's readiness probes, errors and latency. Routing traffic back to the previous revision does not automatically restore a database's former state. Schema changes must therefore remain compatible with active versions. Secrets and other application scope settings must also be examined: revision immutability does not isolate all its external dependencies.\n\n## Make the scenario decision\n\nTo compare `r13` with `r12`, start with a small traffic share and observe errors and latency before increasing it. Returning traffic to `r12` after a failure cannot repair an incompatible schema migration.",
       "version": "1",
       "verifiedOn": "2026-11-29",
       "sourceLinks": [
@@ -390,7 +390,7 @@
               }
             ],
             "correctOptionId": "option-1",
-            "explanation": "An immutable configuration snapshot. This choice matches the behavior described in the lesson."
+            "explanation": "A revision captures an immutable Container Apps configuration, including its image and container resources. It is neither a database backup nor an image registry."
           },
           {
             "id": "question-2",
@@ -410,7 +410,7 @@
               }
             ],
             "correctOptionId": "option-2",
-            "explanation": "Multiple mode. This choice matches the behavior described in the lesson."
+            "explanation": "Multiple revision mode keeps candidate revisions active together and can divide HTTP traffic between them, such as 90% and 10%. Single mode switches the active version without that concurrent candidate split."
           },
           {
             "id": "question-3",
@@ -430,7 +430,7 @@
               }
             ],
             "correctOptionId": "option-3",
-            "explanation": "The database schema. This choice matches the behavior described in the lesson."
+            "explanation": "Routing traffic back restores the application version served, not the database schema. Migrations must remain compatible with every revision that may still receive requests."
           }
         ]
       }
@@ -438,7 +438,7 @@
     {
       "id": "container-apps-keda-file",
       "locale": "en",
-      "content": "An Azure workload generates vector representations of documents submitted in the morning. An existing Service Bus queue contains the requests; in the evening, it is almost empty. Container Apps uses KEDA to adapt the number of *replicas* to a source of load.\n\n## Measuring the right signal\n\nA rule based on queue length responds to pending work, unlike an HTTP rule that measures requests. The rule specifies the source, authorized access and a target number of messages per replica. The minimum and maximum bound capacity; they do not guarantee a given throughput.\n\n```yaml\n# Illustrative template.scale fragment; identity and namespace already configured.\nminReplicas: 0\nmaxReplicas: 5\nrules:\n  - name: documents\n    custom:\n      type: azure-servicebus\n      metadata:\n        namespace: bus-existant\n        queueName: documents\n        messageCount: \"10\"\n      identity: /subscriptions/ID/resourceGroups/rg-formation/providers/Microsoft.ManagedIdentity/userAssignedIdentities/identite-worker\n```\n\nWith 30 messages and a target of 10, three replicas are an illustrative estimate before limits and stabilization mechanisms. This calculation is neither an immediate reservation nor a processing time commitment.\n\n## Keeping processing correct\n\nA managed identity requires permissions for inspecting the queue and processing messages. Each worker must tolerate redelivery and concurrency. Increasing replicas without limiting calls to the AI service can cause throttling. Observing queue length, processing duration and errors together helps adjust the target instead of blindly increasing the maximum.",
+      "content": "An Azure workload generates vector representations of documents submitted in the morning. An existing Service Bus queue contains the requests; in the evening, it is almost empty. Container Apps uses KEDA to adapt the number of *replicas* in response to a workload signal.\n\n## Measuring the right signal\n\nA rule based on queue length responds to pending work, unlike an HTTP rule that measures requests. The rule specifies the source, authorized access and a target number of messages per replica. The minimum and maximum bound capacity; they do not guarantee a given throughput.\n\n```yaml\n# Illustrative template.scale fragment; identity and namespace already configured.\nminReplicas: 0\nmaxReplicas: 5\nrules:\n  - name: documents\n    custom:\n      type: azure-servicebus\n      metadata:\n        namespace: bus-existant\n        queueName: documents\n        messageCount: \"10\"\n      identity: /subscriptions/ID/resourceGroups/rg-formation/providers/Microsoft.ManagedIdentity/userAssignedIdentities/identite-worker\n```\n\nWith 30 messages and a target of 10, three replicas are an illustrative estimate before limits and stabilization mechanisms. This calculation is neither an immediate reservation nor a processing time commitment.\n\n## Keeping processing correct\n\nA managed identity requires permissions for inspecting the queue and processing messages. Each worker must tolerate redelivery and concurrency. Increasing replicas without limiting calls to the AI service can cause throttling. Observing queue length, processing duration and errors together helps adjust the target instead of blindly increasing the maximum.",
       "version": "1",
       "verifiedOn": "2026-11-29",
       "sourceLinks": [
@@ -465,7 +465,7 @@
               }
             ],
             "correctOptionId": "option-1",
-            "explanation": "Queue length. This choice matches the behavior described in the lesson."
+            "explanation": "Queue length measures pending work. A KEDA rule can adjust worker replicas from that signal; the image name and portal page count do not measure outstanding requests."
           },
           {
             "id": "question-2",
@@ -485,7 +485,7 @@
               }
             ],
             "correctOptionId": "option-2",
-            "explanation": "Three replicas before limits and stabilization. This choice matches the behavior described in the lesson."
+            "explanation": "Thirty pending messages divided by a target of ten per replica gives three replicas before bounds and stabilization. This estimate guarantees neither immediate scaling nor a processing rate."
           },
           {
             "id": "question-3",
@@ -505,7 +505,7 @@
               }
             ],
             "correctOptionId": "option-3",
-            "explanation": "A message can be delivered several times. This choice matches the behavior described in the lesson."
+            "explanation": "An interruption can cause a message to be delivered again. Workers must safely repeat the same job; adding replicas does not remove duplicate delivery or its effects."
           }
         ]
       }
@@ -540,7 +540,7 @@
               }
             ],
             "correctOptionId": "option-1",
-            "explanation": "A Deployment. This choice matches the behavior described in the lesson."
+            "explanation": "A Deployment maintains the desired pod replicas. An ACR tag names an image version and a Key Vault secret stores a credential; neither maintains Kubernetes replicas."
           },
           {
             "id": "question-2",
@@ -560,7 +560,7 @@
               }
             ],
             "correctOptionId": "option-2",
-            "explanation": "By their labels matching the selector. This choice matches the behavior described in the lesson."
+            "explanation": "The Service selector must match pod labels, here app: classification. Without matching pods it cannot route to the API; image age and image size do not determine this selection."
           },
           {
             "id": "question-3",
@@ -580,7 +580,7 @@
               }
             ],
             "correctOptionId": "option-3",
-            "explanation": "An internal cluster address. This choice matches the behavior described in the lesson."
+            "explanation": "The manifest uses ClusterIP, providing a stable address inside the cluster for selected pods. It does not automatically expose an Internet endpoint or back up the cluster."
           }
         ]
       }
@@ -588,7 +588,7 @@
     {
       "id": "conteneurs-diagnostic-connectivite",
       "locale": "en",
-      "content": "An interface calls an Azure summarization API but receives an error even though the container appears to be running. On AKS and Container Apps alike, diagnostics follow the complete path: ingress, routing, the application process, then the called AI service or storage.\n\n## Separating state and cause\n\nA running container is not necessarily ready. On AKS, `kubectl get pods` identifies abnormal states; `kubectl describe pod NOM` exposes events, probes and image pull errors. `kubectl logs NOM --previous` can show the previous process's output after a restart. Events often explain what prevents the program from starting, while its logs explain what fails after startup.\n\n## Checking each step\n\nIn Container Apps, inspect system and console logs separately. Compare the listening port, ingress target port and whether internal or external ingress is enabled. On AKS, check labels, selectors and Service endpoints before blaming the load balancer.\n\n## Reading a concrete example\n\nIf `/health` responds but `/resume` times out, the problem may lie in the outbound call. Failed DNS resolution, a network timeout and an HTTP 403 response do not have the same cause. A 403 indicates that a server responded and calls for checking identity and permissions; it does not justify opening every port. Correlating time, revision or pod and trace identifier brings this evidence together without copying the confidential document being processed into logs.",
+      "content": "An interface calls an Azure summarization API but receives an error even though the container appears to be running. On AKS and Container Apps alike, diagnostics follow the complete path: ingress, routing, the application process, then the called AI service or storage.\n\n## Distinguish a running process from a ready API\n\nA running container is not necessarily ready. On AKS, `kubectl get pods` identifies abnormal states; `kubectl describe pod NOM` exposes events, probes and image pull errors. `kubectl logs NOM --previous` can show the previous process's output after a restart. Events often explain what prevents the program from starting, while its logs explain what fails after startup.\n\n## Checking each step\n\nIn Container Apps, inspect system and console logs separately. Compare the listening port, ingress target port and whether internal or external ingress is enabled. On AKS, check labels, selectors and Service endpoints before blaming the load balancer.\n\n## Read logs from the failed container instance\n\nIf `/health` responds but `/resume` times out, the problem may lie in the outbound call. Failed DNS resolution, a network timeout and an HTTP 403 response do not have the same cause. A 403 indicates that a server responded and calls for checking identity and permissions; it does not justify opening every port. Correlating time, revision or pod and trace identifier brings this evidence together without copying the confidential document being processed into logs.",
       "version": "1",
       "verifiedOn": "2026-11-29",
       "sourceLinks": [
@@ -616,7 +616,7 @@
               }
             ],
             "correctOptionId": "option-1",
-            "explanation": "No, readiness must be checked. This choice matches the behavior described in the lesson."
+            "explanation": "A running process may still be unable to serve requests. Inspect readiness probes, events and logs; an image tag only identifies an image and proves nothing about runtime readiness."
           },
           {
             "id": "question-2",
@@ -636,7 +636,7 @@
               }
             ],
             "correctOptionId": "option-2",
-            "explanation": "Examine identity and permissions. This choice matches the behavior described in the lesson."
+            "explanation": "HTTP 403 means a server responded but refused access. Investigate the caller identity and permissions rather than opening every port or removing probes without evidence of a network fault."
           },
           {
             "id": "question-3",
@@ -656,7 +656,7 @@
               }
             ],
             "correctOptionId": "option-3",
-            "explanation": "kubectl logs NOM --previous. This choice matches the behavior described in the lesson."
+            "explanation": "kubectl logs with --previous reads the prior container instance after a restart. docker push publishes an image and az acr build builds one; neither reads the pod's previous logs."
           }
         ]
       }
@@ -664,7 +664,7 @@
     {
       "id": "cosmos-sdk-requetes",
       "locale": "en",
-      "content": "ID: `cosmos-sdk-requetes`\n\nAn Azure assistant must retrieve French product records from a catalog stored in Azure Cosmos DB for NoSQL. It must supply the model with only the useful titles and identifiers without loading every document.\n\n## Understanding\n\nThe SDK client addresses an account, database and container. Each document has an `id`; the partition key indicates its logical grouping. When both values are known, a point read avoids a search query. Otherwise, a parameterized SQL query selects the required documents. Parameters carry user values: a typed question must never become SQL text directly.\n\n## Worked example\n\nIn an existing container partitioned by `/catalogueId`, the following query returns one page of French records from the authorized catalog. `fetchNext()` supplies that page; the iterator allows further retrieval if necessary. The projection limits the content sent to the calling service. An empty list is a valid result: the assistant must then report that no matching record was found instead of inventing a reference.\n\n## Practical decision\n\nReuse the client across requests and keep technical diagnostics on the server. A network error must produce an explicit failure, distinct from an empty catalog; connection information stays out of code delivered to the browser.\n\n```javascript\nimport { CosmosClient } from '@azure/cosmos';\nimport { DefaultAzureCredential } from '@azure/identity';\nconst client = new CosmosClient({\n  endpoint: process.env.COSMOS_ENDPOINT,\n  aadCredentials: new DefaultAzureCredential(),\n});\nconst container = client.database('catalogue').container('fiches');\nconst spec = {\n  query: 'SELECT c.id, c.titre FROM c WHERE c.langue = @langue',\n  parameters: [{ name: '@langue', value: 'fr' }],\n};\nconst page = await container.items\n  .query(spec, { partitionKey: 'catalogue-public' }).fetchNext();\n```",
+      "content": "A retailer stores its product catalog in Azure Cosmos DB for NoSQL. When a customer asks a question in French, the search service must send the model the relevant product titles and identifiers without loading the entire catalog.\n\n## Point read or parameterized query\n\nThe SDK client addresses an account, database and container. Each document has an `id`; the partition key indicates its logical grouping. When both values are known, a point read avoids a search query. Otherwise, a parameterized SQL query selects the required documents. Parameters carry user values: a typed question must never become SQL text directly.\n\n## Project one authorized catalog page\n\nIn an existing container partitioned by `/catalogueId`, the following query returns one page of French records from the authorized catalog. `fetchNext()` supplies that page; the iterator allows further retrieval if necessary. The projection limits the content sent to the calling service. An empty list is a valid result: the assistant must then report that no matching record was found instead of inventing a reference.\n\n## Reuse the client and distinguish empty results from failure\n\nReuse the client across requests and keep technical diagnostics on the server. A network error must produce an explicit failure, distinct from an empty catalog; connection information stays out of code delivered to the browser.\n\n```javascript\nimport { CosmosClient } from '@azure/cosmos';\nimport { DefaultAzureCredential } from '@azure/identity';\nconst client = new CosmosClient({\n  endpoint: process.env.COSMOS_ENDPOINT,\n  aadCredentials: new DefaultAzureCredential(),\n});\nconst container = client.database('catalogue').container('fiches');\nconst spec = {\n  query: 'SELECT c.id, c.titre FROM c WHERE c.langue = @langue',\n  parameters: [{ name: '@langue', value: 'fr' }],\n};\nconst page = await container.items\n  .query(spec, { partitionKey: 'catalogue-public' }).fetchNext();\n```",
       "version": "1",
       "verifiedOn": "2026-11-29",
       "sourceLinks": [
@@ -692,7 +692,7 @@
               }
             ],
             "correctOptionId": "option-1",
-            "explanation": "When id and partition are known. This choice matches the behavior described in the lesson."
+            "explanation": "A point read uses both the document id and partition key to locate one item without a search query. A title alone supplies neither location, and a point read still requires connectivity."
           },
           {
             "id": "question-2",
@@ -712,7 +712,7 @@
               }
             ],
             "correctOptionId": "option-2",
-            "explanation": "As a parameter. This choice matches the behavior described in the lesson."
+            "explanation": "Pass the user's value separately as a SQL parameter such as @langue. Concatenating it into SQL can change the query; the container name does not substitute for a value parameter."
           },
           {
             "id": "question-3",
@@ -732,7 +732,7 @@
               }
             ],
             "correctOptionId": "option-3",
-            "explanation": "A valid result with no match. This choice matches the behavior described in the lesson."
+            "explanation": "An empty collection is a successful query with no matching records, distinct from a network failure. Report that absence instead of inventing a product reference for the model."
           }
         ]
       }
@@ -740,7 +740,7 @@
     {
       "id": "cosmos-indexation-coherence-ru",
       "locale": "en",
-      "content": "ID: `cosmos-indexation-coherence-ru`\n\nAn Azure sales assistant reads Cosmos DB records after each price change. Responses remain fast, but writes consume more request units since long descriptions were added.\n\n## Understanding\n\nA RU represents the work needed for an operation; throughput in RU/s represents capacity available per second. Indexing more properties helps some searches but increases write work. A policy can exclude text that is never filtered while retaining paths actually queried. Consistent indexing and read consistency are two different settings: the former keeps the index aligned with the data, while the latter defines guarantees for write visibility.\n\n## Worked example\n\nA fictional measurement gives 12 RU to save a record and 8 RU after excluding the description field unused by searches. This result must be measured on real data, never derived from a universal percentage. A point read with identifier and partition can also replace an expensive search.\n\n## Practical decision\n\nIf a salesperson must read their own change, session consistency meets this need within the corresponding session. Strong and bounded staleness levels require more RU for reads. Choose the business guarantee first, then optimize; weakening consistency does not replace a functional fix.\n\n```text\nMeasure: RU charge for reads and writes, latency, 429 errors.\nCompare: same dataset, same query, same expected guarantee.\n```",
+      "content": "A sales team has added long descriptions to its Cosmos DB product records. Reads remain fast, but each price update now consumes more RUs. Should the team change the indexing policy, read consistency, or both?\n\n## Separate write cost from read consistency\n\nA RU represents the work needed for an operation; throughput in RU/s represents capacity available per second. Indexing more properties helps some searches but makes writes more expensive. A policy can exclude text that is never filtered while retaining paths actually queried. Consistent indexing and read consistency are two different settings: the former keeps the index aligned with the data, while the latter defines guarantees for write visibility.\n\n## Exclude text never used in filters from the index\n\nSuppose saving a record costs 12 RUs with the current index and 8 RUs after excluding its description. These illustrative figures show the comparison to make: measure representative records under both policies before deciding. There is no universal percentage saving. A point read with identifier and partition can also replace an expensive search.\n\n## Measure RUs while retaining required guarantees\n\nIf a salesperson must read their own change, session consistency meets this need within the corresponding session. Strong and bounded staleness levels require more RU for reads. Choose the business guarantee first, then optimize; weakening consistency does not replace a functional fix.\n\n```text\nMeasure: RU charge for reads and writes, latency, 429 errors.\nCompare: same dataset, same query, same expected guarantee.\n```\n\n## Make the scenario decision\n\nIf descriptions are never filtered, compare write RUs before and after excluding them from the index using a representative workload. Retain session consistency when the assistant must read its own price update: indexing cost and read guarantees solve separate problems.",
       "version": "1",
       "verifiedOn": "2026-11-29",
       "sourceLinks": [
@@ -769,7 +769,7 @@
               }
             ],
             "correctOptionId": "option-1",
-            "explanation": "The work of an operation. This choice matches the behavior described in the lesson."
+            "explanation": "A request unit measures the work of a Cosmos DB operation. RU/s measures provisioned or available work per second; a RU is neither a byte count nor a document count."
           },
           {
             "id": "question-2",
@@ -789,7 +789,7 @@
               }
             ],
             "correctOptionId": "option-2",
-            "explanation": "Write work. This choice matches the behavior described in the lesson."
+            "explanation": "Maintaining an indexed property adds write work. Excluding text never used in filters may reduce that cost, but indexing neither removes stored data nor selects read consistency."
           },
           {
             "id": "question-3",
@@ -809,7 +809,7 @@
               }
             ],
             "correctOptionId": "option-3",
-            "explanation": "Session consistency. This choice matches the behavior described in the lesson."
+            "explanation": "Session consistency supports reading your own writes in the corresponding session. Keeping indexes consistent with data does not by itself establish that read guarantee."
           }
         ]
       }
@@ -817,7 +817,7 @@
     {
       "id": "cosmos-embeddings-recherche-vectorielle",
       "locale": "en",
-      "content": "ID: `cosmos-embeddings-recherche-vectorielle`\n\nAn Azure document assistant receives “how do I recover my access?”. The internal guide uses “credential reset”. Semantic search must bring these formulations together despite their different words.\n\n## Understanding\n\nAn embedding model transforms each passage into a numeric vector. The Cosmos DB document stores this vector with its text, reference and metadata. The embedding policy specifies the path, numeric type, dimensions and distance, among other things. The vector index then accelerates comparisons. The question vector must come from the same embedding space: arbitrarily mixing models or dimensions makes distances unusable.\n\n## Worked example\n\nAn authorized collection contains passages with an `embedding` field and a language. The query ranks French passages by distance to `@questionVector`; the first rows supply context to the generation model. A smaller distance here means a closer neighbor according to the configured metric. It proves neither factual accuracy nor permission to access the document.\n\n## Practical decision\n\nApply access restrictions before using passages and retain references in the answer. Choosing an exact or approximate index depends on measured volume, latency and recall. A search without relevant results must allow an answer that expresses uncertainty.\n\n```sql\nSELECT TOP 3 c.id, c.texte,\n  VectorDistance(c.embedding, @questionVector) AS distance\nFROM c WHERE c.langue = @langue\nORDER BY VectorDistance(c.embedding, @questionVector)\n```",
+      "content": "An employee asks support “how do I recover my access?”, but the internal procedure is titled “credential reset”. Search must retrieve that procedure despite the different wording.\n\n## Compare vectors in the same embedding space\n\nAn embedding model transforms each passage into a numeric vector. The Cosmos DB document stores this vector with its text, reference and metadata. The embedding policy specifies the path, numeric type, dimensions and distance, among other things. The vector index then accelerates comparisons. The question vector must come from the same embedding space: arbitrarily mixing models or dimensions makes distances unusable.\n\n## Rank passages by distance\n\nAn authorized collection contains passages with an `embedding` field and a language. The query ranks French passages by distance to `@questionVector`; the first rows supply context to the generation model. A smaller distance here means a closer neighbor according to the configured metric. It proves neither factual accuracy nor permission to access the document.\n\n## Check permissions before supplying passages\n\nApply access restrictions before using passages and retain references in the answer. Choosing an exact or approximate index depends on measured volume, latency and recall. A search without relevant results must allow an answer that expresses uncertainty.\n\n```sql\nSELECT TOP 3 c.id, c.texte,\n  VectorDistance(c.embedding, @questionVector) AS distance\nFROM c WHERE c.langue = @langue\nORDER BY VectorDistance(c.embedding, @questionVector)\n```",
       "version": "1",
       "verifiedOn": "2026-11-29",
       "sourceLinks": [
@@ -845,7 +845,7 @@
               }
             ],
             "correctOptionId": "option-1",
-            "explanation": "A vector from the same embedding space. This choice matches the behavior described in the lesson."
+            "explanation": "Question and passage vectors must occupy the same embedding space. Arbitrarily mixing models or dimensions makes distances meaningless; a title string is not a compatible vector."
           },
           {
             "id": "question-2",
@@ -865,7 +865,7 @@
               }
             ],
             "correctOptionId": "option-2",
-            "explanation": "A closer computed neighbor. This choice matches the behavior described in the lesson."
+            "explanation": "A smaller distance ranks a passage closer under the configured metric. That computed similarity establishes neither factual truth nor permission to disclose the passage."
           },
           {
             "id": "question-3",
@@ -885,7 +885,7 @@
               }
             ],
             "correctOptionId": "option-3",
-            "explanation": "Access restrictions and references. This choice matches the behavior described in the lesson."
+            "explanation": "Enforce access restrictions before using retrieved passages and retain their references for citations. Distance ranking supplies neither authorization nor source traceability."
           }
         ]
       }
@@ -893,7 +893,7 @@
     {
       "id": "cosmos-traitement-change-feed",
       "locale": "en",
-      "content": "ID: `cosmos-traitement-change-feed`\n\nWhen a procedure record changes in Cosmos DB, an Azure service must recalculate its embedding. A restart must not create duplicates.\n\n## Understanding\n\nThe change feed exposes recorded changes. The change feed processor, available notably in the .NET and Java SDKs, distributes partitions across instances and stores their progress in a lease container. It does not guarantee exactly once external effects. Delivery can be replayed after an interruption: the consumer must tolerate repetition.\n\n## Worked example\n\nFor a record `procedure-42` at application revision `7`, the service calculates a search entry identified by `procedure-42:7`. Processing the same revision again replaces the same entry rather than adding another. Retrieval keeps only the highest revision of each record; otherwise several versions could feed the answer. The revision is explicit; the internal format of `_etag` must not be decoded. A generation failure remains visible and prevents the batch from being considered successfully processed.\n\n## Practical decision\n\n“Latest version” mode suits creates and updates but is not a complete deletion log. A deletion marker may be necessary; all versions and deletes mode has its own prerequisites.\n\n.NET fragment: `Fiche` exposes `id`, `revision`, `texte`; `source`, `baux`, `sorties` exist; outputs are partitioned by `/ficheId`. The client uses the global endpoint; `produireEmbedding` is supplied explicitly. `instanceId` is unique per host. Exceptions continue to propagate.\n\n```csharp\nvar processor = source.GetChangeFeedProcessorBuilder<Fiche>(\n    \"indexation-procedures\",\n    async (ChangeFeedProcessorContext context,\n           IReadOnlyCollection<Fiche> changements,\n           CancellationToken annulation) =>\n    {\n        foreach (var fiche in changements)\n        {\n            var vecteur = await produireEmbedding(fiche.texte, annulation);\n            await sorties.UpsertItemAsync(new {\n                id = $\"{fiche.id}:{fiche.revision}\",\n                ficheId = fiche.id, fiche.revision, fiche.texte,\n                embedding = vecteur\n            }, new PartitionKey(fiche.id), cancellationToken: annulation);\n        }\n    })\n    .WithInstanceName(instanceId)\n    .WithLeaseContainer(baux)\n    .Build();\nawait processor.StartAsync();\n// On graceful host shutdown: await processor.StopAsync();\n```",
+      "content": "When a procedure record changes in Cosmos DB, an Azure service must recalculate its embedding. A restart must not create duplicates.\n\n## Resume the feed through leases\n\nThe change feed exposes recorded changes. The change feed processor, available notably in the .NET and Java SDKs, distributes partitions across instances and stores their progress in a lease container. It does not guarantee exactly once external effects. Delivery can be replayed after an interruption: the consumer must tolerate repetition.\n\n## Identify output by document and revision\n\nFor a record `procedure-42` at application revision `7`, the service calculates a search entry identified by `procedure-42:7`. Processing the same revision again replaces the same entry rather than adding another. Retrieval keeps only the highest revision of each record; otherwise several versions could feed the answer. The revision is explicit; the internal format of `_etag` must not be decoded. A generation failure remains visible and prevents the batch from being considered successfully processed.\n\n## Checkpoint only durably processed batches\n\n“Latest version” mode suits creates and updates but is not a complete deletion log. A deletion marker may be necessary; all versions and deletes mode has its own prerequisites.\n\n.NET fragment: `Fiche` exposes `id`, `revision`, `texte`; `source`, `baux`, `sorties` exist; outputs are partitioned by `/ficheId`. The client uses the global endpoint; `produireEmbedding` is supplied explicitly. `instanceId` is unique per host. Exceptions continue to propagate.\n\n```csharp\nvar processor = source.GetChangeFeedProcessorBuilder<Fiche>(\n    \"indexation-procedures\",\n    async (ChangeFeedProcessorContext context,\n           IReadOnlyCollection<Fiche> changements,\n           CancellationToken annulation) =>\n    {\n        foreach (var fiche in changements)\n        {\n            var vecteur = await produireEmbedding(fiche.texte, annulation);\n            await sorties.UpsertItemAsync(new {\n                id = $\"{fiche.id}:{fiche.revision}\",\n                ficheId = fiche.id, fiche.revision, fiche.texte,\n                embedding = vecteur\n            }, new PartitionKey(fiche.id), cancellationToken: annulation);\n        }\n    })\n    .WithInstanceName(instanceId)\n    .WithLeaseContainer(baux)\n    .Build();\nawait processor.StartAsync();\n// On graceful host shutdown: await processor.StopAsync();\n```",
       "version": "1",
       "verifiedOn": "2026-11-29",
       "sourceLinks": [
@@ -921,7 +921,7 @@
               }
             ],
             "correctOptionId": "option-1",
-            "explanation": "In the lease container. This choice matches the behavior described in the lesson."
+            "explanation": "The change feed processor records progress and coordinates workers through a lease container. A record title or Docker tag cannot preserve that processing checkpoint."
           },
           {
             "id": "question-2",
@@ -941,7 +941,7 @@
               }
             ],
             "correctOptionId": "option-2",
-            "explanation": "To replace the same output on replay. This choice matches the behavior described in the lesson."
+            "explanation": "The key procedure-42:7 identifies the same output for the same record revision. Upserting it during replay replaces that entry rather than adding a duplicate; decoding _etag is unnecessary."
           },
           {
             "id": "question-3",
@@ -961,7 +961,7 @@
               }
             ],
             "correctOptionId": "option-3",
-            "explanation": "Keep the failure visible without acknowledging the batch. This choice matches the behavior described in the lesson."
+            "explanation": "An embedding failure must propagate so the batch is not checkpointed as successful and can be retried. Acknowledging the batch or deleting leases would hide unfinished work."
           }
         ]
       }
@@ -969,7 +969,7 @@
     {
       "id": "postgresql-acces-sdk",
       "locale": "en",
-      "content": "ID: `postgresql-acces-sdk`\n\nAn Azure assistant API searches for a customer's three most recent authorized files in Azure Database for PostgreSQL. Responses must stay isolated between customers, even when their identifier comes from an HTTP request.\n\n## Understanding\n\nPostgreSQL uses its standard protocol; a library such as `pg` on Node.js performs data operations. Azure management libraries administer resources rather than replace the application's SQL queries. The connection uses the existing server name, a database, an authorized identity and TLS with certificate validation. Secrets or tokens are neither included in examples nor exposed to the browser.\n\n## Worked example\n\nThe already configured pool executes the query below. `$1` represents a value passed separately: the identifier cannot alter the SQL structure. `clientAutorise` comes from server access control; blindly accepting a caller supplied identifier would bypass this protection. The result contains at most three rows in deterministic order.\n\n## Practical decision\n\nDistinguish no files, access denied and server unavailability. For multiple writes that must succeed together, use a transaction on the same connection, rolling back on failure. Microsoft Entra authentication also requires correct token renewal management.\n\n```javascript\nconst result = await pool.query(\n  'SELECT id, titre FROM dossiers WHERE client_id = $1 ORDER BY cree_le DESC, id DESC LIMIT 3',\n  [clientAutorise],\n);\n```",
+      "content": "A customer portal stores case files in Azure Database for PostgreSQL. To answer a question, its API must retrieve the three most recent files the signed-in customer may access. A customer identifier supplied over HTTP does not establish that permission.\n\n## Separate application queries from Azure management\n\nPostgreSQL uses its standard protocol; a library such as `pg` on Node.js performs data operations. Azure management libraries administer resources rather than replace the application's SQL queries. The connection uses the existing server name, a database, an authorized identity and TLS with certificate validation. Secrets or tokens are neither included in examples nor exposed to the browser.\n\n## Filter files using an authorized identity\n\nThe already configured pool executes the query below. `$1` represents a value passed separately: the identifier cannot alter the SQL structure. `clientAutorise` comes from server access control; blindly accepting a caller supplied identifier would bypass this protection. The result contains at most three rows in deterministic order.\n\n## Keep related writes in one transaction\n\nDistinguish no files, access denied and server unavailability. For multiple writes that must succeed together, use a transaction on the same connection, rolling back on failure. Microsoft Entra authentication also requires correct token renewal management.\n\n```javascript\nconst result = await pool.query(\n  'SELECT id, titre FROM dossiers WHERE client_id = $1 ORDER BY cree_le DESC, id DESC LIMIT 3',\n  [clientAutorise],\n);\n```",
       "version": "1",
       "verifiedOn": "2026-11-29",
       "sourceLinks": [
@@ -997,7 +997,7 @@
               }
             ],
             "correctOptionId": "option-1",
-            "explanation": "pg. This choice matches the behavior described in the lesson."
+            "explanation": "The Node.js pg library executes application queries over the PostgreSQL protocol. Azure management clients administer resources; an ACR client handles container images rather than SQL queries."
           },
           {
             "id": "question-2",
@@ -1017,7 +1017,7 @@
               }
             ],
             "correctOptionId": "option-2",
-            "explanation": "From server access control. This choice matches the behavior described in the lesson."
+            "explanation": "clientAutorise must come from server-side authorization before SQL parameterization. Trusting an HTTP customer identifier could expose another customer's records even with parameterized SQL."
           },
           {
             "id": "question-3",
@@ -1037,7 +1037,7 @@
               }
             ],
             "correctOptionId": "option-3",
-            "explanation": "A transaction on the same connection. This choice matches the behavior described in the lesson."
+            "explanation": "Use a transaction on the same connection for writes that must succeed together, rolling them back on failure. Independent connections without a shared transaction do not provide that atomicity."
           }
         ]
       }
@@ -1045,7 +1045,7 @@
     {
       "id": "postgresql-schema-types-index",
       "locale": "en",
-      "content": "ID: `postgresql-schema-types-index`\n\nAn Azure PostgreSQL database stores documentation passages used by an assistant. Each passage belongs to an organization and has a language, text and metadata that vary by source.\n\n## Understanding\n\nStable, frequently filtered properties deserve typed columns. A `uuid` identifier, a `text` language and a `timestamptz` date express different intentions. `jsonb` accommodates variable metadata without removing the need for constraints on essential data. A primary key identifies each passage; a document reference links its fragments to their origin. A vector field uses a dimension matching the chosen model.\n\n## Worked example\n\nPrerequisite: the pgvector extension (`vector`) is allowed on the Azure PostgreSQL server and installed in this database with `CREATE EXTENSION vector`.\n\nIn the illustrative schema below, dimension three is used only to keep the vector readable. A B-tree index on organization and language matches the frequent filter `WHERE organisation_id = ... AND langue = ...`. It does not replace a vector index for semantic neighbors. A GIN index on `jsonb` is justified only if the operators used by queries can use it.\n\n## Practical decision\n\nEach index improves some accesses but takes space and increases write work. Examine queries and their plans before adding several indexes. The stored type, search operator and index operator class must remain compatible.\n\n```sql\nCREATE TABLE passages (\n  id uuid PRIMARY KEY, organisation_id uuid NOT NULL,\n  langue text NOT NULL, texte text NOT NULL,\n  metadata jsonb NOT NULL DEFAULT '{}', embedding vector(3)\n);\nCREATE INDEX ON passages (organisation_id, langue);\n```",
+      "content": "An Azure Database for PostgreSQL database stores documentation excerpts for several organizations. Each passage has text and a language; metadata varies depending on whether it came from a manual, a web page or an imported document.\n\n## Combine typed columns with jsonb metadata\n\nStable, frequently filtered properties deserve typed columns. A `uuid` identifier, a `text` language and a `timestamptz` date express different intentions. `jsonb` accommodates variable metadata without removing the need for constraints on essential data. A primary key identifies each passage; a document reference links its fragments to their origin. A vector field uses a dimension matching the chosen model.\n\n## Index the organization and language filter\n\nPrerequisite: the pgvector extension (`vector`) is allowed on the Azure PostgreSQL server and installed in this database with `CREATE EXTENSION vector`.\n\nIn the illustrative schema below, dimension three is used only to keep the vector readable. A B-tree index on organization and language matches the frequent filter `WHERE organisation_id = ... AND langue = ...`. It does not replace a vector index for semantic neighbors. A GIN index on `jsonb` is justified only if the operators used by queries can use it.\n\n## Justify each index with observed queries\n\nAn index can speed up the queries it supports, but it also consumes storage and must be maintained during writes. Examine queries and their plans before adding several indexes. The stored type, search operator and index operator class must remain compatible.\n\n```sql\nCREATE TABLE passages (\n  id uuid PRIMARY KEY, organisation_id uuid NOT NULL,\n  langue text NOT NULL, texte text NOT NULL,\n  metadata jsonb NOT NULL DEFAULT '{}', embedding vector(3)\n);\nCREATE INDEX ON passages (organisation_id, langue);\n```",
       "version": "1",
       "verifiedOn": "2026-11-29",
       "sourceLinks": [
@@ -1073,7 +1073,7 @@
               }
             ],
             "correctOptionId": "option-1",
-            "explanation": "jsonb. This choice matches the behavior described in the lesson."
+            "explanation": "jsonb stores metadata whose structure varies by source. Keep essential fields in typed, constrained columns; a Docker tag or file name cannot replace structured database storage."
           },
           {
             "id": "question-2",
@@ -1093,7 +1093,7 @@
               }
             ],
             "correctOptionId": "option-2",
-            "explanation": "The filter on these columns. This choice matches the behavior described in the lesson."
+            "explanation": "The B-tree index on organisation_id and langue matches filters on those columns. It does not replace a semantic vector index or participate in secret rotation."
           },
           {
             "id": "question-3",
@@ -1113,7 +1113,7 @@
               }
             ],
             "correctOptionId": "option-3",
-            "explanation": "They cost space and write work. This choice matches the behavior described in the lesson."
+            "explanation": "Every index consumes storage and adds write work. Inspect actual queries and execution plans before adding one; indexes neither remove constraints nor prevent encrypted connections."
           }
         ]
       }
@@ -1121,7 +1121,7 @@
     {
       "id": "pgvector-efficacite-index",
       "locale": "en",
-      "content": "ID: `pgvector-efficacite-index`\n\nAn Azure document service assistant correctly retrieves passages in PostgreSQL, but responses slow down when the corpus reaches several hundred thousand fragments.\n\n## Understanding\n\nWithout an approximate index, vector search compares candidates to obtain exact neighbors. An approximate index trades some recall for execution time. IVFFlat, HNSW and the Azure DiskANN option offer different tradeoffs in construction, memory and search. Recall is measured against an exact baseline: obtaining five results does not mean obtaining the five best ones.\n\n## Worked example\n\nThe HNSW index below uses cosine distance; the query therefore uses `<=>` and sorts distances in ascending order. An index based on another metric would not be interchangeable. In a fictional comparison, exact search takes 180 ms; an approximate setting takes 25 ms and retrieves nine of the ten reference neighbors. The team must decide whether this loss suits the expected answers without generalizing these numbers to other corpora.\n\n## Practical decision\n\nCompare execution plans, latency and recall with representative questions. Increasing search effort can improve recall while consuming more computation. Loading data before building the index can also reduce its construction cost, depending on the chosen type.\n\n```sql\nCREATE INDEX ON passages USING hnsw (embedding vector_cosine_ops);\nSELECT id FROM passages\nORDER BY embedding <=> $1::vector LIMIT 5;\n```",
+      "content": "A documentation search service retrieves the right PostgreSQL passages but slows down as the corpus reaches several hundred thousand fragments. The team is considering an approximate index: how much recall can it trade for lower latency?\n\n## Trade latency against recall\n\nWithout an approximate index, vector search compares candidates to obtain exact neighbors. An approximate index trades some recall for execution time. IVFFlat, HNSW and the Azure DiskANN option offer different tradeoffs in construction, memory and search. Recall is measured against an exact baseline: obtaining five results does not mean obtaining the five best ones.\n\n## Align cosine distance with the operator class\n\nThe HNSW index below uses cosine distance; the query therefore uses `<=>` and sorts distances in ascending order. An index based on another metric would not be interchangeable. To illustrate the tradeoff, suppose exact search takes 180 ms while approximate search takes 25 ms and recovers nine of the ten reference neighbors. The team must decide whether this loss suits the expected answers without generalizing these numbers to other corpora.\n\n## Compare neighbors with an exact search\n\nCompare execution plans, latency and recall with representative questions. Increasing search effort can improve recall while consuming more computation. Loading data before building the index can also reduce its construction cost, depending on the chosen type.\n\n```sql\nCREATE INDEX ON passages USING hnsw (embedding vector_cosine_ops);\nSELECT id FROM passages\nORDER BY embedding <=> $1::vector LIMIT 5;\n```",
       "version": "1",
       "verifiedOn": "2026-11-29",
       "sourceLinks": [
@@ -1149,7 +1149,7 @@
               }
             ],
             "correctOptionId": "option-1",
-            "explanation": "Time saved at the cost of some recall. This choice matches the behavior described in the lesson."
+            "explanation": "An approximate index trades some recall for faster search. Compare its neighbors against an exact baseline: returning the requested number of rows does not prove they are the best matches."
           },
           {
             "id": "question-2",
@@ -1169,7 +1169,7 @@
               }
             ],
             "correctOptionId": "option-2",
-            "explanation": "<=>. This choice matches the behavior described in the lesson."
+            "explanation": "The <=> operator computes cosine distance and matches vector_cosine_ops in the example index. Ascending distance orders nearer vectors first; sorting titles or dates measures something else."
           },
           {
             "id": "question-3",
@@ -1189,7 +1189,7 @@
               }
             ],
             "correctOptionId": "option-3",
-            "explanation": "90%. This choice matches the behavior described in the lesson."
+            "explanation": "Recall is the fraction of reference neighbors recovered: nine out of ten is 0.9, or 90%. It is neither a 90% loss nor perfect retrieval."
           }
         ]
       }
@@ -1197,7 +1197,7 @@
     {
       "id": "postgresql-capacite-vectorielle",
       "locale": "en",
-      "content": "ID: `postgresql-capacite-vectorielle`\n\nAn Azure assistant runs quickly with a small PostgreSQL corpus. After millions of passages are imported, searches and index builds compete for the existing server's resources.\n\n## Understanding\n\nCapacity depends on the number of vectors, their dimension, indexes, text and concurrency. A vector of 1,536 four byte numbers already represents 6,144 bytes of numeric values, before PostgreSQL overhead and indexes. This multiplication gives an order of magnitude, not a complete storage estimate. Index builds and searches also consume memory, CPU and I/O.\n\n## Worked example\n\nOne million such vectors represent around 6.14 GB of values alone. A server with that amount of memory therefore cannot be declared sufficient: the system, connections and index also need space. If reads wait for disk while CPU usage remains low, increasing only vCores may miss the cause of the slowdown.\n\n## Practical decision\n\nOn resources you are authorized to use, examine CPU, memory, disk latency, IOPS and application latency under representative load. General Purpose and Memory Optimized tiers offer different memory to compute ratios. Any size or storage change requires checking costs, limits and operational impact; document count alone does not prescribe a universal tier.\n\n```text\n1,000,000 × 1,536 × 4 = 6,144,000,000 bytes\nAdd: rows, text, metadata, indexes, operational headroom.\n```",
+      "content": "After millions of passages are imported, document searches and index builds compete for PostgreSQL server resources. Before scaling the server, the team must distinguish storage, memory and compute requirements.\n\n## Estimate storage, memory and concurrency\n\nCapacity depends on the number of vectors, their dimension, indexes, text and concurrency. A vector of 1,536 four byte numbers already represents 6,144 bytes of numeric values, before PostgreSQL overhead and indexes. This multiplication gives an order of magnitude, not a complete storage estimate. Index builds and searches also consume memory, CPU and I/O.\n\n## Calculate raw vector size\n\nOne million such vectors represent around 6.14 GB of values alone. A server with that amount of memory therefore cannot be declared sufficient: the system, connections and index also need space. If reads wait for disk while CPU usage remains low, increasing only vCores may miss the cause of the slowdown.\n\n## Find the bottleneck before scaling capacity\n\nOn resources you are authorized to use, examine CPU, memory, disk latency, IOPS and application latency under representative load. General Purpose and Memory Optimized tiers offer different memory to compute ratios. Any size or storage change requires checking costs, limits and operational impact; document count alone does not prescribe a universal tier.\n\n```text\n1,000,000 × 1,536 × 4 = 6,144,000,000 bytes\nAdd: rows, text, metadata, indexes, operational headroom.\n```",
       "version": "1",
       "verifiedOn": "2026-11-29",
       "sourceLinks": [
@@ -1225,7 +1225,7 @@
               }
             ],
             "correctOptionId": "option-1",
-            "explanation": "6,144 bytes. This choice matches the behavior described in the lesson."
+            "explanation": "Multiply component count by bytes per component: 1,536 times four gives 6,144 bytes of values. This excludes PostgreSQL row overhead and all index storage."
           },
           {
             "id": "question-2",
@@ -1245,7 +1245,7 @@
               }
             ],
             "correctOptionId": "option-2",
-            "explanation": "Text, indexes and operation add requirements. This choice matches the behavior described in the lesson."
+            "explanation": "Raw vectors exclude row overhead, text, metadata, indexes and operational headroom. Memory and concurrency also affect capacity, so document count alone cannot size the server."
           },
           {
             "id": "question-3",
@@ -1265,7 +1265,7 @@
               }
             ],
             "correctOptionId": "option-3",
-            "explanation": "Disk latency and IOPS alongside other resources. This choice matches the behavior described in the lesson."
+            "explanation": "When reads wait on disk, measure disk latency and IOPS alongside CPU, memory and application latency. Increasing vCores alone can leave a storage bottleneck unchanged."
           }
         ]
       }
@@ -1273,7 +1273,7 @@
     {
       "id": "postgresql-rag-recherche-filtree",
       "locale": "en",
-      "content": "ID: `postgresql-rag-recherche-filtree`\n\nAn Azure assistant answers employees using internal procedures. A French question must retrieve passages from the correct organization, then provide the model with verifiable references.\n\n## Understanding\n\nRAG combines retrieval and generation: produce the question embedding, select relevant passages, build bounded context, then request an answer grounded in those passages. PostgreSQL stores text, vectors and metadata together. Semantic similarity is never access control. The authorized organization comes from the identity validated on the server; language is a separate functional filter.\n\n## Worked example\n\nThe following query combines both filters with cosine distance and limits context to four passages. Identifiers stay associated with text to enable citations. `$3` contains a serialized vector compatible with the column dimension and the documents' embedding model. The generative model then receives only these authorized passages and must be able to state that the sources do not sufficiently answer the question.\n\n## Practical decision\n\nAn approximate index and very selective filters can produce fewer useful results than expected. Check the plan and recall for these cases instead of removing the security filter. A small distance indicates computed proximity; it validates neither the freshness nor the truth of the procedure.\n\n```sql\nSELECT id, texte, embedding <=> $3::vector AS distance\nFROM passages\nWHERE organisation_id = $1 AND langue = $2\nORDER BY embedding <=> $3::vector LIMIT 4;\n```",
+      "content": "An HR portal answers employees using their organization’s internal procedures. A question in French must retrieve authorized passages and retain references that support the answer. Another organization’s procedures must remain excluded even when they are closer matches.\n\n## Filter permissions before retrieving passages\n\nRAG combines retrieval and generation: produce the question embedding, select relevant passages, build bounded context, then request an answer grounded in those passages. PostgreSQL stores text, vectors and metadata together. Semantic similarity is never access control. The authorized organization comes from the identity validated on the server; language is a separate functional filter.\n\n## Keep text with citation references\n\nThe following query combines both filters with cosine distance and limits context to four passages. Identifiers stay associated with text to enable citations. `$3` contains a serialized vector compatible with the column dimension and the documents' embedding model. The generative model then receives only these authorized passages and must be able to state that the sources do not sufficiently answer the question.\n\n## Measure recall without removing the security filter\n\nAn approximate index and very selective filters can produce fewer useful results than expected. Check the plan and recall for these cases instead of removing the security filter. A small distance indicates computed proximity; it validates neither the freshness nor the truth of the procedure.\n\n```sql\nSELECT id, texte, embedding <=> $3::vector AS distance\nFROM passages\nWHERE organisation_id = $1 AND langue = $2\nORDER BY embedding <=> $3::vector LIMIT 4;\n```",
       "version": "2",
       "verifiedOn": "2026-11-29",
       "sourceLinks": [
@@ -1301,7 +1301,7 @@
               }
             ],
             "correctOptionId": "option-1",
-            "explanation": "No, permissions must be filtered. This choice matches the behavior described in the lesson."
+            "explanation": "Similarity measures proximity, not user permissions. Derive the organization filter from validated server identity; a low distance or four matching passages never justifies removing it."
           },
           {
             "id": "question-2",
@@ -1321,7 +1321,7 @@
               }
             ],
             "correctOptionId": "option-2",
-            "explanation": "To enable citations. This choice matches the behavior described in the lesson."
+            "explanation": "Keeping passage identifiers with retrieved text lets the response cite its sources. Those identifiers support traceability; they replace neither embeddings nor validation."
           },
           {
             "id": "question-3",
@@ -1341,28 +1341,40 @@
               }
             ],
             "correctOptionId": "option-3",
-            "explanation": "Measure the plan and recall while preserving security. This choice matches the behavior described in the lesson."
+            "explanation": "Selective filters combined with an approximate index can return too few useful passages. Measure plans and recall while retaining authorization filters, rather than disclosing unrelated documents or fabricating content."
           }
         ]
       },
       "pgvectorPractice": {
-        "query": [1, 0],
+        "query": [
+          1,
+          0
+        ],
         "category": "support",
         "records": [
           {
             "id": "other",
             "category": "other",
-            "vector": [1, 0]
+            "vector": [
+              1,
+              0
+            ]
           },
           {
             "id": "eligible",
             "category": "support",
-            "vector": [4, 3]
+            "vector": [
+              4,
+              3
+            ]
           },
           {
             "id": "distant",
             "category": "support",
-            "vector": [0, 1]
+            "vector": [
+              0,
+              1
+            ]
           }
         ]
       }
@@ -1370,7 +1382,7 @@
     {
       "id": "postgresql-pool-connexions",
       "locale": "en",
-      "content": "ID: `postgresql-pool-connexions`\n\nAn Azure API performs a document search for each question. During a spike, opening a new PostgreSQL connection per request increases latency and eventually exhausts available connections.\n\n## Understanding\n\nAn application pool reuses a bounded number of connections. PgBouncer can share connections to the server and reduce the cost of idle sessions. The integrated Azure service uses the same server name with port 6432 when available and enabled. A pool does not create compute capacity: too many simultaneous queries can still saturate the database.\n\n## Worked example\n\nFour API instances with ten connections each can already request forty connections, before administration tools and other workloads. The limit must therefore be considered across all instances. For a transaction, the application borrows a client, executes all commands on that client, then releases it in a `finally` block, including after errors.\n\n## Practical decision\n\nMeasure pool wait time, active connections and SQL latency separately. PgBouncer transaction mode does not guarantee the same server session between transactions; dependencies on session state must be examined. TLS and authentication remain necessary. Defining an explicit timeout prevents requests from accumulating indefinitely when capacity is reached.\n\n```text\n4 instances × maximum pool of 10 = up to 40 client connections.\nSeparate measurements: pool wait / connection / SQL execution.\n```",
+      "content": "An API opens a new PostgreSQL connection for every document-search request. During a traffic spike, repeated connection setup slows responses and exhausts available connections. A pool must reduce that overhead while keeping total database connections within capacity.\n\n## Bound and reuse connections\n\nAn application pool reuses a bounded number of connections. PgBouncer can share connections to the server and reduce the cost of idle sessions. The integrated Azure service uses the same server name with port 6432 when available and enabled. A pool does not create compute capacity: too many simultaneous queries can still saturate the database.\n\n## Release the client after each transaction\n\nFour API instances with ten connections each can already request forty connections, before administration tools and other workloads. The limit must therefore be considered across all instances. For a transaction, the application borrows a client, executes all commands on that client, then releases it in a `finally` block, including after errors.\n\n## Count pools across all instances\n\nMeasure pool wait time, active connections and SQL latency separately. PgBouncer transaction mode does not guarantee the same server session between transactions; dependencies on session state must be examined. TLS and authentication remain necessary. Defining an explicit timeout prevents requests from accumulating indefinitely when capacity is reached.\n\n```text\n4 instances × maximum pool of 10 = up to 40 client connections.\nSeparate measurements: pool wait / connection / SQL execution.\n```",
       "version": "1",
       "verifiedOn": "2026-11-29",
       "sourceLinks": [
@@ -1398,7 +1410,7 @@
               }
             ],
             "correctOptionId": "option-1",
-            "explanation": "Reuse a bounded number of connections. This choice matches the behavior described in the lesson."
+            "explanation": "A pool reuses a bounded set of connections instead of opening one for every request. It reduces connection overhead but grants neither unlimited database capacity nor additional SQL permissions."
           },
           {
             "id": "question-2",
@@ -1418,7 +1430,7 @@
               }
             ],
             "correctOptionId": "option-2",
-            "explanation": "Forty before other clients. This choice matches the behavior described in the lesson."
+            "explanation": "Each application instance has its own pool: four instances with ten connections can request forty connections. Administration tools and other clients increase that total further."
           },
           {
             "id": "question-3",
@@ -1438,7 +1450,7 @@
               }
             ],
             "correctOptionId": "option-3",
-            "explanation": "In finally, even after an error. This choice matches the behavior described in the lesson."
+            "explanation": "Release a borrowed client in finally on success and failure. Otherwise a failed query can retain a connection and progressively exhaust the pool available to later requests."
           }
         ]
       }
@@ -1446,7 +1458,7 @@
     {
       "id": "redis-cache-expiration-invalidation",
       "locale": "en",
-      "content": "ID: `redis-cache-expiration-invalidation`\n\nAn Azure assistant frequently rereads the same public records. Azure Managed Redis must reduce database reads without indefinitely serving an old procedure after a correction.\n\n## Understanding\n\nWith cache-aside, the application first looks up the key in Redis. On a miss, it reads the authoritative source then stores the value with a time to live. The cache speeds access; it does not become the source of truth. Expiration bounds normal retention, while invalidation explicitly removes a value that has become stale. These mechanisms meet different needs.\n\n## Worked example\n\nThe key `fiche:publique:42:v7` distinguishes the revision and data scope. An illustrative write with `EX 300` limits its lifetime to five minutes. After a correction is saved in the database, the application invalidates the affected key; if invalidation fails, it must not claim that all readers already see the new version. The TTL reduces this window without guaranteeing immediate consistency.\n\n## Practical decision\n\nChoose the TTL according to acceptable freshness and read frequency. A Redis outage may allow direct database reads if its capacity supports them. For private data, the key and authorization must prevent reuse between unauthorized users. A generated response also requires considering its sources and version.\n\n```redis\nSET fiche:publique:42:v7 \"contenu illustratif\" EX 300\nGET fiche:publique:42:v7\nDEL fiche:publique:42:v7\n```",
+      "content": "A help portal repeatedly reads the same public procedures. The team adds Azure Managed Redis to reduce those database reads and must decide how to remove a stale cached procedure when a correction is published.\n\n## Read the source on a cache miss\n\nWith cache-aside, the application first looks up the key in Redis. On a miss, it reads the authoritative source then stores the value with a time to live. The cache speeds access; it does not become the source of truth. Expiration bounds normal retention, while invalidation explicitly removes a value that has become stale. These mechanisms meet different needs.\n\n## Set a five-minute expiry\n\nThe key `fiche:publique:42:v7` distinguishes the revision and data scope. An illustrative write with `EX 300` limits its lifetime to five minutes. After a correction is saved in the database, the application invalidates the affected key; if invalidation fails, it must not claim that all readers already see the new version. The TTL reduces this window without guaranteeing immediate consistency.\n\n## Coordinate invalidation with source updates\n\nChoose the TTL according to acceptable freshness and read frequency. A Redis outage may allow direct database reads if its capacity supports them. For private data, the key and authorization must prevent reuse between unauthorized users. A generated response also requires considering its sources and version.\n\n```redis\nSET fiche:publique:42:v7 \"contenu illustratif\" EX 300\nGET fiche:publique:42:v7\nDEL fiche:publique:42:v7\n```",
       "version": "1",
       "verifiedOn": "2026-11-29",
       "sourceLinks": [
@@ -1474,7 +1486,7 @@
               }
             ],
             "correctOptionId": "option-1",
-            "explanation": "Read the source then store with a time to live. This choice matches the behavior described in the lesson."
+            "explanation": "On a cache miss, cache-aside reads the authoritative source and stores the result with a TTL. Redis accelerates reads without becoming the only source of truth or permitting invented values."
           },
           {
             "id": "question-2",
@@ -1494,7 +1506,7 @@
               }
             ],
             "correctOptionId": "option-2",
-            "explanation": "A lifetime of five minutes. This choice matches the behavior described in the lesson."
+            "explanation": "EX 300 expresses expiry in seconds: 300 seconds is five minutes. It controls this value's lifetime, not a document count or a duration in days."
           },
           {
             "id": "question-3",
@@ -1514,7 +1526,7 @@
               }
             ],
             "correctOptionId": "option-3",
-            "explanation": "No, it bounds a window. This choice matches the behavior described in the lesson."
+            "explanation": "A TTL limits how long an old cached value normally remains, but readers can still see it before expiry if invalidation fails. It does not make every reader immediately consistent after an update."
           }
         ]
       }
@@ -1522,7 +1534,7 @@
     {
       "id": "redis-index-vectoriels",
       "locale": "en",
-      "content": "ID: `redis-index-vectoriels`\n\nAn Azure assistant compares a new question with previously processed questions to suggest similar passages with low latency. Azure Managed Redis contains the required vectors and metadata.\n\n## Understanding\n\nRediSearch provides the vector index. With Redis 7.4, it must be selected at creation; with Redis 8.2 in preview, modules are included in Memory Optimized, Balanced and Compute Optimized tiers. Flash Optimized does not offer RediSearch. The clustering policy must be Enterprise or Non-clustered, not OSS. An existing instance's version and modules must therefore be checked; not every feature in the latest Redis documentation is necessarily available in Azure. The index specifies fields, dimension and distance; FLAT is exact, HNSW approximate.\n\n## Worked example\n\nThe command below defines an index on hashes prefixed with `passage:`. Dimension three is purely educational. Each `embedding` field must contain three FLOAT32 numbers encoded in compatible binary form, not the text string “[1,2,3]”. The KNN query receives the vector as a parameter, returns three neighbors and sorts by increasing distance. Dialect 2 enables the vector syntax shown.\n\n## Practical decision\n\nCheck the authorized module, version and configuration before actual use. Vector proximity alone is insufficient for automatically reusing an answer: permissions, freshness and relevance must also be checked. For a semantic cache, calibrate the reuse threshold on domain examples; no universal distance guarantees a correct answer.\n\n```redis\nFT.CREATE passages ON HASH PREFIX 1 passage: SCHEMA langue TAG embedding VECTOR HNSW 6 TYPE FLOAT32 DIM 3 DISTANCE_METRIC COSINE\nFT.SEARCH passages \"(@langue:{fr})=>[KNN 3 @embedding $v AS distance]\" PARAMS 2 v <vecteur-binaire> SORTBY distance DIALECT 2\n```",
+      "content": "A support service looks for previously answered questions similar to a new request. Vectors and metadata are stored in Azure Managed Redis. The team must choose an index and supply vectors in the format its instance expects.\n\n## Choose exact or approximate search\n\nRediSearch provides the vector index. With Redis 7.4, it must be selected at creation; with Redis 8.2 in preview, modules are included in Memory Optimized, Balanced and Compute Optimized tiers. Flash Optimized does not offer RediSearch. The clustering policy must be Enterprise or Non-clustered, not OSS. An existing instance's version and modules must therefore be checked; not every feature in the latest Redis documentation is necessarily available in Azure. The index specifies fields, dimension and distance; FLAT is exact, HNSW approximate.\n\n## Supply a compatible binary vector\n\nThe command below defines an index on hashes prefixed with `passage:`. Dimension three is purely educational. Each `embedding` field must contain three FLOAT32 numbers encoded in compatible binary form, not the text string “[1,2,3]”. The KNN query receives the vector as a parameter, returns three neighbors and sorts by increasing distance. Dialect 2 enables the vector syntax shown.\n\n## Check the Azure instance capabilities\n\nCheck the authorized module, version and configuration before actual use. Vector proximity alone is insufficient for automatically reusing an answer: permissions, freshness and relevance must also be checked. For a semantic cache, calibrate the reuse threshold on domain examples; no universal distance guarantees a correct answer.\n\n```redis\nFT.CREATE passages ON HASH PREFIX 1 passage: SCHEMA langue TAG embedding VECTOR HNSW 6 TYPE FLOAT32 DIM 3 DISTANCE_METRIC COSINE\nFT.SEARCH passages \"(@langue:{fr})=>[KNN 3 @embedding $v AS distance]\" PARAMS 2 v <vecteur-binaire> SORTBY distance DIALECT 2\n```",
       "version": "1",
       "verifiedOn": "2026-11-29",
       "sourceLinks": [
@@ -1550,7 +1562,7 @@
               }
             ],
             "correctOptionId": "option-1",
-            "explanation": "HNSW. This choice matches the behavior described in the lesson."
+            "explanation": "HNSW performs approximate search in this lesson, while FLAT searches exactly. Choose using latency and recall measurements; an ordinary key lookup does not search vector neighbors."
           },
           {
             "id": "question-2",
@@ -1570,7 +1582,7 @@
               }
             ],
             "correctOptionId": "option-2",
-            "explanation": "Three compatible binary FLOAT32 values. This choice matches the behavior described in the lesson."
+            "explanation": "TYPE FLOAT32 DIM 3 requires three compatible binary floating-point values. The characters in the text string [1,2,3] do not provide that binary vector representation."
           },
           {
             "id": "question-3",
@@ -1590,7 +1602,7 @@
               }
             ],
             "correctOptionId": "option-3",
-            "explanation": "Available module, version and configuration. This choice matches the behavior described in the lesson."
+            "explanation": "Check that the Azure instance has the required module, version and configuration. Current Redis documentation alone does not establish that every feature is available on an existing managed instance."
           }
         ]
       }
@@ -1598,7 +1610,7 @@
     {
       "id": "service-bus-traitement-fiabilite",
       "locale": "en",
-      "content": "An Azure application receives documents to summarize. The API places a request in an existing Service Bus queue, then a worker calls the model. The queue decouples document reception from processing, which may be slower or temporarily unavailable.\n\n## Understanding reception and settlement\n\nIn `PeekLock` mode, the message remains protected by a temporary lock during processing. The worker calls `complete` after durable success. A transient error may lead to redelivery; long processing requires appropriate lock renewal management. Repeated delivery remains possible: use a business identifier, for example `document-845:resume-v1`, to find a previously saved result.\n\n## Isolating permanent failures\n\nA message with an unusable format can be sent to the *dead-letter queue* with an intelligible reason. Repeated deliveries beyond the configured maximum can also lead there. This subqueue does not automatically eliminate the problem: inspect it, understand the error and control reprocessing.\n\n## Choosing queue or publication\n\nA queue distributes work among competing consumers. A *topic* and its subscriptions allow several independent processes: one subscription for summarization, another for auditing, with filters if needed. Each subscription has its own progress and dead-letter subqueue. Manual redelivery after a fix must retain the same duplicate protection, especially if the first AI call succeeded before a settlement failure.",
+      "content": "An Azure application receives documents to summarize. The API places a request in an existing Service Bus queue, then a worker calls the model. The queue decouples document reception from processing, which may be slower or temporarily unavailable.\n\n## Understanding reception and settlement\n\nIn `PeekLock` mode, the message remains protected by a temporary lock during processing. The worker calls `complete` after durable success. A transient error may lead to redelivery; long processing requires appropriate lock renewal management. Repeated delivery remains possible: use a business identifier, for example `document-845:resume-v1`, to find a previously saved result.\n\n## Isolating permanent failures\n\nA message with an unusable format can be sent to the *dead-letter queue* with an intelligible reason. Repeated deliveries beyond the configured maximum can also lead there. This subqueue does not automatically eliminate the problem: inspect it, understand the error and control reprocessing.\n\n## Choose competing workers or independent subscriptions\n\nA queue distributes work among competing consumers. A *topic* and its subscriptions allow several independent processes: one subscription for summarization, another for auditing, with filters if needed. Each subscription has its own progress and dead-letter subqueue. Manual redelivery after a fix must retain the same duplicate protection, especially if the first AI call succeeded before a settlement failure.\n\n## Make the scenario decision\n\nIf the summary is saved but the lock expires before complete, the message can return. On replay, find that summary by its business identifier instead of paying for a second model call; settle the message after verifying durable success.",
       "version": "1",
       "verifiedOn": "2026-11-29",
       "sourceLinks": [
@@ -1626,7 +1638,7 @@
               }
             ],
             "correctOptionId": "option-1",
-            "explanation": "After durable success. This choice matches the behavior described in the lesson."
+            "explanation": "In PeekLock, complete acknowledges durable processing success. Completing before the work could lose the request if processing later fails; the lock only protects delivery temporarily."
           },
           {
             "id": "question-2",
@@ -1646,7 +1658,7 @@
               }
             ],
             "correctOptionId": "option-2",
-            "explanation": "Finding a previously saved result. This choice matches the behavior described in the lesson."
+            "explanation": "A stable business identifier finds the durable result when the same job is delivered again. It prevents duplicate effects without removing the need for permissions or lock handling."
           },
           {
             "id": "question-3",
@@ -1666,7 +1678,7 @@
               }
             ],
             "correctOptionId": "option-3",
-            "explanation": "A topic and multiple subscriptions. This choice matches the behavior described in the lesson."
+            "explanation": "A topic with separate subscriptions gives summary and audit consumers independent delivery paths. Competing consumers on one queue divide its work rather than each receiving an independent copy."
           }
         ]
       }
@@ -1674,7 +1686,7 @@
     {
       "id": "event-grid-routage-reprises",
       "locale": "en",
-      "content": "An Azure file repository triggers indexing of new documents for augmented search. Event Grid signals that a file exists; it does not perform extraction or vector generation itself. The subscription routes relevant events to authorized processing.\n\n## Describing and filtering the fact\n\nAn event carries an identifier, type, subject and data, among other fields. For a custom CloudEvents event, `id`, `source`, `type` and `specversion` define an interpretable envelope. A type such as `formation.document.publie` expresses a fact that has already happened. The subscription filter limits received types and subjects; filtering documents in `publies/` avoids starting indexing for temporary files.\n\n## Designing durable reception\n\nEvent Grid can deliver the same event several times and does not guarantee order. The receiver therefore associates the document identifier with its version before modifying the index. Receiving “version 8” twice must not produce two entries; receiving “version 7” late must not replace version 8.\n\n## Distinguishing failures\n\nRetry policy and time to live bound delivery, but not every error code is retried in the same way. Configuring a dead-letter destination preserves some undeliverable events; that retention must itself be monitored. Responding successfully only after durable acceptance avoids losing an event accepted too early, without unnecessarily holding the connection throughout AI computation.",
+      "content": "An Azure file repository triggers indexing of new documents for augmented search. Event Grid signals that a file exists; it does not perform extraction or vector generation itself. The subscription routes relevant events to authorized processing.\n\n## Route only the relevant file events\n\nAn event carries an identifier, type, subject and data, among other fields. For a custom CloudEvents event, `id`, `source`, `type` and `specversion` define an interpretable envelope. A type such as `formation.document.publie` expresses a fact that has already happened. The subscription filter limits received types and subjects; filtering documents in `publies/` avoids starting indexing for temporary files.\n\n## Designing durable reception\n\nEvent Grid can deliver the same event several times and does not guarantee order. The receiver therefore associates the document identifier with its version before modifying the index. Receiving “version 8” twice must not produce two entries; receiving “version 7” late must not replace version 8.\n\n## Distinguishing failures\n\nRetry policy and time to live bound delivery, but not every error code is retried in the same way. Configuring a dead-letter destination preserves some undeliverable events; that retention must itself be monitored. Responding successfully only after durable acceptance avoids losing an event accepted too early, without unnecessarily holding the connection throughout AI computation.",
       "version": "1",
       "verifiedOn": "2026-11-29",
       "sourceLinks": [
@@ -1702,7 +1714,7 @@
               }
             ],
             "correctOptionId": "option-1",
-            "explanation": "That a file exists. This choice matches the behavior described in the lesson."
+            "explanation": "Event Grid routes the fact that a file exists. The receiver must still extract text and compute embeddings; receiving the event does not establish that indexing succeeded."
           },
           {
             "id": "question-2",
@@ -1722,7 +1734,7 @@
               }
             ],
             "correctOptionId": "option-2",
-            "explanation": "Guaranteed order and single delivery. This choice matches the behavior described in the lesson."
+            "explanation": "Event Grid can redeliver events and does not guarantee their order. Recognize document and revision to prevent duplicate work and stop an older event from replacing newer output."
           },
           {
             "id": "question-3",
@@ -1742,7 +1754,7 @@
               }
             ],
             "correctOptionId": "option-3",
-            "explanation": "After durable acceptance. This choice matches the behavior described in the lesson."
+            "explanation": "Return success after durable acceptance of the event. Responding earlier risks losing it; keeping the HTTP connection open for the entire AI computation is not necessary for durable handoff."
           }
         ]
       }
@@ -1778,7 +1790,7 @@
               }
             ],
             "correctOptionId": "option-1",
-            "explanation": "One. This choice matches the behavior described in the lesson."
+            "explanation": "A function has one trigger that starts execution. Input and output bindings simplify service access but do not add or remove that single trigger."
           },
           {
             "id": "question-2",
@@ -1798,7 +1810,7 @@
               }
             ],
             "correctOptionId": "option-2",
-            "explanation": "A configuration prefix. This choice matches the behavior described in the lesson."
+            "explanation": "DocumentsStorage identifies a prefix used to resolve connection configuration. It is not the document body or necessarily a secret key; the identity still needs queue permissions."
           },
           {
             "id": "question-3",
@@ -1818,7 +1830,7 @@
               }
             ],
             "correctOptionId": "option-3",
-            "explanation": "A poison queue. This choice matches the behavior described in the lesson."
+            "explanation": "The Queue Storage trigger can move repeatedly failing messages to a poison queue. Recovery depends on the trigger; neither ACR nor a Container Apps revision stores these failed queue messages."
           }
         ]
       }
@@ -1826,7 +1838,7 @@
     {
       "id": "functions-configuration-deploiement",
       "locale": "en",
-      "content": "An Azure extraction function works locally but fails after publication. The code is present, yet the AI service address, runtime version or storage access may differ. Deploying means supplying a compatible whole, not simply copying a Python file.\n\n## Separating code and environment\n\nThe Function App is the execution context. Its functions share settings and resources according to the chosen plan. Local development settings do not automatically become Azure configuration; `local.settings.json` must not serve as a versioned secret repository.\n\n```bash\n# Bash: display setting names without their confidential values.\naz functionapp config appsettings list --resource-group rg-formation \\\n  --name extraction-existante --query \"[].name\" --output tsv\n```\n\n## Preparing a consistent publication\n\nBefore publishing to this existing application, check the language, supported version, dependencies, programming model and build method. The package must contain the entry point and expected files, including `host.json`. Deployment mode depends on the plan; do not assume a technique available on one plan applies to all.\n\n## Checking after publication\n\nA successful publication does not prove that triggers start correctly. Check discovery, startup logs and authorized storage access. A managed identity without the appropriate role can cause denial even if its identifier is correctly configured. Changing settings may restart the application: processing must tolerate this interruption. Sensitive data stays in Key Vault references or appropriate identity mechanisms, outside the published package.",
+      "content": "An Azure extraction function works locally but fails after publication. The code is present, yet the AI service address, runtime version or storage access may differ. A working deployment needs compatible code, runtime settings and service permissions; uploading the Python file alone is insufficient.\n\n## Supply runtime settings and service permissions\n\nThe Function App is the execution context. Its functions share settings and resources according to the chosen plan. Local development settings do not automatically become Azure configuration; `local.settings.json` must not serve as a versioned secret repository.\n\n```bash\n# Bash: display setting names without their confidential values.\naz functionapp config appsettings list --resource-group rg-formation \\\n  --name extraction-existante --query \"[].name\" --output tsv\n```\n\n## Preparing a consistent publication\n\nBefore publishing to this existing application, check the language, supported version, dependencies, programming model and build method. The package must contain the entry point and expected files, including `host.json`. Deployment mode depends on the plan; do not assume a technique available on one plan applies to all.\n\n## Checking after publication\n\nA successful publication does not prove that triggers start correctly. Check discovery, startup logs and authorized storage access. A managed identity without the appropriate role can cause denial even if its identifier is correctly configured. Changing settings may restart the application: processing must tolerate this interruption. Sensitive data stays in Key Vault references or appropriate identity mechanisms, outside the published package.",
       "version": "1",
       "verifiedOn": "2026-11-29",
       "sourceLinks": [
@@ -1853,7 +1865,7 @@
               }
             ],
             "correctOptionId": "option-1",
-            "explanation": "No, Azure configuration must be supplied. This choice matches the behavior described in the lesson."
+            "explanation": "Local development settings do not automatically become Azure Function App settings. Supply environment configuration separately and keep credentials out of the repository and deployment package."
           },
           {
             "id": "question-2",
@@ -1873,7 +1885,7 @@
               }
             ],
             "correctOptionId": "option-2",
-            "explanation": "Names without values. This choice matches the behavior described in the lesson."
+            "explanation": "The JMESPath projection [].name selects each returned setting's name. It avoids printing confidential values and does not inspect document vectors."
           },
           {
             "id": "question-3",
@@ -1893,7 +1905,7 @@
               }
             ],
             "correctOptionId": "option-3",
-            "explanation": "Triggers, startup and storage access. This choice matches the behavior described in the lesson."
+            "explanation": "Uploading a package does not prove its functions start. Verify trigger discovery, startup logs and authorized storage access: runtime configuration and permissions can still prevent execution."
           }
         ]
       }
@@ -1929,7 +1941,7 @@
               }
             ],
             "correctOptionId": "option-1",
-            "explanation": "Avoid another key with appropriate permissions. This choice matches the behavior described in the lesson."
+            "explanation": "A managed identity authenticates the program to Key Vault without another embedded credential. It still needs appropriate secret-read permissions; being hosted on Azure grants no automatic access."
           },
           {
             "id": "question-2",
@@ -1949,7 +1961,7 @@
               }
             ],
             "correctOptionId": "option-2",
-            "explanation": "It pins the version read. This choice matches the behavior described in the lesson."
+            "explanation": "A versioned secret identifier pins the requested version. Creating a newer secret does not switch that reference or automatically revoke the provider's old API key."
           },
           {
             "id": "question-3",
@@ -1969,7 +1981,7 @@
               }
             ],
             "correctOptionId": "option-3",
-            "explanation": "Coordinate creation, adoption and revocation. This choice matches the behavior described in the lesson."
+            "explanation": "Coordinate creation of the new provider key, publication in the vault, consumer adoption and old-key revocation. Key Vault alone cannot replace a key at an arbitrary external provider."
           }
         ]
       }
@@ -1977,7 +1989,7 @@
     {
       "id": "app-configuration-parametres",
       "locale": "en",
-      "content": "Three Azure services use the same semantic search threshold. A value copied into each deployment eventually diverges. Azure App Configuration centralizes these settings in an existing store, while Key Vault holds secrets.\n\n## Giving keys meaning\n\nA key such as `Recherche:NombreResultats` expresses a readable setting. A label, for example `production`, distinguishes a variant of the same key; it does not replace access authorization. The consumer explicitly selects keys and labels, then converts the returned strings into validated values.\n\n```bash\n# Bash: write then read a nonsecret setting in the authorized store.\naz appconfig kv set --name configuration-existante --auth-mode login \\\n  --key Recherche:NombreResultats --label production --value 5 --yes --output none\naz appconfig kv show --name configuration-existante --auth-mode login \\\n  --key Recherche:NombreResultats --label production --query value --output tsv\n```\n\nIf the value is `5`, the program requests five results. A string such as `beaucoup` (“many”) must be rejected by validation; centralizing a setting does not automatically make it correct.\n\n## Planning refresh and failure\n\nA configuration provider can retain an in-memory copy and check for changes according to an explicit strategy. Changing the store therefore does not mean all processes change simultaneously. Interdependent settings require a consistent update and a defined refresh strategy.\n\nUnavailability after startup and a complete absence of configuration on first startup are different cases. The application must know which settings are essential and which previously validated settings it can retain. Key Vault references keep secret values in the vault; resolving them requires the necessary vault permissions in addition to store access.",
+      "content": "Three Azure services use the same semantic search threshold. A value copied into each deployment eventually diverges. Azure App Configuration centralizes these settings in an existing store, while Key Vault holds secrets.\n\n## Define and validate configuration values\n\nA key such as `Recherche:NombreResultats` expresses a readable setting. A label, for example `production`, distinguishes a variant of the same key; it does not replace access authorization. The consumer explicitly selects keys and labels, then converts the returned strings into validated values.\n\n```bash\n# Bash: write then read a nonsecret setting in the authorized store.\naz appconfig kv set --name configuration-existante --auth-mode login \\\n  --key Recherche:NombreResultats --label production --value 5 --yes --output none\naz appconfig kv show --name configuration-existante --auth-mode login \\\n  --key Recherche:NombreResultats --label production --query value --output tsv\n```\n\nIf the value is `5`, the program requests five results. A string such as `beaucoup` (“many”) must be rejected by validation; centralizing a setting does not automatically make it correct.\n\n## Planning refresh and failure\n\nA configuration provider can retain an in-memory copy and check for changes according to an explicit strategy. Changing the store therefore does not mean all processes change simultaneously. Interdependent settings require a consistent update and a defined refresh strategy.\n\nUnavailability after startup and a complete absence of configuration on first startup are different cases. The application must know which settings are essential and which previously validated settings it can retain. Key Vault references keep secret values in the vault; resolving them requires the necessary vault permissions in addition to store access.",
       "version": "2",
       "verifiedOn": "2026-11-29",
       "sourceLinks": [
@@ -2025,7 +2037,7 @@
               }
             ],
             "correctOptionId": "option-2",
-            "explanation": "Reject the value through validation. This choice matches the behavior described in the lesson."
+            "explanation": "The consumer expects a numeric result count and must validate the received string. beaucoup is not valid; central storage does not make it numeric or justify silently choosing five."
           },
           {
             "id": "question-3",
@@ -2045,7 +2057,7 @@
               }
             ],
             "correctOptionId": "option-3",
-            "explanation": "No, it depends on refresh. This choice matches the behavior described in the lesson."
+            "explanation": "Consumers may cache configuration and refresh on their own schedules. Updating the store therefore does not update every process together, especially when a consumer has no network access."
           }
         ]
       }
@@ -2053,7 +2065,7 @@
     {
       "id": "opentelemetry-traces-distribuees",
       "locale": "en",
-      "content": "A user waits six seconds for a response from their Azure assistant. The API, search and model call each have their own logs, but none alone shows the full path. OpenTelemetry links their operations within a distributed trace.\n\n## Building an interpretable trace\n\nA *trace* contains *spans*, each describing an operation with a start, end and context. Automatic instrumentation covers some HTTP frameworks and libraries; a manual span explains a missing business step, such as preparing document context.\n\n```python\n# Fragment: provider and Azure Monitor export already initialized at startup.\ntracer = trace.get_tracer(\"recherche-documentaire\")\nwith tracer.start_as_current_span(\"assembler-contexte\") as span:\n    span.set_attribute(\"recherche.resultats\", 5)\n    contexte = assembler_contexte(documents)\n```\n\n## Propagating rather than juxtaposing\n\nTrace context passed between services links an outbound call to the initial request. Without propagation, two spans close in time may belong to different traces. For a queue, examine context support in the SDK and instrumentation used: asynchronous execution does not magically inherit HTTP context.\n\n## Exporting useful evidence\n\nMicrosoft provides an OpenTelemetry distribution to send signals to Application Insights. Configuring the service, environment and exporter at startup avoids recreating them for every request. Sampling can reduce volume, so a missing trace does not prove that no request occurred. Attributes exclude full documents, confidential prompts and API keys; retain the measurements and technical identifiers needed for diagnostics.",
+      "content": "A user waits six seconds for a response from their Azure assistant. The API, search and model call each have their own logs, but none alone shows the full path. OpenTelemetry links their operations within a distributed trace.\n\n## Building an interpretable trace\n\nA *trace* contains *spans*, each describing an operation with a start, end and context. Automatic instrumentation covers some HTTP frameworks and libraries; a manual span explains a missing business step, such as preparing document context.\n\n```python\n# Fragment: provider and Azure Monitor export already initialized at startup.\ntracer = trace.get_tracer(\"recherche-documentaire\")\nwith tracer.start_as_current_span(\"assembler-contexte\") as span:\n    span.set_attribute(\"recherche.resultats\", 5)\n    contexte = assembler_contexte(documents)\n```\n\n## Propagate context across service calls\n\nTrace context passed between services links an outbound call to the initial request. Without propagation, two spans close in time may belong to different traces. For a queue, examine context support in the SDK and instrumentation used: asynchronous execution does not magically inherit HTTP context.\n\n## Export traces without leaking sensitive data\n\nMicrosoft provides an OpenTelemetry distribution to send signals to Application Insights. Configuring the service, environment and exporter at startup avoids recreating them for every request. Sampling can reduce volume, so a missing trace does not prove that no request occurred. Attributes exclude full documents, confidential prompts and API keys; retain the measurements and technical identifiers needed for diagnostics.",
       "version": "1",
       "verifiedOn": "2026-11-29",
       "sourceLinks": [
@@ -2080,7 +2092,7 @@
               }
             ],
             "correctOptionId": "option-1",
-            "explanation": "An operation with start, end and context. This choice matches the behavior described in the lesson."
+            "explanation": "A span records one operation's start, end and context within a distributed trace. It locates a processing step rather than identifying a container image or granting SQL access."
           },
           {
             "id": "question-2",
@@ -2100,7 +2112,7 @@
               }
             ],
             "correctOptionId": "option-2",
-            "explanation": "Propagate trace context. This choice matches the behavior described in the lesson."
+            "explanation": "Propagate trace context to attach cross-service calls to the originating request. Similar timestamps or matching log text do not establish that relationship; missing context can split the work into separate traces."
           },
           {
             "id": "question-3",
@@ -2120,7 +2132,7 @@
               }
             ],
             "correctOptionId": "option-3",
-            "explanation": "The absence of a request. This choice matches the behavior described in the lesson."
+            "explanation": "Sampling retains only part of the trace volume. A request can occur without a retained trace, so missing telemetry alone cannot establish that no request happened."
           }
         ]
       }
@@ -2128,7 +2140,7 @@
     {
       "id": "kql-latence-erreurs",
       "locale": "en",
-      "content": "The Azure document assistant becomes slow after an update. In the Log Analytics workspace linked to Application Insights, KQL compares requests across time windows. A perception of slowness becomes a measurement situated in time.\n\n## Filtering before grouping\n\nThe following query uses tables from a workspace based Application Insights resource. It groups requests for the expected application role and calculates their 95th percentile latency.\n\n```kusto\nAppRequests\n| where TimeGenerated > ago(1h)\n| where AppRoleName == \"api-assistant\"\n| summarize Requetes=count(), Echecs=countif(Success == false),\n    P95ms=percentile(DurationMs, 95) by bin(TimeGenerated, 5m)\n| order by TimeGenerated asc\n```\n\nEach row represents five minutes. `P95ms` indicates a duration below which about 95% of observations fall; it is not the maximum duration. The time filter avoids unnecessarily reading the entire retention period.\n\n## Linking symptom and dependency\n\nIncreased latency without failures may come from a slower model call. Examine `AppDependencies`, then filter on an `OperationId` observed in requests to find related calls. A join uses this shared identifier, not merely nearby timestamps.\n\n## Interpreting limits\n\nA count of sampled rows is not necessarily the actual total; examine `ItemCount`. Platform metrics require export to the workspace. For an existing App Service exporting `AllMetrics`, find HTTP requests as follows:\n\n```kusto\nAzureMetrics\n| where TimeGenerated > ago(1h)\n| where _ResourceId =~ \"/subscriptions/ID/resourceGroups/rg-formation/providers/Microsoft.Web/sites/api-assistant\"\n| where MetricName == \"Requests\"\n| summarize RequetesPlateforme=sum(Total) by bin(TimeGenerated, 5m)\n```\n\nCompare trends without confusing platform requests with instrumented application requests.",
+      "content": "After a deployment, users report slower document searches. The team uses KQL in the Log Analytics workspace linked to Application Insights to compare latency and errors before and after the change.\n\n## Filtering before grouping\n\nThe following query uses tables from a workspace based Application Insights resource. It groups requests for the expected application role and calculates their 95th percentile latency.\n\n```kusto\nAppRequests\n| where TimeGenerated > ago(1h)\n| where AppRoleName == \"api-assistant\"\n| summarize Requetes=count(), Echecs=countif(Success == false),\n    P95ms=percentile(DurationMs, 95) by bin(TimeGenerated, 5m)\n| order by TimeGenerated asc\n```\n\nEach row represents five minutes. `P95ms` indicates a duration below which about 95% of observations fall; it is not the maximum duration. The time filter avoids unnecessarily reading the entire retention period.\n\n## Linking symptom and dependency\n\nIncreased latency without failures may come from a slower model call. Examine `AppDependencies`, then filter on an `OperationId` observed in requests to find related calls. A join uses this shared identifier, not merely nearby timestamps.\n\n## Account for sampling and missing telemetry\n\nA count of sampled rows is not necessarily the actual total; examine `ItemCount`. Platform metrics require export to the workspace. For an existing App Service exporting `AllMetrics`, find HTTP requests as follows:\n\n```kusto\nAzureMetrics\n| where TimeGenerated > ago(1h)\n| where _ResourceId =~ \"/subscriptions/ID/resourceGroups/rg-formation/providers/Microsoft.Web/sites/api-assistant\"\n| where MetricName == \"Requests\"\n| summarize RequetesPlateforme=sum(Total) by bin(TimeGenerated, 5m)\n```\n\nCompare trends without confusing platform requests with instrumented application requests.\n\n## Make the scenario decision\n\nCompare equal-length windows before and after deployment using the same service filter. If P95 increases, use OperationId to investigate slow dependencies; that correlation guides investigation without proving the deployment caused the slowdown.",
       "version": "2",
       "verifiedOn": "2026-11-29",
       "sourceLinks": [
@@ -2157,7 +2169,7 @@
               }
             ],
             "correctOptionId": "option-1",
-            "explanation": "A duration below which about 95% of observations fall. This choice matches the behavior described in the lesson."
+            "explanation": "percentile(DurationMs, 95) estimates a duration below which roughly 95% of observations fall. P95ms is neither the maximum nor the mean of the last five requests; each example row covers a five-minute window."
           },
           {
             "id": "question-2",
@@ -2177,7 +2189,7 @@
               }
             ],
             "correctOptionId": "option-2",
-            "explanation": "OperationId. This choice matches the behavior described in the lesson."
+            "explanation": "OperationId links a request with its dependencies for correlation and joins. Nearby timestamps, a table name or a row count cannot establish that causal relationship."
           },
           {
             "id": "question-3",
@@ -2197,7 +2209,7 @@
               }
             ],
             "correctOptionId": "option-3",
-            "explanation": "Sampled rows may differ from the actual total. This choice matches the behavior described in the lesson."
+            "explanation": "With sampling, stored row count may differ from actual request count. ItemCount helps interpret that difference; it contains no credentials and does not replace the time-window filter."
           }
         ]
       },

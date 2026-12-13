@@ -4,6 +4,32 @@
 
 ## Brief and constraints
 
+### Proposition de session du 2026-12-13 — accord utilisateur
+
+L’utilisateur a approuvé les deux questions : refonte complète FR/EN, cas d’usage et tests ci-dessous. Accord consigné dans PRODUCT_RULES.md, qui reste autoritaire. Les contrats existants de téléchargement, progression, XP et maîtrise restent applicables. Cet accord ne constitue aucune preuve de livraison ni de vérification de comportement.
+
+- **Acteur et objectif :** l’apprenant local choisit AI-200 ou Claude Certified Architect Professional en FR/EN, puis étudie le cours téléchargé hors ligne.
+- **Préconditions et déclencheur :** catalogue accessible, données locales conservées ; choisir un parcours et une langue, télécharger explicitement le cours, puis ouvrir une leçon hors ligne.
+- **Résultat proposé :** deux parcours immédiatement identifiables, accès lisible aux leçons et quiz dans la langue choisie, progression et XP conservés au changement de langue et au redémarrage.
+- **Échecs et limites :** sans téléchargement, conserver le contrat hors ligne existant ; une mise à jour échouée garde la copie précédente lisible, avec cause connue ou inconnue et possibilité de réessayer. Aucun compte, synchronisation, nouveau gain de XP ou changement de maîtrise proposé.
+
+**Direction éditoriale proposée :** contenu original sourcé en FR/EN, construit autour d’un cas concret, d’une décision et d’une explication justifiant le choix et les alternatives. Compléter Claude EN avec 39 leçons et 117 questions ; remplacer les 80 explications anglaises génériques AI-200. Retirer les identifiants internes visibles des libellés pédagogiques, en préservant les identités persistées, les références techniques utiles et les sources.
+
+**Direction visuelle proposée :** cartes compactes de même importance pour les deux parcours, bleu Azure pour AI-200 et cuivre pour Claude, accompagnés de noms explicites. Hiérarchie typographique nette, texte confortable et code complet lisible ; préserver états hors ligne, erreurs, contraste, focus et agrandissement du texte. Couleur seule insuffisante pour identifier un parcours ou un état.
+
+**Exemples de tests convenus avant implémentation :**
+
+- Publication Claude EN : 39 leçons et 117 questions, sources présentes et contenu pédagogique anglais original ; vérification éditoriale des explications AI-200 remplacées.
+- Changement FR/EN : mêmes identités de leçons et quiz, progression conservée, aucun double XP ; absence de traduction signalée explicitement selon le contrat existant.
+- Téléchargement explicite puis reprise hors ligne : leçons et quiz téléchargés accessibles ; mise à jour échouée suivie d’une reprise laissant la copie précédente lisible et les données sauvegardées intactes.
+- Accueil et lecteur en FR/EN à 390×844 et sur bureau : deux cours identifiables avec importance comparable, titres, actions et code lisibles, aucun débordement horizontal de page ; défilement propre au bloc de code si nécessaire.
+
+**Avancement refonte FR/EN — 2026-12-13 :** cartes Azure cobalt et Claude cuivre de même importance, côte à côte sur bureau et empilées sur mobile ; à 390×844, les deux actions sont visibles dès l’ouverture. Lecteur, code avec défilement propre, quiz et navigation harmonisés. RED constatés avant corrections : Claude EN absent, dimensions des cartes inégales, seconde action hors viewport. Claude EN publié localement : 39 leçons et 117 questions, sept thèmes A–G accessibles ; parcours UI vérifiant téléchargement explicite, reprise hors ligne, copie conservée après mise à jour échouée et progression/XP inchangés au changement de langue. 80 explications anglaises génériques AI-200 remplacées par des justifications propres aux décisions. GREEN : 23 parcours Playwright, dont accueil/lecteur FR/EN sur mobile et bureau, en 56,4 s au total ; exécution cumulée 48,44 s, préparation/runner ≈8 s par différence. 77 tests ciblés de téléchargement réussis après remplacement de l’ancienne assertion de titre générique ; lint, TypeScript et 15 tests Vitest réussis. Captures `/tmp/becertified-redesign-{home,reader}-{fr,en}-{390,1440}.png` et thèmes Claude EN examinés. Validation finale après les derniers textes FR : 195 tests Jest réussis dans 18 suites (35,079 s), 15 Vitest, TypeScript, lint, contrôle du diff et exports Expo Android/iOS/web réussis. Les 23 Playwright précèdent le dernier affinage des seules explications françaises. Revue indépendante achevée. Aucun appareil physique ni déploiement vérifié.
+
+**Prochaine étape :** retour utilisateur sur l’incrément ; essais physiques à son initiative. Aucun appareil physique ni déploiement validé.
+
+**Avancement contenu Claude — 2026-12-13 :** test de publication intégré à Jest, observé RED sur l’absence de publication EN avant écriture. Publication EN : 39 cas originaux et 117 questions avec explications propres à chaque décision ; catalogue anglais ajouté. Français : titres, formulations et 117 explications affinés, raisons intégrées aux leçons. Versions de contenu 2, identités persistées et révisions de quiz 1 conservées. GREEN ciblé : 7 tests Jest publication/parcours Claude, TypeScript, formatage ciblé et contrôle du diff. Ces contrôles ne constituent aucune validation globale de la refonte, de publication distante ou sur appareil ; poursuivre les vérifications d’intégration de l’interface et les régressions convenues.
+
 Serve local technical learners preparing AI-200 in FR/EN, using concrete Azure examples and downloaded lessons during short mobile sessions. Make study easy to find, technical distinctions easy to understand and recovery trustworthy. Awwwards craft comes from composition, typography and one meaningful teaching signature. Assume occasional desktop reading.
 
 Keep Expo, React Native, Uniwind, existing shared components and inward application boundaries. No new engine, dependency, decorative loader or remote visual asset is proposed. Preserve errors, security, accessibility and existing saved data.

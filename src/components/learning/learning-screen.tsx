@@ -1,5 +1,5 @@
 import { claudeCourse } from '@/infrastructure/learning/courses';
-import { previewLessons } from './lesson-preview';
+import { previewLessons, englishClaudeLessons } from './lesson-preview';
 import { ai200FullMockQuestionsEn } from '@/infrastructure/learning/ai-200-full-mock.en';
 import { ai200MockQuestionsEn } from '@/infrastructure/learning/ai-200-mock.en';
 import { useLanguage } from '@/i18n/language';
@@ -43,16 +43,14 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
   const pageHeading = useRef<ComponentRef<typeof RNText>>(null);
   const [courseId, setCourseId] = useState('ai-200');
   const claude = courseId === claudeCourse.id;
-  const courseLessons = claude ? claudeCourse.lessons : previewLessons;
+  const courseLessons = claude
+    ? locale === 'en'
+      ? englishClaudeLessons
+      : claudeCourse.lessons
+    : previewLessons;
   const [coursePage, setCoursePage] = useState(false);
   const [reviewPage, setReviewPage] = useState(false);
   const [examPage, setExamPage] = useState<'short' | 'full' | null>(null);
-  useEffect(() => {
-    if (locale === 'en' && claude) {
-      setCourseId('ai-200');
-      setCoursePage(false);
-    }
-  }, [locale, claude]);
   const { width } = useWindowDimensions();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -157,22 +155,24 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
       >
         <View
           className={cn(
-            'w-[100%] max-w-[1120px] px-[24px] pt-[92px]',
-            compact && 'px-[18px] pt-[80px]',
+            'w-[100%] max-w-[1120px] px-[32px] pt-[104px]',
+            compact && 'px-[20px] pt-[28px]',
             coursePage && !downloads && 'max-w-[960px] pt-[24px]',
           )}
         >
-          <View
-            className={cn(
-              'flex-row items-center justify-between flex-wrap gap-[12px] mb-[42px]',
-              compact && 'mb-[20px]',
-            )}
-          >
-            <Text className="text-[25px] font-extrabold tracking-[-1px] text-[#172D30]">
-              be<RNText className="text-[#087D74]">Certified</RNText>
-              <RNText className="text-[#EE764F]">.</RNText>
-            </Text>
-          </View>
+          {Platform.OS !== 'web' && (
+            <View
+              className={cn(
+                'flex-row items-center justify-between flex-wrap gap-[12px] mb-[42px]',
+                compact && 'mb-[20px]',
+              )}
+            >
+              <Text className="text-[25px] font-extrabold tracking-[-1px] text-[#17243D]">
+                be<RNText className="text-[#2459D3]">Certified</RNText>
+                <RNText className="text-[#B46D4E]">.</RNText>
+              </Text>
+            </View>
+          )}
           <View
             className={cn(
               'flex-row items-end flex-wrap gap-[20px] mb-[30px]',
@@ -184,7 +184,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                 ref={pageHeading}
                 tabIndex={-1}
                 accessibilityRole="header"
-                className="text-[43px] leading-[56px] pb-[4px] tracking-[-1.9px] font-extrabold text-[#183332]"
+                className="text-[43px] leading-[56px] pb-[4px] tracking-[-1.9px] font-extrabold text-[#17243D]"
               >
                 {downloads
                   ? t.downloads
@@ -195,7 +195,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                     : t.lessons}
               </Text>
               {downloads && (
-                <Text className="text-[15px] leading-[23px] text-[#657270] mt-[14px]">
+                <Text className="text-[15px] leading-[23px] text-[#58677D] mt-[14px]">
                   {t.offlineLessonsDescription}
                 </Text>
               )}
@@ -213,7 +213,9 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
             />
           )}
           {!downloads && !coursePage && (
-            <>
+            <View
+              className={cn('gap-[24px] mb-[24px]', !compact && 'flex-row')}
+            >
               <CourseHero
                 compact={compact}
                 open={() => {
@@ -221,17 +223,15 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                   showCourse(true);
                 }}
               />
-              {locale === 'fr' && (
-                <CourseHero
-                  compact={compact}
-                  title={claudeCourse.title}
-                  open={() => {
-                    setCourseId(claudeCourse.id);
-                    showCourse(true);
-                  }}
-                />
-              )}
-            </>
+              <CourseHero
+                compact={compact}
+                title={claudeCourse.title}
+                open={() => {
+                  setCourseId(claudeCourse.id);
+                  showCourse(true);
+                }}
+              />
+            </View>
           )}
           {!downloads && !coursePage && (
             <Pressable
@@ -239,7 +239,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
               onPress={() => setReviewPage(true)}
               className="min-h-[44px] justify-center"
             >
-              <Text className="text-[#08766F] font-bold">{t.reviewTitle}</Text>
+              <Text className="text-[#2459D3] font-bold">{t.reviewTitle}</Text>
             </Pressable>
           )}
           {coursePage && !downloads && (
@@ -277,7 +277,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                     className="h-[10px] rounded-full bg-secondary overflow-hidden"
                   >
                     <View
-                      className="h-full bg-[#08766F]"
+                      className="h-full bg-[#2459D3]"
                       style={{
                         width: `${rows.length ? (progress.completed.length / rows.length) * 100 : 0}%`,
                       }}
@@ -308,7 +308,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
               {downloads && (
                 <View className="flex-row items-center gap-[14px] mb-[20px]">
                   <View className="flex-1">
-                    <Text className="text-[10px] tracking-[1.8px] font-extrabold text-[#08766F] mb-[10px]">
+                    <Text className="text-[10px] tracking-[1.8px] font-extrabold text-[#2459D3] mb-[10px]">
                       {t.offlineBadge}
                     </Text>
                     <Text
@@ -330,7 +330,13 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                 downloadProgress={downloadProgress}
                 key={courseId}
                 lessons={courseLessons}
-                sections={claude ? claudeCourse.sections : undefined}
+                sections={
+                  claude
+                    ? locale === 'en'
+                      ? claudeCourse.sectionsEn
+                      : claudeCourse.sections
+                    : undefined
+                }
                 downloads={downloads}
                 progressAvailable={progress.completed !== null}
                 savedCount={saved.length}
@@ -357,9 +363,9 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                     accessibilityLabel={t.shortExam}
                     accessibilityHint={t.shortExamHint}
                     onPress={() => setExamPage('short')}
-                    className="min-h-[44px] justify-center items-center rounded-[9px] border border-[#08766F] bg-secondary px-[16px] py-[12px]"
+                    className="min-h-[44px] justify-center items-center rounded-[9px] border border-[#2459D3] bg-secondary px-[16px] py-[12px]"
                   >
-                    <Text className="text-[#08766F] font-bold">
+                    <Text className="text-[#2459D3] font-bold">
                       {t.shortExamButton}
                     </Text>
                   </Pressable>
@@ -368,9 +374,9 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                     accessibilityLabel={t.fullExam}
                     accessibilityHint={t.fullExamHint}
                     onPress={() => setExamPage('full')}
-                    className="min-h-[44px] justify-center items-center rounded-[9px] border border-[#08766F] bg-secondary px-[16px] py-[12px]"
+                    className="min-h-[44px] justify-center items-center rounded-[9px] border border-[#2459D3] bg-secondary px-[16px] py-[12px]"
                   >
-                    <Text className="text-[#08766F] font-bold">
+                    <Text className="text-[#2459D3] font-bold">
                       {t.fullExamButton}
                     </Text>
                   </Pressable>
@@ -379,7 +385,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                     onPress={() => setReviewPage(true)}
                     className="min-h-[44px] justify-center"
                   >
-                    <Text className="text-[#08766F] font-bold">
+                    <Text className="text-[#2459D3] font-bold">
                       {t.reviewTitle}
                     </Text>
                   </Pressable>

@@ -1,0 +1,197 @@
+[
+  {
+    "id": "cca-delegation",
+    "title": "Divide responsibility between Claude and people",
+    "objective": "A1"
+  },
+  {
+    "id": "cca-architecture",
+    "title": "Evaluate an end-to-end architecture",
+    "objective": "A2"
+  },
+  {
+    "id": "cca-patterns",
+    "title": "Choose a workflow, agent or Skill",
+    "objective": "A3"
+  },
+  {
+    "id": "cca-orchestrateur",
+    "title": "Coordinate an orchestrator and subagents",
+    "objective": "A4"
+  },
+  {
+    "id": "cca-valeur",
+    "title": "Balance value, cost and service objectives",
+    "objective": "A5"
+  },
+  {
+    "id": "cca-deploiement-runtime",
+    "title": "Choose a deployment service and runtime",
+    "objective": "A6"
+  },
+  {
+    "id": "cca-choix-modele",
+    "title": "Select a model against measured constraints",
+    "objective": "B1"
+  },
+  {
+    "id": "cca-prompt-systeme",
+    "title": "Repair an ambiguous system prompt",
+    "objective": "B2"
+  },
+  {
+    "id": "cca-techniques-prompt",
+    "title": "Choose examples, reasoning and structured output",
+    "objective": "B3"
+  },
+  {
+    "id": "cca-budget-contexte",
+    "title": "Budget context and tokens",
+    "objective": "B4"
+  },
+  {
+    "id": "cca-cache-skills",
+    "title": "Design stable prefixes and reusable resources",
+    "objective": "B5"
+  },
+  {
+    "id": "cca-cycle-contexte",
+    "title": "Manage memory and long sessions",
+    "objective": "B6"
+  },
+  {
+    "id": "cca-outils-privileges",
+    "title": "Limit tools and privileges",
+    "objective": "C1"
+  },
+  {
+    "id": "cca-authentification",
+    "title": "Separate identity, authorization and secrets",
+    "objective": "C2"
+  },
+  {
+    "id": "cca-contrainte-dominante",
+    "title": "Optimize the dominant constraint",
+    "objective": "C3"
+  },
+  {
+    "id": "cca-observabilite",
+    "title": "Trace failures across the system",
+    "objective": "C4"
+  },
+  {
+    "id": "cca-retrieval",
+    "title": "Choose retrieval and corpus strategy",
+    "objective": "C5"
+  },
+  {
+    "id": "cca-connexions",
+    "title": "Choose MCP, API, CLI or agent handoff",
+    "objective": "C6"
+  },
+  {
+    "id": "cca-decouverte-progressive",
+    "title": "Discover resources when needed",
+    "objective": "C7"
+  },
+  {
+    "id": "cca-fiabilite",
+    "title": "Retry safely without duplicate effects",
+    "objective": "C8"
+  },
+  {
+    "id": "cca-couverture-evaluation",
+    "title": "Find evaluation coverage gaps",
+    "objective": "D1"
+  },
+  {
+    "id": "cca-evaluation-metier",
+    "title": "Derive evaluations from business outcomes",
+    "objective": "D2"
+  },
+  {
+    "id": "cca-juge-llm",
+    "title": "Calibrate an LLM judge",
+    "objective": "D3"
+  },
+  {
+    "id": "cca-experience",
+    "title": "Separate experimental gains from variance",
+    "objective": "D4"
+  },
+  {
+    "id": "cca-diagnostic",
+    "title": "Locate root causes in traces",
+    "objective": "D5"
+  },
+  {
+    "id": "cca-cout-latence",
+    "title": "Reduce cost and latency while preserving quality",
+    "objective": "D6"
+  },
+  {
+    "id": "cca-migration-modele",
+    "title": "Prepare model migration and retirement",
+    "objective": "D7"
+  },
+  {
+    "id": "cca-garde-fous",
+    "title": "Enforce guardrails at effect boundaries",
+    "objective": "E1"
+  },
+  {
+    "id": "cca-injection",
+    "title": "Treat external content as untrusted data",
+    "objective": "E2"
+  },
+  {
+    "id": "cca-risques",
+    "title": "Prioritize risk and resource exhaustion",
+    "objective": "E3"
+  },
+  {
+    "id": "cca-approbation-humaine",
+    "title": "Approve consequential actions",
+    "objective": "E4"
+  },
+  {
+    "id": "cca-conformite",
+    "title": "Map obligations to verifiable controls",
+    "objective": "E5"
+  },
+  {
+    "id": "cca-biais",
+    "title": "Find the source of bias",
+    "objective": "E6"
+  },
+  {
+    "id": "cca-exigences-sla",
+    "title": "Clarify unsustainable service promises",
+    "objective": "F1"
+  },
+  {
+    "id": "cca-adr",
+    "title": "Write a traceable architecture decision",
+    "objective": "F2"
+  },
+  {
+    "id": "cca-handoff",
+    "title": "Hand over operations and runbooks",
+    "objective": "F3"
+  },
+  {
+    "id": "cca-distribution-workflows",
+    "title": "Distribute Claude Code workflows safely",
+    "objective": "G1"
+  },
+  {
+    "id": "cca-configuration-agent",
+    "title": "Configure Agent SDK and Claude Code for CI",
+    "objective": "G2"
+  },
+  {
+    "id": "cca-responsabilite-code",
+    "title": "Keep human ownership of generated code",
+    "objective": "G3"
+  }
+]

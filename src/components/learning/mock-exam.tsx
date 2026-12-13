@@ -112,12 +112,12 @@ export function MockExam({
             onPress={() => void exam.retry()}
             className={buttonClass}
           >
-            <Text className="text-[#08766F] font-bold">{t.retry}</Text>
+            <Text className="text-[#2459D3] font-bold">{t.retry}</Text>
           </Pressable>
         </View>
       )}
       {state.attempt && !result && remaining !== null && (
-        <View className="items-center bg-[#EDF3E6] p-[12px]">
+        <View className="items-center bg-[#FFFFFF] p-[12px]">
           <Text className="text-[20px] font-bold">
             {t.timeRemaining(
               `${Math.floor(remaining / 60)}`.padStart(2, '0') +
@@ -142,7 +142,7 @@ export function MockExam({
             }}
             className="min-h-[44px] justify-center"
           >
-            <Text className="text-[#08766F] font-bold">
+            <Text className="text-[#2459D3] font-bold">
               {t.returnToCourseButton}
             </Text>
           </Pressable>
@@ -150,11 +150,11 @@ export function MockExam({
             ref={heading}
             tabIndex={-1}
             accessibilityRole="header"
-            className="text-[32px] font-extrabold text-[#183332]"
+            className="text-[32px] font-extrabold text-[#17243D]"
           >
             {full ? t.fullExamTitle : t.shortExamTitle}
           </Text>
-          <Text className="text-[15px] leading-[23px] text-[#657270]">
+          <Text className="text-[15px] leading-[23px] text-[#58677D]">
             {full ? t.fullExamDescription : t.shortExamDescription}
           </Text>
           {!state.loaded && !state.error && <Text>{t.examLoading}</Text>}
@@ -190,7 +190,7 @@ export function MockExam({
                 }}
                 className={buttonClass}
               >
-                <Text className="text-[#08766F] font-bold">
+                <Text className="text-[#2459D3] font-bold">
                   {t.startUntimed}
                 </Text>
               </Pressable>
@@ -211,7 +211,7 @@ export function MockExam({
                 }}
                 className={buttonClass}
               >
-                <Text className="text-[#08766F] font-bold">{t.startTimed}</Text>
+                <Text className="text-[#2459D3] font-bold">{t.startTimed}</Text>
               </Pressable>
             </View>
           )}
@@ -221,7 +221,7 @@ export function MockExam({
               {questions.map((question, index) => (
                 <View
                   key={question.id}
-                  className="gap-[10px] rounded-[12px] bg-[#EDF3E6] p-[18px]"
+                  className="gap-[10px] rounded-[12px] bg-[#FFFFFF] p-[18px]"
                 >
                   <Text className="font-bold text-[18px]">
                     {t.examQuestion(index + 1, question.prompt)}
@@ -293,7 +293,7 @@ export function MockExam({
                             borderRadius: 8,
                             border: '1px solid #A5B4A4',
                             padding: 10,
-                            color: '#243E37',
+                            color: '#27364F',
                             background: 'transparent',
                             textAlign: 'left',
                           }}
@@ -327,7 +327,7 @@ export function MockExam({
                 onPress={() => void exam.finish()}
                 className={buttonClass}
               >
-                <Text className="text-[#08766F] font-bold">{t.finishExam}</Text>
+                <Text className="text-[#2459D3] font-bold">{t.finishExam}</Text>
               </Pressable>
             </>
           )}
@@ -342,7 +342,7 @@ export function MockExam({
               {questions.map((question, index) => (
                 <View
                   key={question.id}
-                  className="gap-[8px] rounded-[12px] bg-[#EDF3E6] p-[18px]"
+                  className="gap-[8px] rounded-[12px] bg-[#FFFFFF] p-[18px]"
                 >
                   <Text className="font-bold">
                     {t.examQuestion(index + 1, question.prompt)}

@@ -26,7 +26,7 @@ import { useStudyTime } from './use-study-time';
 import {
   previewLessonId,
   allPreviewLessons,
-  englishPreviewLessons,
+  allEnglishLessons,
 } from './lesson-preview';
 
 export function LessonReaderModal({
@@ -85,19 +85,11 @@ export function LessonReaderModal({
         if (!savingResult) closeReader();
       }}
     >
-      <View className="flex-1 justify-center items-center p-[20px] bg-[rgba(15,_35,_32,_0.55)]">
+      <View className="flex-1 justify-center items-center p-[10px] bg-[rgba(15,_26,_49,_0.55)]">
         <View
-          className="bg-[#EDF3E6] rounded-[18px] p-[24px] w-[100%] max-w-[760px] max-h-[90%] gap-[12px]"
+          className="bg-white rounded-[18px] p-[18px] w-[100%] max-w-[800px] max-h-[94%] gap-[12px]"
           accessibilityViewIsModal
         >
-          <Pressable
-            accessibilityRole="button"
-            disabled={savingResult}
-            onPress={() => router.navigate('/account')}
-            className="min-h-[44px] justify-center"
-          >
-            <Text>{t.account}</Text>
-          </Pressable>
           {studyError && (
             <Text accessibilityRole="alert">
               {locale === 'en'
@@ -105,12 +97,12 @@ export function LessonReaderModal({
                 : 'Temps d’étude non sauvegardé.'}
             </Text>
           )}
-          <View className="flex-row items-center justify-between gap-[12px]">
+          <View className="flex-row flex-wrap items-center gap-[8px]">
             <Text
               ref={heading}
               tabIndex={-1}
               accessibilityRole="header"
-              className="text-[10px] tracking-[1.8px] font-extrabold text-[#08766F] mb-[10px]"
+              className="grow text-[11px] tracking-[1.8px] font-extrabold text-[#2459D3]"
             >
               {result.status === 'opened'
                 ? practiceVisible
@@ -122,13 +114,25 @@ export function LessonReaderModal({
             </Text>
             <Pressable
               accessibilityRole="button"
+              disabled={savingResult}
+              onPress={() => router.navigate('/account')}
+              className="min-h-[44px] justify-center rounded-[8px] bg-secondary px-[10px]"
+            >
+              <Text className="text-[13px] font-semibold text-[#52627B]">
+                {t.account}
+              </Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
               accessibilityLabel={t.closeLesson}
               disabled={savingResult}
               accessibilityState={{ disabled: savingResult }}
               onPress={closeReader}
               className="min-h-[44px] justify-center"
             >
-              <Text className="text-[#315D51] text-[12px]">{t.close}</Text>
+              <Text className="text-[#52627B] text-[13px] font-semibold">
+                {t.close}
+              </Text>
             </Pressable>
           </View>
           <ScrollView
@@ -194,7 +198,7 @@ export function LessonReaderModal({
                 >
                   {
                     (locale === 'en'
-                      ? englishPreviewLessons
+                      ? allEnglishLessons
                       : allPreviewLessons
                     ).find((lesson) => lesson.id === result.lesson.id)?.title
                   }
@@ -207,7 +211,7 @@ export function LessonReaderModal({
                     return code ? (
                       <View
                         key={index}
-                        className="gap-[6px] bg-[#DFE8DA] rounded-[8px] p-[12px]"
+                        className="gap-[6px] bg-[#EEF2F8] rounded-[8px] p-[12px]"
                       >
                         <Text className="text-[12px] font-bold">
                           {code[1] === 'bash'
@@ -221,7 +225,7 @@ export function LessonReaderModal({
                             selectable
                             accessibilityLabel={t.commands(code[1])}
                             style={{ fontFamily: Fonts.mono }}
-                            className="text-[#243E37] text-[13px] leading-[22px]"
+                            className="text-[#27364F] text-[13px] leading-[22px]"
                           >
                             {code[2]}
                           </Text>
@@ -275,7 +279,7 @@ export function LessonReaderModal({
                                 className={
                                   section
                                     ? 'text-[20px] font-bold text-foreground'
-                                    : 'text-[#243E37] leading-[27px] text-[16px]'
+                                    : 'text-[#27364F] leading-[27px] text-[16px]'
                                 }
                               >
                                 {(section?.[1] ?? paragraph)
@@ -326,7 +330,7 @@ export function LessonReaderModal({
                     onPress={() => setPracticeVisible(true)}
                     className="min-h-[44px] justify-center"
                   >
-                    <Text className="text-[#08766F] font-bold">
+                    <Text className="text-[#2459D3] font-bold">
                       {t.practice}
                     </Text>
                   </Pressable>
@@ -344,7 +348,7 @@ export function LessonReaderModal({
                     />
                   )}
                 {!result.lesson.quiz && <Text>{t.quizUpdateGuidance}</Text>}
-                <View className="gap-[6px] border-t-[1px] border-[#D1DDC9] pt-[15px]">
+                <View className="gap-[6px] border-t-[1px] border-[#E0E6EF] pt-[15px]">
                   <Text className="text-muted-foreground text-[12px] leading-[19px]">
                     {t.versionVerified(
                       result.lesson.version,
@@ -361,7 +365,7 @@ export function LessonReaderModal({
                     onPress={() => setSourcesExpanded((expanded) => !expanded)}
                     className="min-h-[44px] justify-center"
                   >
-                    <Text className="text-[#08766F] font-bold">
+                    <Text className="text-[#2459D3] font-bold">
                       {t.sources} {sourcesExpanded ? '−' : '+'}
                     </Text>
                   </Pressable>
@@ -378,7 +382,7 @@ export function LessonReaderModal({
                         onPress={() => void openSource(link)}
                         className="min-h-[44px] justify-center"
                       >
-                        <Text className="text-[#08766F] text-[13px] underline">
+                        <Text className="text-[#2459D3] text-[13px] underline">
                           {link} ↗
                         </Text>
                       </Pressable>
@@ -394,7 +398,7 @@ export function LessonReaderModal({
                 </View>
               </>
             ) : (
-              <Text className="text-[#243E37] leading-[27px] text-[16px]">
+              <Text className="text-[#27364F] leading-[27px] text-[16px]">
                 {t.connectToDownload}
               </Text>
             )}
@@ -411,13 +415,13 @@ export function LessonReaderModal({
                   setAttemptStarted(true);
                   setQuizVisible(true);
                 }}
-                className="min-h-[44px] justify-center border-t-[1px] border-[#D1DDC9]"
+                className="min-h-[44px] justify-center border-t-[1px] border-[#E0E6EF]"
               >
                 <Text
                   className={
                     !reachedEnd || attemptStarted
                       ? 'text-muted-foreground font-bold'
-                      : 'text-[#08766F] font-bold'
+                      : 'text-[#2459D3] font-bold'
                   }
                 >
                   {t.quiz}

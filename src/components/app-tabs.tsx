@@ -5,9 +5,9 @@ export default function AppTabs() {
   const { t } = useLanguage();
   return (
     <NativeTabs
-      backgroundColor="#F7F7F2"
-      indicatorColor="#DDF2E5"
-      labelStyle={{ selected: { color: '#173F3B' } }}
+      backgroundColor="#F7F9FC"
+      indicatorColor="#E3EBFF"
+      labelStyle={{ selected: { color: '#2459D3' } }}
     >
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>{t.lessons}</NativeTabs.Trigger.Label>

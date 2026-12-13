@@ -4,6 +4,7 @@ import {
 } from '@/infrastructure/learning/courses';
 import catalog from '@/infrastructure/learning/ai-200-catalog.json';
 import englishCatalog from './ai-200-catalog.en.json';
+import englishClaudeCatalog from './claude-architect-catalog.en.json';
 import type { DownloadedLessonRemover } from '@/application/learning/remove-downloaded-lesson.use-case';
 import { lessonCodeBlocks } from './lesson-content';
 import { sha256 } from '@noble/hashes/sha2.js';
@@ -25,6 +26,8 @@ export const previewLessonId = 'acr-images-tags';
 export const previewCourseId = 'ai-200';
 export const previewLessons = catalog;
 export const englishPreviewLessons = englishCatalog;
+export const englishClaudeLessons = englishClaudeCatalog;
+export const allEnglishLessons = [...englishCatalog, ...englishClaudeCatalog];
 export const allPreviewLessons = [...catalog, ...claudeCourse.lessons];
 const allLessonIds = allPreviewLessons.map((lesson) => lesson.id);
 export const unlockedIds: readonly string[] = previewLessons.map(

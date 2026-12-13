@@ -83,7 +83,7 @@ export function LessonCompletion({
       {progress === 'completed' ? (
         <Text
           accessibilityLiveRegion="polite"
-          className="text-[#08766F] font-bold"
+          className="text-[#2459D3] font-bold"
         >
           {t.lessonCompleted}
         </Text>
@@ -100,7 +100,7 @@ export function LessonCompletion({
             onPress={() => void readProgress()}
             className="min-h-[44px] justify-center"
           >
-            <Text className="text-[#08766F] font-bold">
+            <Text className="text-[#2459D3] font-bold">
               {t.retryProgressRead}
             </Text>
           </Pressable>
@@ -116,7 +116,7 @@ export function LessonCompletion({
             onPress={() => void completeLesson()}
             className="min-h-[44px] justify-center"
           >
-            <Text className="text-[#08766F] font-bold">{t.markCompleted}</Text>
+            <Text className="text-[#2459D3] font-bold">{t.markCompleted}</Text>
           </Pressable>
         </>
       )}

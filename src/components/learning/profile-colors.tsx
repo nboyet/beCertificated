@@ -44,7 +44,7 @@ export function ProfileColors({
               className="min-h-[44px] justify-center rounded-[8px] border px-[12px]"
               style={{
                 borderColor:
-                  profile.selected === color ? colors[color] : '#D8E1D8',
+                  profile.selected === color ? colors[color] : '#E0E6EF',
                 backgroundColor:
                   profile.selected === color ? '#EDF1E9' : 'transparent',
                 opacity: unlocked ? 1 : 0.6,

@@ -8,6 +8,7 @@ import {
   waitFor,
 } from 'expo-router/testing-library';
 import Lessons from '../src/app/index';
+import Downloads from '../src/app/explore';
 import { lessonProgressStore } from '../src/infrastructure/learning/lesson-progress-store';
 import { recordLessonQuizResult } from '../src/application/learning/record-lesson-quiz-result.use-case';
 
@@ -276,4 +277,99 @@ test('échec Claude retardé reste absent après passage au cours AI-200', async
   await waitFor(() => expect(screen.queryByText('Téléchargement…')).toBeNull());
   expect(screen.queryByText('Publication Claude indisponible')).toBeNull();
   expect(screen.queryByText(/Téléchargement interrompu/)).toBeNull();
+});
+
+test('English Claude download survives offline restart, failed update and language change without duplicate XP', async () => {
+  mockRecords.set('@beCertified/language/v1', 'en');
+  const publication = require('../public/courses/claude-architect.en.json');
+  globalThis.fetch = async (url) => {
+    if (!mockOnline) throw new Error('Offline');
+    if (
+      url !==
+      'https://content.becertified.test/courses/claude-architect.en.json'
+    )
+      throw new Error('Unknown course');
+    return { ok: true, json: async () => publication } as Response;
+  };
+  await lessonProgressStore.complete('acr-images-tags');
+  await lessonProgressStore.complete(publication.lessons[0].id);
+  const before = await lessonProgressStore.readXp();
+  await renderRouter({ index: Lessons });
+  const enter = async () => {
+    await fireEvent.press(
+      await screen.findByRole('button', {
+        name: 'View lessons for Claude Certified Architect – Professional',
+      }),
+    );
+    await fireEvent.press(
+      await screen.findByRole('button', {
+        name: 'Solution design and architecture',
+      }),
+    );
+  };
+  await enter();
+  expect(
+    screen.getByRole('button', {
+      name: 'Developer productivity and operational enablement',
+    }),
+  ).toBeTruthy();
+  expect(
+    [...mockRecords.keys()].filter((key) => key.includes('course-download')),
+  ).toHaveLength(0);
+  mockOnline = true;
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Download the course in English' }),
+  );
+  await waitFor(() =>
+    expect(
+      [...mockRecords.keys()].filter((key) => key.includes('course-download')),
+    ).toHaveLength(39),
+  );
+  await cleanup();
+  mockOnline = false;
+  await renderRouter(
+    { index: Lessons, explore: Downloads },
+    { initialUrl: '/explore' },
+  );
+  const englishCatalog = require('../src/components/learning/claude-architect-catalog.en.json');
+  expect(await screen.findByText(englishCatalog[0].title)).toBeTruthy();
+  await cleanup();
+  await renderRouter({ index: Lessons });
+  await enter();
+  const catalog = require('../src/components/learning/claude-architect-catalog.en.json');
+  await fireEvent.press(screen.getByText(catalog[0].title));
+  const content = screen.getByLabelText('Lesson content');
+  await fireEvent(content, 'layout', {
+    nativeEvent: { layout: { height: 600, width: 350 } },
+  });
+  await fireEvent(content, 'contentSizeChange', 350, 500);
+  await fireEvent.press(screen.getByRole('button', { name: 'Quiz' }));
+  expect(
+    await screen.findByText(publication.lessons[0].quiz.questions[0].prompt),
+  ).toBeTruthy();
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Return to lesson' }),
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Close lesson' }));
+  await fireEvent.press(
+    screen.getByRole('button', {
+      name: 'Course available offline. Update the course in English',
+    }),
+  );
+  expect(await screen.findByText('Offline')).toBeTruthy();
+  await fireEvent.press(screen.getByText(catalog[0].title));
+  expect(screen.getByLabelText('Lesson content')).toBeTruthy();
+  expect(await lessonProgressStore.read('acr-images-tags')).toBe(true);
+  expect(await lessonProgressStore.read(publication.lessons[0].id)).toBe(true);
+  expect((await lessonProgressStore.readXp()).total).toBe(before.total);
+  await cleanup();
+  mockRecords.set('@beCertified/language/v1', 'fr');
+  await renderRouter({ index: Lessons });
+  expect(
+    await screen.findByRole('button', {
+      name: 'Voir les leçons du cours Claude Certified Architect – Professional',
+    }),
+  ).toBeTruthy();
+  expect(await lessonProgressStore.read(publication.lessons[0].id)).toBe(true);
+  expect((await lessonProgressStore.readXp()).total).toBe(before.total);
 });

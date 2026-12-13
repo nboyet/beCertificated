@@ -3,20 +3,20 @@
 @import './src/global.css';
 
 @theme {
-  --color-background: #f7f7f2;
-  --color-foreground: #213c37;
+  --color-background: #f7f9fc;
+  --color-foreground: #17243d;
   --color-card: #ffffff;
-  --color-card-foreground: #213c37;
-  --color-border: #e1e6db;
-  --color-primary: #173f3b;
+  --color-card-foreground: #17243d;
+  --color-border: #e0e6ef;
+  --color-primary: #2459d3;
   --color-primary-foreground: #ffffff;
-  --color-secondary: #ebefe7;
-  --color-secondary-foreground: #596b5f;
-  --color-muted-foreground: #65726d;
-  --color-accent: #ebefe7;
-  --color-accent-foreground: #213c37;
+  --color-secondary: #eef2f8;
+  --color-secondary-foreground: #52627b;
+  --color-muted-foreground: #58677d;
+  --color-accent: #eef2f8;
+  --color-accent-foreground: #17243d;
   --color-destructive: #b91c1c;
-  --color-input: #d7dfcd;
-  --color-muted: #ebefe7;
-  --color-ring: #08766f;
+  --color-input: #ced7e5;
+  --color-muted: #eef2f8;
+  --color-ring: #2459d3;
 }

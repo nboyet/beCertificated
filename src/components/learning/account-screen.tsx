@@ -26,10 +26,10 @@ export function AccountScreen() {
       ? '#175CD3'
       : progress.profile?.selected === 'gold'
         ? '#856000'
-        : '#08766F';
+        : '#2459D3';
   return (
     <SafeAreaView
-      style={{ flex: 1, backgroundColor: '#F7F7F2' }}
+      style={{ flex: 1, backgroundColor: '#F7F9FC' }}
       edges={['top', 'left', 'right']}
     >
       <ScrollView
@@ -46,7 +46,7 @@ export function AccountScreen() {
             <Text
               accessibilityRole="header"
               aria-level={1}
-              className="text-[36px] leading-[44px] font-extrabold tracking-[-1px] text-[#183332]"
+              className="text-[36px] leading-[44px] font-extrabold tracking-[-1px] text-[#17243D]"
             >
               {t.account}
             </Text>
@@ -73,8 +73,8 @@ export function AccountScreen() {
                 <Text>{t.progressLoading}</Text>
               ) : (
                 <>
-                  <View className="rounded-[22px] bg-[#E4EEE5] p-[24px] gap-[16px]">
-                    <Text className="text-[13px] font-bold text-[#425C54]">
+                  <View className="rounded-[22px] bg-[#EEF2F8] p-[24px] gap-[16px]">
+                    <Text className="text-[13px] font-bold text-[#52627B]">
                       {en ? 'EXPERIENCE' : 'EXPÉRIENCE'}
                     </Text>
                     <Text
@@ -93,7 +93,7 @@ export function AccountScreen() {
                         max: progress.xp.next,
                         now: progress.xp.total,
                       }}
-                      className="h-[8px] rounded-full bg-[#CBDCD0] overflow-hidden"
+                      className="h-[8px] rounded-full bg-[#D8E1EF] overflow-hidden"
                     >
                       <View
                         style={{
@@ -103,15 +103,15 @@ export function AccountScreen() {
                         }}
                       />
                     </View>
-                    <Text className="text-[14px] text-[#425C54]">
+                    <Text className="text-[14px] text-[#52627B]">
                       {t.xpNext(progress.xp.next)}
                     </Text>
                   </View>
                   {progress.mastery && (
-                    <View className="rounded-[20px] border border-[#D8E1D8] bg-[#FFFEF8] p-[24px] gap-[16px]">
+                    <View className="rounded-[20px] border border-[#E0E6EF] bg-[#FFFFFF] p-[24px] gap-[16px]">
                       <Text
                         accessibilityRole="header"
-                        className="text-[20px] font-bold text-[#183332]"
+                        className="text-[20px] font-bold text-[#17243D]"
                       >
                         AI-200
                       </Text>
@@ -123,20 +123,20 @@ export function AccountScreen() {
             </View>
             <View
               style={width > 800 ? { flex: 1, minWidth: 0 } : undefined}
-              className="rounded-[20px] bg-[#FFFEF8] border border-[#D8E1D8] p-[24px] gap-[28px]"
+              className="rounded-[20px] bg-[#FFFFFF] border border-[#E0E6EF] p-[24px] gap-[28px]"
             >
               <Text
                 accessibilityRole="header"
-                className="text-[22px] font-bold text-[#183332]"
+                className="text-[22px] font-bold text-[#17243D]"
               >
                 {en ? 'Settings' : 'Réglages'}
               </Text>
               <StudyGoals active={active} />
-              <View className="border-t border-[#D8E1D8] pt-[16px]">
+              <View className="border-t border-[#E0E6EF] pt-[16px]">
                 <LanguageSelector />
               </View>
               {progress.profile && (
-                <View className="border-t border-[#D8E1D8] pt-[20px] gap-[12px]">
+                <View className="border-t border-[#E0E6EF] pt-[20px] gap-[12px]">
                   <Text accessibilityRole="header" className="font-bold">
                     {en ? 'Profile color' : 'Couleur du profil'}
                   </Text>

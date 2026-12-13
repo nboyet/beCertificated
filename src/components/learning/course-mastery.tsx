@@ -28,11 +28,11 @@ export function CourseMastery({ mastery }: { mastery: Mastery }) {
           style={{
             width: `${mastery.percent ?? 0}%`,
             height: '100%',
-            backgroundColor: '#08766F',
+            backgroundColor: '#2459D3',
           }}
         />
       </View>
-      <Text className="text-[12px] text-[#657270]">{t.masteryDisclaimer}</Text>
+      <Text className="text-[12px] text-[#58677D]">{t.masteryDisclaimer}</Text>
     </View>
   );
 }

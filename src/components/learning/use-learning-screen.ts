@@ -18,6 +18,8 @@ import {
   previewLessons,
   allPreviewLessons,
   englishPreviewLessons,
+  englishClaudeLessons,
+  allEnglishLessons,
   createPreviewSource,
 } from './lesson-preview';
 
@@ -28,7 +30,9 @@ export function useLearningScreen(
   const { t, locale } = useLanguage();
   const lessons =
     courseId === claudeCourse.id
-      ? claudeCourse.lessons
+      ? locale === 'en'
+        ? englishClaudeLessons
+        : claudeCourse.lessons
       : locale === 'en'
         ? englishPreviewLessons
         : previewLessons;
@@ -195,7 +199,7 @@ export function useLearningScreen(
   const rows = downloads
     ? saved.flatMap((lesson) => {
         const preview = (
-          locale === 'en' ? englishPreviewLessons : allPreviewLessons
+          locale === 'en' ? allEnglishLessons : allPreviewLessons
         ).find((item) => item.id === lesson.id);
         return preview ? [{ ...preview, locale: lesson.locale }] : [];
       })

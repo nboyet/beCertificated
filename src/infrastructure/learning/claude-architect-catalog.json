@@ -1,7 +1,7 @@
 [
   {
     "id": "cca-delegation",
-    "title": "Répartir travail entre Claude et humains",
+    "title": "Répartir le travail entre Claude et humains",
     "objective": "A1"
   },
   {
@@ -11,12 +11,12 @@
   },
   {
     "id": "cca-patterns",
-    "title": "Choisir workflow, agent ou Skill",
+    "title": "Choisir un workflow, un agent ou une Skill",
     "objective": "A3"
   },
   {
     "id": "cca-orchestrateur",
-    "title": "Décomposer orchestrateur et sous-agents",
+    "title": "Coordonner un orchestrateur et ses sous-agents",
     "objective": "A4"
   },
   {
@@ -26,12 +26,12 @@
   },
   {
     "id": "cca-deploiement-runtime",
-    "title": "Choisir surface de déploiement et runtime",
+    "title": "Choisir un service et un environnement d’exécution",
     "objective": "A6"
   },
   {
     "id": "cca-choix-modele",
-    "title": "Sélectionner un modèle avec contraintes mesurées",
+    "title": "Sélectionner un modèle selon des contraintes mesurées",
     "objective": "B1"
   },
   {
@@ -46,7 +46,7 @@
   },
   {
     "id": "cca-budget-contexte",
-    "title": "Calculer économie de contexte et jetons",
+    "title": "Évaluer le budget de contexte et de jetons",
     "objective": "B4"
   },
   {
@@ -56,12 +56,12 @@
   },
   {
     "id": "cca-cycle-contexte",
-    "title": "Gérer effort, mémoire et longues sessions",
+    "title": "Gérer l’effort, la mémoire et les longues sessions",
     "objective": "B6"
   },
   {
     "id": "cca-outils-privileges",
-    "title": "Limiter outils et privilèges",
+    "title": "Limiter les outils et les privilèges",
     "objective": "C1"
   },
   {
@@ -76,12 +76,12 @@
   },
   {
     "id": "cca-observabilite",
-    "title": "Détecter défaillances par traces et métriques",
+    "title": "Détecter les défaillances par les traces et les métriques",
     "objective": "C4"
   },
   {
     "id": "cca-retrieval",
-    "title": "Choisir récupération et corpus",
+    "title": "Choisir une stratégie de recherche documentaire",
     "objective": "C5"
   },
   {
@@ -91,22 +91,22 @@
   },
   {
     "id": "cca-decouverte-progressive",
-    "title": "Découvrir ressources au moment utile",
+    "title": "Découvrir les ressources au moment utile",
     "objective": "C7"
   },
   {
     "id": "cca-fiabilite",
-    "title": "Rendre reprises sûres et éviter doublons",
+    "title": "Sécuriser les reprises et éviter les doublons",
     "objective": "C8"
   },
   {
     "id": "cca-couverture-evaluation",
-    "title": "Repérer lacunes de couverture",
+    "title": "Repérer les lacunes de couverture des évaluations",
     "objective": "D1"
   },
   {
     "id": "cca-evaluation-metier",
-    "title": "Dériver tests du processus métier",
+    "title": "Déduire les tests du processus métier",
     "objective": "D2"
   },
   {
@@ -116,57 +116,57 @@
   },
   {
     "id": "cca-experience",
-    "title": "Comparer configurations sans confondre variance et gain",
+    "title": "Comparer les configurations sans confondre variance et gain",
     "objective": "D4"
   },
   {
     "id": "cca-diagnostic",
-    "title": "Isoler cause racine depuis traces",
+    "title": "Isoler la cause racine à partir des traces",
     "objective": "D5"
   },
   {
     "id": "cca-cout-latence",
-    "title": "Optimiser coûts et délais sans perdre qualité",
+    "title": "Optimiser les coûts et les délais sans perdre en qualité",
     "objective": "D6"
   },
   {
     "id": "cca-migration-modele",
-    "title": "Préparer migration et dépréciation",
+    "title": "Préparer la migration et le retrait d’un modèle",
     "objective": "D7"
   },
   {
     "id": "cca-garde-fous",
-    "title": "Placer garde-fous aux bonnes frontières",
+    "title": "Placer les garde-fous aux bonnes frontières",
     "objective": "E1"
   },
   {
     "id": "cca-injection",
-    "title": "Traiter contenus externes comme données non fiables",
+    "title": "Traiter les contenus externes comme des données non fiables",
     "objective": "E2"
   },
   {
     "id": "cca-risques",
-    "title": "Classer risques et épuisement de ressources",
+    "title": "Évaluer les risques et l’épuisement des ressources",
     "objective": "E3"
   },
   {
     "id": "cca-approbation-humaine",
-    "title": "Positionner approbations sur actions engageantes",
+    "title": "Placer les approbations avant les actions engageantes",
     "objective": "E4"
   },
   {
     "id": "cca-conformite",
-    "title": "Relier obligations à contrôles vérifiables",
+    "title": "Relier les obligations à des contrôles vérifiables",
     "objective": "E5"
   },
   {
     "id": "cca-biais",
-    "title": "Identifier source du biais avant correction",
+    "title": "Identifier la source du biais avant correction",
     "objective": "E6"
   },
   {
     "id": "cca-exigences-sla",
-    "title": "Clarifier engagements intenables",
+    "title": "Clarifier les engagements intenables",
     "objective": "F1"
   },
   {
@@ -176,12 +176,12 @@
   },
   {
     "id": "cca-handoff",
-    "title": "Transmettre exploitation et runbooks complets",
+    "title": "Transmettre les procédures d’exploitation et de reprise",
     "objective": "F3"
   },
   {
     "id": "cca-distribution-workflows",
-    "title": "Distribuer workflows Claude Code avec contrôle",
+    "title": "Distribuer les workflows Claude Code avec contrôle",
     "objective": "G1"
   },
   {
@@ -191,7 +191,7 @@
   },
   {
     "id": "cca-responsabilite-code",
-    "title": "Conserver responsabilité humaine du code généré",
+    "title": "Conserver la responsabilité humaine du code généré",
     "objective": "G3"
   }
 ]

@@ -2159,9 +2159,7 @@ test.each(['fr', 'en'] as const)(
       }),
     ).toBeNull();
     expect(
-      screen.getByText(
-        locale === 'fr' ? 'Comprendre' : /An Azure assistant answers employees/,
-      ),
+      screen.getByText(saved.lesson.content.split('\n\n')[0]),
     ).toBeTruthy();
     expect(
       screen.getByText(

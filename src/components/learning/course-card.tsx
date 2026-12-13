@@ -89,7 +89,7 @@ export function CourseCard({
             onPress={() => void refresh()}
             className="min-h-[44px] justify-center"
           >
-            <Text className="text-[#315D51] text-[12px]">
+            <Text className="text-[#52627B] text-[12px]">
               {t.refreshSavedLessons}
             </Text>
           </Pressable>
@@ -167,7 +167,7 @@ export function CourseCard({
                       className="h-[8px] rounded-full bg-secondary overflow-hidden"
                     >
                       <View
-                        className="h-full bg-[#08766F]"
+                        className="h-full bg-[#2459D3]"
                         style={{
                           width: `${sectionLessons.length ? (completed / sectionLessons.length) * 100 : 0}%`,
                         }}

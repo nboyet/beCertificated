@@ -1,6 +1,5 @@
 import { useLanguage } from '@/i18n/language';
 import { Text } from '@/components/ui/text';
-import { cn } from '@/lib/utils';
 import { Pressable, View } from 'react-native';
 
 export function CourseHero({
@@ -13,62 +12,127 @@ export function CourseHero({
   title?: string;
 }) {
   const { t, locale } = useLanguage();
+  const claude = !!title;
+  const ink = claude ? '#693D2D' : '#FFFFFF';
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={
-        title ? `Voir les leçons du cours ${title}` : t.viewCourse
+        title
+          ? locale === 'fr'
+            ? `Voir les leçons du cours ${title}`
+            : `View lessons for ${title}`
+          : t.viewCourse
       }
       onPress={open}
-      className={cn(
-        'flex-row flex-wrap bg-[#153E3B] rounded-[24px] overflow-hidden mb-[36px]',
-        compact && 'mb-[20px]',
-      )}
+      style={{
+        flex: compact ? undefined : 1,
+        minWidth: 0,
+        backgroundColor: claude ? '#F5E6DA' : '#2454D1',
+        borderRadius: 22,
+        overflow: 'hidden',
+      }}
     >
       <View
-        className={cn(
-          'grow basis-[300px] p-[30px] justify-center',
-          compact && 'p-[20px]',
-        )}
+        style={{
+          padding: compact ? 18 : 26,
+          minHeight: compact ? 270 : 338,
+          justifyContent: 'space-between',
+        }}
       >
-        <Text className="text-[10px] tracking-[1.8px] text-[#B4D9CD] font-bold">
-          {title ? 'VOTRE PARCOURS CLAUDE' : t.courseJourneyBadge}
-        </Text>
-        <Text className="text-[#FFFCEB] text-[36px] leading-[41px] font-bold tracking-[-1.1px] mt-[20px]">
-          {title ?? 'AI-200 · Azure'}
-        </Text>
-        <View className="flex-row flex-wrap gap-[8px] mt-[25px]">
-          <Text className="text-[9px] tracking-[1px] text-[#DDEDD9] border-[1px] border-[#5F8272] rounded-[6px] p-[8px]">
-            {locale === 'fr' ? t.french : t.english}
+        <View className="flex-row justify-between items-center">
+          <Text
+            style={{ color: ink }}
+            className="text-[11px] tracking-[1.8px] font-bold"
+          >
+            {claude ? 'ANTHROPIC' : 'MICROSOFT AZURE'}
+          </Text>
+          <Text style={{ color: ink }} className="text-[11px] font-semibold">
+            {locale.toUpperCase()}
           </Text>
         </View>
-      </View>
-      <View
-        className={cn(
-          'h-[270px] w-[310px] max-w-[100%] self-center justify-center items-center',
-          compact && 'h-[170px] my-[-35px]',
-        )}
-        style={
-          compact
-            ? { transform: [{ scale: 0.65 }, { translateY: -14 }] }
-            : undefined
-        }
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      >
-        <View className="w-[225px] h-[225px] rounded-[113px] border-[1px] border-[#5B7D6E] absolute" />
-        <View className="w-[165px] h-[165px] rounded-[83px] border-[1px] border-[#5B7D6E] absolute" />
         <View
-          className="w-[100px] h-[110px] bg-[#C7E7A0] rounded-[16px] absolute top-[49px] left-[81px]"
-          style={{ transform: [{ rotate: '23deg' }] }}
-        />
-        <View
-          className="w-[105px] h-[112px] bg-[#F2A56D] rounded-[16px] justify-center items-center left-[26px] top-[15px]"
-          style={{ transform: [{ rotate: '-12deg' }] }}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          className="items-center justify-center"
+          style={{ height: compact ? 64 : 112 }}
         >
-          <Text className="text-[65px] font-light text-[#173F3B]">↗</Text>
+          {claude ? (
+            <View
+              className="w-[180px] h-[112px] items-center justify-center"
+              style={{ transform: [{ scale: compact ? 0.55 : 0.9 }] }}
+            >
+              {Array.from({ length: 12 }, (_, index) => (
+                <View
+                  key={index}
+                  style={{
+                    position: 'absolute',
+                    width: 7,
+                    height: 110,
+                    backgroundColor: '#B76F4F',
+                    borderRadius: 2,
+                    transform: [{ rotate: `${index * 15}deg` }],
+                  }}
+                />
+              ))}
+              <View className="absolute w-[34px] h-[34px] rounded-full bg-[#F5E6DA]" />
+            </View>
+          ) : (
+            <View
+              className="w-[180px] h-[110px] items-center justify-center"
+              style={{ transform: [{ scale: compact ? 0.55 : 0.9 }] }}
+            >
+              <View
+                className="absolute w-[124px] h-[64px] rounded-[15px] bg-[#82B9FF]"
+                style={{
+                  transform: [{ rotate: '-22deg' }, { translateY: 15 }],
+                }}
+              />
+              <View
+                className="absolute w-[124px] h-[64px] rounded-[15px] bg-[#BEDCFF]"
+                style={{ transform: [{ rotate: '-22deg' }] }}
+              />
+              <View
+                className="w-[120px] h-[58px] rounded-[29px] bg-white"
+                style={{ transform: [{ translateY: -13 }] }}
+              />
+              <View className="absolute w-[58px] h-[58px] rounded-full bg-white top-[0px] left-[57px]" />
+            </View>
+          )}
         </View>
-        <View className="absolute w-[19px] h-[19px] rounded-[10px] bg-[#D3EFAC] top-[55px] right-[41px]" />
+        <View>
+          <Text
+            style={{ color: ink }}
+            className="text-[29px] leading-[35px] font-bold tracking-[-0.8px]"
+          >
+            {claude ? 'Claude Certified' : 'AI-200 · Azure'}
+          </Text>
+          <Text
+            style={{ color: ink }}
+            className="text-[15px] leading-[22px] mt-[4px]"
+          >
+            {claude
+              ? 'Architect – Professional'
+              : locale === 'fr'
+                ? 'Développement de solutions IA'
+                : 'AI solution development'}
+          </Text>
+        </View>
+        <View
+          className="flex-row items-center justify-between border-t"
+          style={{
+            marginTop: compact ? 10 : 20,
+            paddingTop: compact ? 10 : 15,
+            borderColor: claude ? '#D8BCAC' : '#6384DF',
+          }}
+        >
+          <Text style={{ color: ink }} className="font-semibold text-[13px]">
+            {locale === 'fr' ? 'Explorer le cours' : 'Explore course'}
+          </Text>
+          <Text style={{ color: ink }} className="text-[22px]">
+            ↗
+          </Text>
+        </View>
       </View>
     </Pressable>
   );

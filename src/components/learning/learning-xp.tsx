@@ -6,7 +6,7 @@ export function LearningXp({ xp }: { xp: Xp }) {
   return (
     <View accessibilityLiveRegion="polite" className="gap-[4px]">
       {xp.gain > 0 && (
-        <Text className="text-[#08766F] font-bold">+{xp.gain} XP</Text>
+        <Text className="text-[#2459D3] font-bold">+{xp.gain} XP</Text>
       )}
     </View>
   );

@@ -125,7 +125,7 @@ export function StudyGoals({ active = true }: { active?: boolean }) {
   }
   return (
     <View className="gap-[12px]">
-      <Text accessibilityRole="header" className="font-bold text-[#183332]">
+      <Text accessibilityRole="header" className="font-bold text-[#17243D]">
         {en ? 'Daily study goal' : 'Objectif quotidien'}
       </Text>
       <Text>
@@ -169,7 +169,7 @@ export function StudyGoals({ active = true }: { active?: boolean }) {
           {study.reached ? ' · +20 XP ✓' : ''}
         </Text>
       )}
-      <View className="border-t border-[#D8E1D8] pt-[20px] gap-[12px]">
+      <View className="border-t border-[#E0E6EF] pt-[20px] gap-[12px]">
         <Text accessibilityRole="header" className="font-bold">
           {en ? 'Reminders' : 'Rappels'}
         </Text>
@@ -196,7 +196,7 @@ export function StudyGoals({ active = true }: { active?: boolean }) {
               borderColor: '#BCCDC3',
               borderRadius: 8,
               padding: 12,
-              color: '#183332',
+              color: '#17243D',
             }}
           />
           <Pressable
