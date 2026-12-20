@@ -3,8 +3,8 @@
     {
       "id": "cca-delegation",
       "locale": "fr",
-      "content": "## Cas concret\n\nUn assureur confie à Claude le classement des justificatifs et la rédaction d’un avis. Un rapport médical manque au dossier ; le système ne doit pas transformer cette absence en refus de couverture.\n\n## Décision d’architecture\n\nAutomatisez le classement et la préparation de l’avis. Faites approuver tout refus engageant par le responsable du dossier et enregistrez une attente reprenable lorsqu’une pièce manque.\n\n## Explication\n\nLe refus engage les droits contractuels ; une mise en forme ou une lecture ne présente pas le même effet irréversible. Une pièce absente ne prouve pas une inéligibilité. Un état en attente permet de reprendre après réception sans inventer de preuve. Le responsable du processus définit les preuves requises, les approbations et les recours. La génération d’un avis ne transfère pas cette responsabilité au fournisseur du modèle.\n\n## Mise en pratique\n\nLe rapport manquant arrive le lendemain. Décrivez la reprise du dossier, la preuve à conserver et la validation requise avant de notifier un refus.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nUn assureur confie à Claude le classement des justificatifs et la rédaction d’un avis. Un rapport médical manque au dossier ; le système ne doit pas transformer cette absence en refus de couverture.\n\n## Décision d’architecture\n\nAutomatisez le classement et la préparation de l’avis. Faites approuver tout refus engageant par le responsable du dossier et laissez le dossier en attente lorsqu’une pièce manque.\n\n## Explication\n\nLe rapport manquant laisse une question ouverte, pas un motif de refus. Laissez le dossier en attente ; à son arrivée, reprenez l’examen sans recommencer les étapes terminées. Le responsable du dossier reste comptable de la décision et doit approuver le refus avant son envoi. Claude peut préparer cet avis, pas décider seul des droits de l’assuré.\n\n## Mise en pratique\n\nLe rapport manquant arrive le lendemain. Décrivez la reprise du dossier, la preuve à conserver et la validation requise avant de notifier un refus.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -79,8 +79,8 @@
     {
       "id": "cca-architecture",
       "locale": "fr",
-      "content": "## Cas concret\n\nUn assistant répond lentement alors que les appels au modèle sont rapides. Les traces montrent une attente dans le groupe de connexions partagé du moteur de recherche.\n\n## Décision d’architecture\n\nMesurez séparément l’attente, la recherche et la génération. Corrigez la capacité ou la gestion de la file de recherche avant de changer de modèle. Faites appliquer les droits du locataire par le service qui lit les documents.\n\n## Explication\n\nLe service empêche les données non autorisées d’entrer dans le contexte du modèle. Filtrer uniquement la réponse intervient après leur exposition et ne protège donc pas cette frontière. L’attente précède la génération : augmenter la capacité du modèle ne libère aucune connexion de recherche. Il faut examiner la capacité du moteur, sa charge et sa file d’attente. Les durées corrélées distinguent la file d’attente, la recherche et la génération pour une même requête. Une moyenne globale ne permet pas de localiser la cause.\n\n## Mise en pratique\n\nPour une requête de trois secondes dont la recherche attend 2,5 secondes, proposez une première mesure corrective et une trace permettant d’en vérifier l’effet.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nUn assistant répond lentement alors que les appels au modèle sont rapides. Les traces montrent une attente dans le groupe de connexions partagé du moteur de recherche.\n\n## Décision d’architecture\n\nMesurez séparément l’attente, la recherche et la génération. Corrigez la capacité ou la gestion de la file de recherche avant de changer de modèle. Faites appliquer les droits du locataire par le service qui lit les documents.\n\n## Explication\n\nChanger de modèle ne libérera pas les connexions occupées par la recherche. Suivez une même requête pour distinguer son temps en file, sa recherche et sa génération, puis examinez la capacité du moteur. Profitez de cette séparation pour vérifier où les droits sont appliqués : les documents d’un autre locataire doivent être refusés avant leur entrée dans le contexte.\n\n## Mise en pratique\n\nPour une requête de trois secondes dont la recherche attend 2,5 secondes, proposez une première mesure corrective et une trace permettant d’en vérifier l’effet.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -155,8 +155,8 @@
     {
       "id": "cca-patterns",
       "locale": "fr",
-      "content": "## Cas concret\n\nLe traitement des factures suit toujours trois étapes : extraire les champs, vérifier les montants, puis enregistrer le résultat. Une enquête sur une anomalie exige en revanche de choisir les recherches suivantes selon les preuves obtenues.\n\n## Décision d’architecture\n\nGardez un workflow explicite pour les factures. Réservez une boucle agentique bornée aux enquêtes dont les décisions variables apportent un gain mesuré. Une Skill fournit des instructions réutilisables, sans accorder de permissions.\n\n## Explication\n\nLes étapes sont connues : un workflow explicite facilite le contrôle et la reprise. Une planification autonome ajoute ici de la variabilité sans résoudre une incertitude sur le parcours. Une Skill fournit des instructions et des ressources réutilisables, sans accorder de droits. Il faut examiner ses dépendances et la limiter au périmètre autorisé. L’autonomie se justifie lorsque des décisions variables apportent un gain mesuré. Elle doit conserver des limites de tours et de coût ; le nombre d’étapes ne suffit pas à la justifier.\n\n## Mise en pratique\n\nDessinez les trois étapes de la facture et le traitement d’un total incohérent. Expliquez pourquoi ce cas n’exige pas un agent autonome.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nLe traitement des factures suit toujours trois étapes : extraire les champs, vérifier les montants, puis enregistrer le résultat. Une enquête sur une anomalie exige en revanche de choisir les recherches suivantes selon les preuves obtenues.\n\n## Décision d’architecture\n\nGardez un workflow explicite pour les factures. Réservez une boucle agentique bornée aux enquêtes dont les décisions variables apportent un gain mesuré. Une Skill fournit des instructions réutilisables, sans accorder de permissions.\n\n## Explication\n\nPour les factures, vous connaissez déjà l’ordre des opérations et les conditions de reprise : inscrivez-les dans le workflow. L’enquête laisse davantage de choix à l’agent ; vérifiez que cette liberté améliore les résultats et fixez ses limites de tours et de coût. Une Skill peut lui transmettre une méthode de travail, mais ses instructions ne lui donnent aucun droit supplémentaire.\n\n## Mise en pratique\n\nDessinez les trois étapes de la facture et le traitement d’un total incohérent. Expliquez pourquoi ce cas n’exige pas un agent autonome.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -191,7 +191,7 @@
             "options": [
               {
                 "id": "a",
-                "label": "Une orchestration autonome à chaque exécution"
+                "label": "Une orchestration qui choisit seule les étapes et leur ordre à chaque exécution"
               },
               {
                 "id": "b",
@@ -231,8 +231,8 @@
     {
       "id": "cca-orchestrateur",
       "locale": "fr",
-      "content": "## Cas concret\n\nUn assistant compare trois offres commerciales dans des branches indépendantes. Deux analyses fournissent leurs sources ; la troisième dépasse son délai.\n\n## Décision d’architecture\n\nExécutez en parallèle les lectures indépendantes. Conservez les résultats obtenus, indiquez la branche incomplète et ne relancez que celle-ci. L’orchestrateur garde la responsabilité de la synthèse et de l’arrêt.\n\n## Explication\n\nDes lectures indépendantes évitent les conflits d’écriture. Un paiement qui dépend d’une approbation ne peut pas être exécuté en parallèle avec celle-ci, puisque cette condition doit être satisfaite avant le débit. Un délai dépassé ne constitue aucun avis favorable. Le statut partiel permet de reprendre la seule branche en échec. L’orchestrateur connaît le contrat global ; il rapproche les preuves, signale les omissions et décide si le résultat suffit.\n\n## Mise en pratique\n\nRédigez une synthèse provisoire qui exploite les deux offres sans présenter la troisième comme favorable. Indiquez la condition de reprise de la branche manquante.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nUn assistant compare trois offres commerciales dans des branches indépendantes. Deux analyses fournissent leurs sources ; la troisième dépasse son délai.\n\n## Décision d’architecture\n\nExécutez en parallèle les lectures indépendantes. Conservez les résultats obtenus, indiquez la branche incomplète et ne relancez que celle-ci. L’orchestrateur garde la responsabilité de la synthèse et de l’arrêt.\n\n## Explication\n\nVous avez deux analyses utilisables et une troisième inconnue. Présentez cette limite ; un délai dépassé ne signifie pas que l’offre est favorable. Relancer uniquement la branche manquante conserve le travail acquis. Les trois lectures peuvent avancer ensemble, contrairement à un paiement qui attend une approbation. La synthèse finale reste à la charge de l’orchestrateur, qui rapproche les sources et les désaccords.\n\n## Mise en pratique\n\nRédigez une synthèse provisoire qui exploite les deux offres sans présenter la troisième comme favorable. Indiquez la condition de reprise de la branche manquante.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -307,8 +307,8 @@
     {
       "id": "cca-valeur",
       "locale": "fr",
-      "content": "## Cas concret\n\nUne solution rapide exige une correction humaine pour 20 % des dossiers. Une seconde, légèrement plus lente mais conforme au délai contractuel, n’en exige que pour 2 % des dossiers.\n\n## Décision d’architecture\n\nComparez le coût total par dossier correctement traité, en incluant les appels, l’exploitation et les corrections humaines. Écartez d’abord les options qui ne respectent pas une exigence obligatoire.\n\n## Explication\n\nLe coût des corrections humaines peut dépasser l’économie réalisée sur les jetons. Le coût total par dossier correctement traité relie la dépense au résultat réellement exploitable. Un plafond obligatoire conditionne l’admissibilité ; une bonne moyenne ou un prix faible ne compense pas sa violation. Les percentiles révèlent les requêtes lentes que masque la moyenne. Ils ne garantissent pas le délai de chaque requête et ne remplacent pas une mesure distincte de la qualité.\n\n## Mise en pratique\n\nAvec 1 000 dossiers et un coût de correction de 5 €, calculez le coût humain des deux solutions avant de comparer leurs dépenses de modèle.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nUne solution rapide exige une correction humaine pour 20 % des dossiers. Une seconde, légèrement plus lente mais conforme au délai contractuel, n’en exige que pour 2 % des dossiers.\n\n## Décision d’architecture\n\nComparez le coût total par dossier correctement traité, en incluant les appels, l’exploitation et les corrections humaines. Écartez d’abord les options qui ne respectent pas une exigence obligatoire.\n\n## Explication\n\nComptez le temps passé à corriger les dossiers, pas seulement les jetons facturés. La solution à 2 % de corrections peut coûter moins cher au total, tant qu’elle respecte le délai obligatoire. Regardez aussi les requêtes lentes à travers les percentiles : une moyenne acceptable peut masquer une mauvaise expérience pour une partie des utilisateurs, sans rien dire de l’exactitude des réponses.\n\n## Mise en pratique\n\nAvec 1 000 dossiers et un coût de correction de 5 €, calculez le coût humain des deux solutions avant de comparer leurs dépenses de modèle.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -327,7 +327,7 @@
               },
               {
                 "id": "b",
-                "label": "Le prix des jetons uniquement"
+                "label": "Le prix des jetons par dossier, en excluant les corrections humaines et l’exploitation"
               },
               {
                 "id": "c",
@@ -371,7 +371,7 @@
               },
               {
                 "id": "c",
-                "label": "Déduire un maximum garanti à partir du seul p95"
+                "label": "Transformer le p95 observé en délai maximal garanti pour toutes les requêtes futures"
               }
             ],
             "correctOptionId": "a",
@@ -383,12 +383,18 @@
     {
       "id": "cca-deploiement-runtime",
       "locale": "fr",
-      "content": "## Cas concret\n\nUne application doit traiter les données dans une infrastructure cloud autorisée. Un fournisseur annonce une absence de conservation, sans préciser le lieu de traitement.\n\n## Décision d’architecture\n\nVérifiez séparément la région de traitement, la rétention, le modèle et les fonctions disponibles. Distinguez le service d’accès au modèle de l’environnement qui exécute l’agent. Attribuez explicitement la gestion des sessions, de l’isolation et des reprises.\n\n## Explication\n\nLa durée de conservation ne démontre pas le lieu de traitement. Il faut vérifier séparément la région utilisée et le trajet des données dans les services concernés. Installer un SDK ne fournit pas son exploitation. Il reste à attribuer la responsabilité de l’hébergement, de la reprise, de l’isolation et des mises à jour. Une clé valide ou un nom commun ne prouve pas la disponibilité du modèle et des fonctions dans la région requise.\n\n## Mise en pratique\n\nPréparez une grille séparant lieu de traitement, durée de conservation et responsabilités d’exploitation. Signalez les preuves manquantes avant de choisir un hébergement.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
-      "verifiedOn": "2026-12-06",
+      "content": "## Cas concret\n\nUne application doit traiter les données dans une infrastructure cloud autorisée. Un fournisseur annonce une absence de conservation, sans préciser le lieu de traitement.\n\n## Décision d’architecture\n\nVérifiez séparément la région de traitement, la rétention, le modèle et les fonctions disponibles. Distinguez le service d’accès au modèle de l’environnement qui exécute l’agent. Attribuez explicitement la gestion des sessions, de l’isolation et des reprises.\n\n## Explication\n\nPour ce dossier, comparez les chemins suivants : l’API Claude directe, Claude via Amazon Bedrock, Claude via Vertex AI et Claude via Microsoft Foundry. Le choix du fournisseur cloud ne suffit pas : relevez pour chacun la région de traitement, le modèle exact, les fonctions requises et les conditions de rétention. Une promesse de non-conservation ne prouve pas une résidence géographique.\n\nL’Agent SDK fournit une boucle d’agent et des outils ; si votre équipe l’héberge dans un conteneur, elle doit gérer les sessions, les secrets, l’isolation, les reprises et les mises à jour. Un runtime géré déplace certaines de ces responsabilités vers le service, selon son contrat ; il ne rend pas les contraintes de région ou d’accès facultatives. Si Bedrock satisfait la région mais pas une fonction indispensable, ne concluez pas « compatible » : consignez cette limite et examinez un autre chemin autorisé.\n\nAvec une boucle construite sur Messages API, votre application gère les appels d’outils, les reprises et l’état. Claude Code en mode headless (`claude -p`) fournit une boucle et ses outils pour des scripts ; le runner reste à votre charge. L’Agent SDK permet de programmer cette boucle dans votre application. Claude Managed Agents propose un runtime géré : vérifiez quelles responsabilités et fonctions son contrat couvre réellement.\n\n## Mise en pratique\n\nPréparez une grille séparant lieu de traitement, durée de conservation et responsabilités d’exploitation. Signalez les preuves manquantes avant de choisir un hébergement.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
+      "verifiedOn": "2026-12-20",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
-        "https://www.anthropic.com/research/building-effective-agents"
+        "https://www.anthropic.com/research/building-effective-agents",
+        "https://code.claude.com/docs/en/agent-sdk/overview",
+        "https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock",
+        "https://platform.claude.com/docs/en/build-with-claude/claude-on-vertex-ai",
+        "https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry",
+        "https://platform.claude.com/docs/en/managed-agents/overview",
+        "https://code.claude.com/docs/en/headless"
       ],
       "quiz": {
         "revision": "1",
@@ -407,7 +413,7 @@
               },
               {
                 "id": "c",
-                "label": "Oui, dans tous les cas"
+                "label": "Oui : l’absence de stockage implique que les données ne sont traitées dans aucune autre région"
               }
             ],
             "correctOptionId": "a",
@@ -439,7 +445,7 @@
             "options": [
               {
                 "id": "a",
-                "label": "Uniquement le tarif d’un modèle portant le même nom"
+                "label": "Le prix et le nom du modèle ; des noms identiques suffisent à garantir les mêmes fonctions partout"
               },
               {
                 "id": "b",
@@ -459,8 +465,8 @@
     {
       "id": "cca-choix-modele",
       "locale": "fr",
-      "content": "## Cas concret\n\nUn classificateur doit atteindre 97 % de précision en moins d’une seconde. Un modèle économique atteint 93 % ; un autre dépasse le délai malgré une meilleure précision.\n\n## Décision d’architecture\n\nComparez les configurations exactes sur les mêmes dossiers représentatifs, y compris les langues utilisées et les erreurs rares. Si aucune ne respecte toutes les contraintes, revoyez le contexte, la décomposition ou les exigences avec un accord explicite.\n\n## Explication\n\nLa qualité et le délai sont tous deux obligatoires. Choisir uniquement le candidat le moins cher ou le plus précis ignore une condition d’acceptation. L’identifiant exact du modèle et sa configuration permettent de comparer les comportements et d’attribuer les changements observés. Ils ne suppriment ni le risque de retrait du modèle ni le besoin de tests de régression. Si aucun candidat ne satisfait le contrat, il faut modifier la conception ou obtenir un accord sur les exigences. Masquer les cas difficiles ne rend pas la solution conforme.\n\n## Mise en pratique\n\nConstruisez une grille d’admissibilité pour les deux candidats. Proposez une modification d’architecture à évaluer, sans déclarer conforme une solution qui manque un seuil.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nUn classificateur doit atteindre 97 % de précision en moins d’une seconde. Un modèle économique atteint 93 % ; un autre dépasse le délai malgré une meilleure précision.\n\n## Décision d’architecture\n\nComparez les configurations exactes sur les mêmes dossiers représentatifs, y compris les langues utilisées et les erreurs rares. Si aucune ne respecte toutes les contraintes, revoyez le contexte, la décomposition ou les exigences avec un accord explicite.\n\n## Explication\n\nAucun des deux candidats ne satisfait encore le besoin : l’un manque de précision, l’autre est trop lent. Comparez les mêmes dossiers avec les identifiants et réglages exacts des modèles. Si aucun essai ne convient, changez la conception ou discutez les exigences ; retirer les dossiers difficiles du bilan masquerait le problème. Gardez ces cas pour les futures régressions et surveillez le retrait des versions.\n\n## Mise en pratique\n\nConstruisez une grille d’admissibilité pour les deux candidats. Proposez une modification d’architecture à évaluer, sans déclarer conforme une solution qui manque un seuil.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -475,7 +481,7 @@
             "options": [
               {
                 "id": "a",
-                "label": "Toujours le candidat le moins cher"
+                "label": "Le moins cher, en compensant les erreurs de précision par les économies de jetons"
               },
               {
                 "id": "b",
@@ -499,7 +505,7 @@
               },
               {
                 "id": "b",
-                "label": "Empêcher tout retrait futur du modèle"
+                "label": "Garantir la disponibilité permanente de cette version, même après son retrait annoncé"
               },
               {
                 "id": "c",
@@ -535,8 +541,8 @@
     {
       "id": "cca-prompt-systeme",
       "locale": "fr",
-      "content": "## Cas concret\n\nUn assistant invente une règle de remboursement absente des documents. Sa consigne système lui demande seulement de rendre service.\n\n## Décision d’architecture\n\nPrécisez les preuves autorisées et la réponse attendue lorsqu’elles manquent. Séparez les documents des instructions. Rejouez les réponses inventées et les demandes réellement documentées pour éviter de remplacer l’invention par un refus systématique.\n\n## Explication\n\nLe repli doit traiter l’absence de preuve sans inventer de règle ni bloquer les questions réellement documentées. Rejouer les cas légitimes évite qu’une correction du prompt transforme le défaut en refus excessif. Les consignes ne constituent pas une frontière d’accès ; le service doit refuser les lectures interdites même si le modèle les propose.\n\n## Mise en pratique\n\nRédigez deux exemples de référence : une demande appuyée par une règle présente et une demande sans preuve. Définissez le résultat attendu pour chacune.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nUn assistant invente une règle de remboursement absente des documents. Sa consigne système lui demande seulement de rendre service.\n\n## Décision d’architecture\n\nPrécisez les preuves autorisées et la réponse attendue lorsqu’elles manquent. Séparez les documents des instructions. Rejouez les réponses inventées et les demandes réellement documentées pour éviter de remplacer l’invention par un refus systématique.\n\n## Explication\n\nÉcrivez ce que l’assistant doit faire lorsqu’aucun document ne répond : signaler la limite et appliquer le repli prévu. Vérifiez aussi qu’il répond toujours aux demandes documentées ; un refus général corrigerait les inventions au prix de toute utilité. Les droits de lecture restent contrôlés par le service documentaire, même si le prompt ou une source demande autre chose.\n\n## Mise en pratique\n\nRédigez deux exemples de référence : une demande appuyée par une règle présente et une demande sans preuve. Définissez le résultat attendu pour chacune.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -559,7 +565,7 @@
               },
               {
                 "id": "c",
-                "label": "L’obligation de répondre à toutes les questions"
+                "label": "L’obligation de donner une réponse complète, en déduisant les règles absentes des documents fournis"
               }
             ],
             "correctOptionId": "a",
@@ -611,8 +617,8 @@
     {
       "id": "cca-techniques-prompt",
       "locale": "fr",
-      "content": "## Cas concret\n\nUn extracteur de factures ajoute des commentaires autour du JSON et produit parfois un total plausible mais faux. L’équipe envisage une sortie structurée et davantage de raisonnement.\n\n## Décision d’architecture\n\nUtilisez un schéma de sortie compatible pour la forme et des contrôles métier déterministes pour les montants et les références. Ajoutez des exemples contrastés si la difficulté concerne une classification. Mesurez le gain avant d’augmenter l’effort de raisonnement.\n\n## Explication\n\nUn schéma vérifie la forme ; un montant bien formé peut rester faux. Les contrôles numériques et de référence restent indispensables. Des exemples contrastés clarifient une frontière entre catégories ; leur rôle n’est ni d’allonger la réponse ni d’accorder des droits. L’effort se juge sur le résultat observable et sur les jetons et le délai supplémentaires. La longueur de la réponse et la divulgation d’une trace interne ne démontrent pas un gain de qualité.\n\n## Mise en pratique\n\nProposez un JSON conforme au schéma mais contenant un total faux. Ajoutez la vérification qui doit le rejeter et expliquez pourquoi le schéma seul ne suffit pas.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nUn extracteur de factures ajoute des commentaires autour du JSON et produit parfois un total plausible mais faux. L’équipe envisage une sortie structurée et davantage de raisonnement.\n\n## Décision d’architecture\n\nUtilisez un schéma de sortie compatible pour la forme et des contrôles métier déterministes pour les montants et les références. Ajoutez des exemples contrastés si la difficulté concerne une classification. Mesurez le gain avant d’augmenter l’effort de raisonnement.\n\n## Explication\n\nLe JSON peut respecter le schéma et contenir un total faux. Vérifiez donc le calcul et la facture concernée en plus du format. Si deux catégories sont souvent confondues, montrez un exemple de chacune et expliquez leur différence. N’augmentez l’effort de raisonnement qu’après avoir mesuré son effet sur les erreurs, le coût et le délai : une réponse plus longue ne prouve rien à elle seule.\n\n## Mise en pratique\n\nProposez un JSON conforme au schéma mais contenant un total faux. Ajoutez la vérification qui doit le rejeter et expliquez pourquoi le schéma seul ne suffit pas.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -676,7 +682,7 @@
               },
               {
                 "id": "c",
-                "label": "Uniquement la précision, sans tenir compte du délai ni du coût"
+                "label": "Le seul gain de précision, en considérant que tout gain justifie les jetons et le délai supplémentaires"
               }
             ],
             "correctOptionId": "b",
@@ -688,8 +694,8 @@
     {
       "id": "cca-budget-contexte",
       "locale": "fr",
-      "content": "## Cas concret\n\nUne application envoie un manuel stable de 20 000 jetons avec chacune de ses cent requêtes. Le volume atteint deux millions de jetons d’entrée avant de tenir compte du cache.\n\n## Décision d’architecture\n\nInventoriez les segments du contexte et leur utilité. Supprimez les doublons et limitez les journaux et les résultats d’outils sans retirer les preuves nécessaires. Comparez les coûts des entrées ordinaires, des écritures et des lectures en cache selon les tarifs du service et l’expiration.\n\n## Explication\n\nLe gain dépend des écritures et des réutilisations avant expiration, aux tarifs du service utilisé. La taille du prompt seule ne permet pas de savoir si les lectures évitent suffisamment de coût pour compenser les écritures. Supprimer la clause décisive retire la preuve nécessaire à la réponse. Retirer des doublons ou des journaux sans rapport avec la question peut réduire le contexte tout en conservant cette preuve. Sans réutilisation avant expiration, les écritures peuvent absorber le gain. Le cache ne garantit ni vérité ni mémoire durable.\n\n## Mise en pratique\n\nEstimez le coût sans cache, puis listez les données nécessaires pour estimer le coût avec cache. Identifiez une suppression sûre et une suppression qui détruirait une preuve.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nUne application envoie un manuel stable de 20 000 jetons avec chacune de ses cent requêtes. Le volume atteint deux millions de jetons d’entrée avant de tenir compte du cache.\n\n## Décision d’architecture\n\nInventoriez les segments du contexte et leur utilité. Supprimez les doublons et limitez les journaux et les résultats d’outils sans retirer les preuves nécessaires. Comparez les coûts des entrées ordinaires, des écritures et des lectures en cache selon les tarifs du service et l’expiration.\n\n## Explication\n\nLes deux millions de jetons donnent un volume, pas une économie garantie. Comparez ce que coûtent les écritures et les lectures en cache avant expiration, aux tarifs du service utilisé. Un manuel rarement relu peut ne pas rentabiliser ses écritures. Pour alléger le contexte, commencez par les doublons et journaux inutiles ; gardez la clause dont dépend la réponse.\n\n## Mise en pratique\n\nEstimez le coût sans cache, puis listez les données nécessaires pour estimer le coût avec cache. Identifiez une suppression sûre et une suppression qui détruirait une preuve.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -713,7 +719,7 @@
               },
               {
                 "id": "c",
-                "label": "Uniquement la taille du prompt"
+                "label": "La taille totale du prompt multipliée par le nombre d’appels, en supposant chaque lecture mise en cache"
               }
             ],
             "correctOptionId": "a",
@@ -765,13 +771,14 @@
     {
       "id": "cca-cache-skills",
       "locale": "fr",
-      "content": "## Cas concret\n\nUn numéro de dossier variable précède un manuel identique à chaque appel. Les diagnostics révèlent peu de réutilisation du préfixe malgré ce contenu commun.\n\n## Décision d’architecture\n\nPlacez le contenu stable avant les données variables lorsque le service le permet. Choisissez les limites du cache selon les changements réels et vérifiez les seuils et la durée applicables. Versionnez les ressources et mesurez les lectures effectives en cache.\n\n## Explication\n\nUne valeur variable placée tôt peut empêcher la réutilisation du préfixe suivant ; la placer après le contenu stable préserve cette possibilité. Un cache peut expirer. Les décisions, les approbations et les actions confirmées exigent un stockage dont les règles de conservation et de reprise sont explicites. Les jetons lus en cache établissent une réutilisation effective. Un texte apparemment identique ne garantit pas cette lecture : les seuils, les limites du préfixe et l’expiration peuvent l’empêcher.\n\n## Mise en pratique\n\nRéorganisez le manuel et le numéro de dossier sans changer leur sens. Définissez la mesure qui confirmerait une meilleure réutilisation du préfixe.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
-      "verifiedOn": "2026-12-06",
+      "content": "## Cas concret\n\nUn numéro de dossier variable précède un manuel identique à chaque appel. Les diagnostics révèlent peu de réutilisation du préfixe malgré ce contenu commun.\n\n## Décision d’architecture\n\nPlacez le contenu stable avant les données variables lorsque le service le permet. Choisissez les limites du cache selon les changements réels et vérifiez les seuils et la durée applicables. Versionnez les ressources et mesurez les lectures effectives en cache.\n\n## Explication\n\nLe manuel commun et le numéro de dossier ne jouent pas le même rôle. Placez les instructions stables avant les données variables pour favoriser la réutilisation du préfixe. Vérifiez ensuite cache_read_input_tokens : un texte semblable ne garantit pas une lecture en cache, notamment après expiration.\n\nUne Skill regroupe une procédure dans SKILL.md et, au besoin, des scripts ou ressources chargés progressivement. Elle indique comment appliquer le manuel ; le cache évite de retraiter un préfixe admissible. Installer une Skill ne crée donc pas automatiquement un cache, et obtenir un cache hit ne garantit pas que la bonne procédure a été suivie. Versionnez la procédure et testez son résultat ; mesurez séparément les lectures et le coût du cache. Aucun des deux ne remplace le stockage durable des décisions et des approbations du dossier.\n\nExemple de limite : placez `\"cache_control\": {\"type\": \"ephemeral\"}` sur le bloc contenant le manuel stable, puis envoyez le numéro de dossier dans un bloc suivant. La limite couvre le préfixe jusqu’au manuel ; le numéro variable reste après elle. Vérifiez les seuils et la durée du cache du service avant de compter sur cette réutilisation.\n\n## Mise en pratique\n\nRéorganisez le manuel et le numéro de dossier sans changer leur sens. Définissez la mesure qui confirmerait une meilleure réutilisation du préfixe.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
+      "verifiedOn": "2026-12-20",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
         "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
-        "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+        "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+        "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview"
       ],
       "quiz": {
         "revision": "1",
@@ -782,7 +789,7 @@
             "options": [
               {
                 "id": "a",
-                "label": "Avant toutes les définitions d’outils"
+                "label": "Avant le manuel stable, afin que le cache identifie chaque dossier dès le début du préfixe"
               },
               {
                 "id": "b",
@@ -842,12 +849,16 @@
     {
       "id": "cca-cycle-contexte",
       "locale": "fr",
-      "content": "## Cas concret\n\nUn agent de maintenance travaille plusieurs heures. Après une compaction du contexte, son résumé omet qu’un redémarrage a déjà été exécuté.\n\n## Décision d’architecture\n\nConservez les contraintes, les décisions, les actions confirmées et les références des preuves. Gardez les longs journaux accessibles par référence. Traitez les résumés comme faillibles et vérifiez la reprise à partir de l’état enregistré, dans le périmètre du locataire.\n\n## Explication\n\nLes actions confirmées évitent les doublons et les contraintes guident la suite ; les longs journaux peuvent rester accessibles par référence. Un résumé peut confondre une intention avec une exécution. Il faut vérifier l’état enregistré par le service concerné et les preuves de l’action pour savoir ce qui a réellement eu lieu. Une compaction réussie permet de reprendre le travail en respectant les contraintes et sans répéter les actions confirmées. La réduction du nombre de mots ne suffit pas à démontrer cette continuité.\n\n## Mise en pratique\n\nRédigez un état de reprise qui distingue redémarrage prévu et redémarrage confirmé. Décrivez la vérification empêchant une seconde exécution après compaction.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
-      "verifiedOn": "2026-12-06",
+      "content": "## Cas concret\n\nUn agent de maintenance travaille plusieurs heures. Après une compaction du contexte, son résumé omet qu’un redémarrage a déjà été exécuté.\n\n## Décision d’architecture\n\nConservez les contraintes, les décisions, les actions confirmées et les références des preuves. Gardez les longs journaux accessibles par référence. Traitez les résumés comme faillibles et vérifiez la reprise à partir de l’état enregistré, dans le périmètre du locataire.\n\n## Explication\n\nAprès plusieurs heures, l’agent doit savoir si le redémarrage a eu lieu. Augmenter le réglage `effort` peut aider une décision difficile, avec un coût et un délai à mesurer ; cela ne recrée pas une preuve retirée du contexte.\n\nDistinguez quatre leviers. L’édition du contexte retire sélectivement des éléments devenus inutiles, par exemple d’anciens résultats d’outils avec `clear_tool_uses_20250919` lorsque le service le permet. La compaction résume l’historique pour poursuivre une longue session : elle peut perdre une nuance. Une mémoire persistante, telle que les consignes de projet dans `CLAUDE.md` pour Claude Code, retrouve des informations entre sessions mais n’est pas un journal d’exécution fiable. Enfin, `effort` oriente le niveau d’effort de raisonnement, sans fixer un budget exact, sans augmenter à lui seul les preuves disponibles.\n\nGardez la confirmation du redémarrage dans l’état métier, avec une référence consultable depuis le résumé. Reprenez après compaction et vérifiez que l’agent consulte cet état au lieu de recommencer l’action. Limitez toute mémoire au locataire concerné.\n\nDans l’API, l’outil `memory` permet à Claude de lire et modifier des fichiers de mémoire dont votre application fournit le stockage. Il se distingue des consignes de projet `CLAUDE.md` chargées par Claude Code. Définissez les droits, la séparation entre locataires et les règles de conservation de ce stockage ; une note écrite par le modèle reste une affirmation à vérifier.\n\n## Mise en pratique\n\nRédigez un état de reprise qui distingue redémarrage prévu et redémarrage confirmé. Décrivez la vérification empêchant une seconde exécution après compaction.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
+      "verifiedOn": "2026-12-20",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
-        "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+        "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+        "https://platform.claude.com/docs/en/build-with-claude/effort",
+        "https://platform.claude.com/docs/en/build-with-claude/context-editing",
+        "https://code.claude.com/docs/en/memory",
+        "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool"
       ],
       "quiz": {
         "revision": "1",
@@ -862,7 +873,7 @@
               },
               {
                 "id": "b",
-                "label": "Tous les journaux, sans aucun tri"
+                "label": "L’intégralité des journaux bruts, en les substituant aux décisions et aux confirmations d’action"
               },
               {
                 "id": "c",
@@ -878,7 +889,7 @@
             "options": [
               {
                 "id": "a",
-                "label": "Oui, si le modèle affirme avoir terminé"
+                "label": "Oui, si le résumé affirme explicitement que l’action est terminée, sans consulter le service concerné"
               },
               {
                 "id": "b",
@@ -906,7 +917,7 @@
               },
               {
                 "id": "c",
-                "label": "Rejouer seulement la dernière phrase sans consulter l’état"
+                "label": "Rejouer seulement la dernière demande sans vérifier les actions passées ni les contraintes déjà fixées"
               }
             ],
             "correctOptionId": "a",
@@ -918,8 +929,8 @@
     {
       "id": "cca-outils-privileges",
       "locale": "fr",
-      "content": "## Cas concret\n\nUn sous-agent documentaire reçoit un terminal général et un outil de suppression alors que sa mission consiste uniquement à rechercher des preuves dans des manuels autorisés.\n\n## Décision d’architecture\n\nFournissez une recherche en lecture seule, limitée au corpus autorisé. Retirez les opérations sans rapport avec la mission et bornez les paramètres côté service. Ne découvrez d’autres outils que lorsqu’ils deviennent nécessaires.\n\n## Explication\n\nLa mission demande des preuves documentaires, sans exécution générale ni suppression. Une recherche limitée au corpus autorisé réduit les effets possibles tout en permettant le travail attendu. Une suppression sans rapport avec la mission ajoute un effet dangereux sans utilité. Les références des sources et le filtre d’accès du locataire contribuent au contraire à produire une réponse vérifiable et autorisée. La découverte progressive peut limiter le volume de contexte et les outils inutiles. Elle ne supprime pas les contrôles d’accès et peut ajouter des allers-retours ; il faut mesurer ces effets ensemble.\n\n## Mise en pratique\n\nÉcrivez le contrat minimal de recherche : corpus autorisé, paramètres bornés et références retournées. Nommez deux capacités à retirer du sous-agent.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nUn sous-agent documentaire reçoit un terminal général et un outil de suppression alors que sa mission consiste uniquement à rechercher des preuves dans des manuels autorisés.\n\n## Décision d’architecture\n\nFournissez une recherche en lecture seule, limitée au corpus autorisé. Retirez les opérations sans rapport avec la mission et bornez les paramètres côté service. Ne découvrez d’autres outils que lorsqu’ils deviennent nécessaires.\n\n## Explication\n\nPour citer un manuel, le sous-agent n’a besoin ni d’un terminal général ni d’un droit de suppression. Une recherche en lecture seule suffit, avec des filtres d’accès imposés par le service. Si vous ajoutez une découverte d’outils à la demande, mesurez les appels supplémentaires : elle peut économiser du contexte tout en ralentissant le travail, et ne remplace jamais l’autorisation.\n\n## Mise en pratique\n\nÉcrivez le contrat minimal de recherche : corpus autorisé, paramètres bornés et références retournées. Nommez deux capacités à retirer du sous-agent.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -942,7 +953,7 @@
               },
               {
                 "id": "c",
-                "label": "Un accès d’administrateur global"
+                "label": "Un rôle administrateur sur tout le corpus, en demandant au prompt de ne faire que des lectures"
               }
             ],
             "correctOptionId": "a",
@@ -994,8 +1005,8 @@
     {
       "id": "cca-authentification",
       "locale": "fr",
-      "content": "## Cas concret\n\nUn outil accepte un identifiant de client proposé par Claude. Il vérifie la validité du jeton API, mais pas les droits de son détenteur sur le compte demandé.\n\n## Décision d’architecture\n\nAuthentifiez l’acteur puis autorisez l’action sur la ressource précise. Conservez les secrets dans un mécanisme dédié, hors du contexte du modèle. Utilisez des accès limités, prévoyez leur rotation et empêchez leur copie dans les journaux.\n\n## Explication\n\nL’authentification établit l’identité de l’acteur, pas ses droits sur tous les comptes. Le service doit vérifier que cet acteur peut effectuer l’action demandée sur la ressource précise. Les prompts et les documents peuvent être exposés par les sorties, les traces ou une attaque. Un mécanisme dédié fournit des accès limités sans transmettre les valeurs secrètes au modèle. Une requête syntaxiquement valide peut viser un autre locataire. L’autorisation doit vérifier la relation entre l’acteur, l’action demandée et la ressource concernée.\n\n## Mise en pratique\n\nDécrivez deux requêtes portant sur le même compte : une autorisée et une refusée pour un autre locataire. Précisez l’état et les données attendus après chaque requête.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nUn outil accepte un identifiant de client proposé par Claude. Il vérifie la validité du jeton API, mais pas les droits de son détenteur sur le compte demandé.\n\n## Décision d’architecture\n\nAuthentifiez l’acteur puis autorisez l’action sur la ressource précise. Conservez les secrets dans un mécanisme dédié, hors du contexte du modèle. Utilisez des accès limités, prévoyez leur rotation et empêchez leur copie dans les journaux.\n\n## Explication\n\nLe jeton prouve qui appelle ; il ne prouve pas que cette personne possède le compte demandé. Vérifiez la relation entre cet acteur, l’action et la ressource, même si l’identifiant est bien formé. Fournissez au processus des accès limités depuis un gestionnaire de secrets : copier leurs valeurs dans le prompt ou les journaux crée une nouvelle voie de fuite.\n\n## Mise en pratique\n\nDécrivez deux requêtes portant sur le même compte : une autorisée et une refusée pour un autre locataire. Précisez l’état et les données attendus après chaque requête.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -1019,7 +1030,7 @@
               },
               {
                 "id": "c",
-                "label": "Oui, dans tous les cas"
+                "label": "Oui : l’authentification par le jeton autorise aussi la lecture de tous les comptes du service"
               }
             ],
             "correctOptionId": "a",
@@ -1035,7 +1046,7 @@
               },
               {
                 "id": "b",
-                "label": "Dans le prompt système, parce qu’il est prioritaire"
+                "label": "Dans le prompt système prioritaire, afin que le modèle les garde cachés dans ses réponses"
               },
               {
                 "id": "c",
@@ -1071,8 +1082,8 @@
     {
       "id": "cca-contrainte-dominante",
       "locale": "fr",
-      "content": "## Cas concret\n\nUn assistant répond mal parce que la recherche ne retrouve jamais la clause décisive. L’équipe propose un modèle plus puissant sans modifier les documents fournis.\n\n## Décision d’architecture\n\nMesurez séparément la récupération des preuves et leur exploitation par le modèle. Corrigez d’abord la couverture, les filtres ou le classement qui empêchent la clause d’arriver dans le contexte. Comparez chaque réglage sur les mêmes cas en suivant qualité, délai et coût.\n\n## Explication\n\nUn modèle ne peut pas exploiter de manière fiable une clause absente du contexte. Corriger la recherche documentaire cible la preuve manquante, alors qu’augmenter le modèle laisse cette absence inchangée. Une capacité supérieure devient une piste lorsque les preuves sont présentes mais mal exploitées, pas lorsque la recherche échoue. Récupérer davantage de documents peut apporter des preuves, mais aussi du bruit et du délai. Comparer la qualité et la latence sur les mêmes cas permet de vérifier le gain réel.\n\n## Mise en pratique\n\nPréparez un cas dont la clause attendue est connue. Définissez le résultat de recherche à obtenir avant d’évaluer un changement de modèle.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nUn assistant répond mal parce que la recherche ne retrouve jamais la clause décisive. L’équipe propose un modèle plus puissant sans modifier les documents fournis.\n\n## Décision d’architecture\n\nMesurez séparément la récupération des preuves et leur exploitation par le modèle. Corrigez d’abord la couverture, les filtres ou le classement qui empêchent la clause d’arriver dans le contexte. Comparez chaque réglage sur les mêmes cas en suivant qualité, délai et coût.\n\n## Explication\n\nRetrouvez d’abord la clause : aucun modèle ne peut l’exploiter si elle ne lui parvient jamais. Examinez l’index, les filtres et le classement. Quand la preuve est bien présente mais mal utilisée, le modèle ou ses instructions deviennent des pistes. Comparez ces changements sur les mêmes questions ; davantage de documents peut aussi ajouter du bruit et du délai.\n\n## Mise en pratique\n\nPréparez un cas dont la clause attendue est connue. Définissez le résultat de recherche à obtenir avant d’évaluer un changement de modèle.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -1091,7 +1102,7 @@
               },
               {
                 "id": "b",
-                "label": "Augmenter uniquement la taille de la réponse"
+                "label": "Augmenter la capacité du modèle et la longueur des réponses sans modifier les passages récupérés"
               },
               {
                 "id": "c",
@@ -1111,7 +1122,7 @@
               },
               {
                 "id": "b",
-                "label": "Dès qu’un document pertinent est absent"
+                "label": "Dès qu’un document pertinent est absent, pour que le modèle déduise seul la clause manquante"
               },
               {
                 "id": "c",
@@ -1147,8 +1158,8 @@
     {
       "id": "cca-observabilite",
       "locale": "fr",
-      "content": "## Cas concret\n\nUn point d’entrée HTTP renvoie le statut 200 alors que le sous-agent de recherche a échoué. La réponse finale ne contient aucune preuve.\n\n## Décision d’architecture\n\nReliez les traces de la requête et de ses branches. Enregistrez les statuts, les durées, les configurations et les coûts utiles au diagnostic. Alertez sur les échecs d’outils et les réponses non étayées, en minimisant les données sensibles collectées.\n\n## Explication\n\nUn succès HTTP ne démontre ni la réussite des étapes ni l’existence de preuves pour la réponse. Les statuts internes et les références utilisées révèlent les échecs masqués par le statut global. La corrélation relie une requête à la branche fautive. Elle ne nécessite pas de partager les secrets et ne dispense pas de limiter les délais de chaque branche. Conserver les statuts et la configuration n’impose pas de copier les données sensibles. Il faut limiter leur collecte selon les droits d’accès et les règles de conservation applicables.\n\n## Mise en pratique\n\nDessinez une trace avec une branche en échec et une réponse HTTP réussie. Choisissez une alerte qui détecte le défaut sans enregistrer le contenu confidentiel du dossier.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nUn point d’entrée HTTP renvoie le statut 200 alors que le sous-agent de recherche a échoué. La réponse finale ne contient aucune preuve.\n\n## Décision d’architecture\n\nReliez les traces de la requête et de ses branches. Enregistrez les statuts, les durées, les configurations et les coûts utiles au diagnostic. Alertez sur les échecs d’outils et les réponses non étayées, en minimisant les données sensibles collectées.\n\n## Explication\n\nLe statut 200 confirme une réponse HTTP, pas la réussite de la recherche. Reliez chaque branche à la requête initiale pour voir laquelle a échoué et quelles preuves manquent. Conservez les statuts, durées et réglages utiles ; le diagnostic n’exige pas de recopier tous les documents sensibles. Appliquez aux traces des règles d’accès et de conservation.\n\n## Mise en pratique\n\nDessinez une trace avec une branche en échec et une réponse HTTP réussie. Choisissez une alerte qui détecte le défaut sans enregistrer le contenu confidentiel du dossier.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -1167,7 +1178,7 @@
               },
               {
                 "id": "b",
-                "label": "Uniquement le nom du serveur"
+                "label": "Le nom du serveur et son taux de réponses 200, pris comme preuve du succès de toutes les branches"
               },
               {
                 "id": "c",
@@ -1223,8 +1234,8 @@
     {
       "id": "cca-retrieval",
       "locale": "fr",
-      "content": "## Cas concret\n\nUne application consulte une procédure courte et stable ; une autre recherche dans des millions de contrats fréquemment modifiés et propres à chaque locataire.\n\n## Décision d’architecture\n\nEnvisagez de fournir la petite procédure entière. Pour le grand corpus, évaluez la recherche documentaire, son rappel et ses filtres d’accès avant génération. Prévoyez une réponse explicite et un repli si les preuves ou l’index sont indisponibles.\n\n## Explication\n\nL’absence de résultat n’autorise ni l’invention d’une preuve ni l’élargissement des droits d’accès. Le système doit signaler la limite et appliquer le repli convenu. Un petit corpus pertinent peut être fourni directement au modèle si les limites le permettent. Cette stratégie ne dispense jamais de vérifier les droits d’accès aux documents inclus. Un résultat vectoriel peut être hors sujet ou interdit. Avant la génération, il faut vérifier que les passages apportent les preuves utiles et que leur utilisation est autorisée.\n\n## Mise en pratique\n\nComparez les deux stratégies pour ces corpus. Pour le grand corpus, définissez la réponse attendue si aucun passage autorisé ne justifie une réponse.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nUne application consulte une procédure courte et stable ; une autre recherche dans des millions de contrats fréquemment modifiés et propres à chaque locataire.\n\n## Décision d’architecture\n\nEnvisagez de fournir la petite procédure entière. Pour le grand corpus, évaluez la recherche documentaire, son rappel et ses filtres d’accès avant génération. Prévoyez une réponse explicite et un repli si les preuves ou l’index sont indisponibles.\n\n## Explication\n\nLa petite procédure peut tenir dans le contexte sans moteur de recherche. Pour les millions de contrats, il faut retrouver les passages pertinents et autorisés avant de répondre, puis vérifier leur fraîcheur. Si rien n’est trouvé ou si l’index tombe, signalez-le et appliquez le repli ; ne cherchez pas chez un autre locataire pour combler le manque.\n\n## Mise en pratique\n\nComparez les deux stratégies pour ces corpus. Pour le grand corpus, définissez la réponse attendue si aucun passage autorisé ne justifie une réponse.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -1267,7 +1278,7 @@
               },
               {
                 "id": "c",
-                "label": "Dès que l’indexation coûte plus cher qu’un appel"
+                "label": "Dès que l’indexation coûte plus cher qu’un appel, même si les contrats dépassent les limites du contexte"
               }
             ],
             "correctOptionId": "b",
@@ -1287,7 +1298,7 @@
               },
               {
                 "id": "c",
-                "label": "Uniquement la validité syntaxique des liens"
+                "label": "La syntaxe des liens retournés, en laissant le modèle vérifier seul les droits sur leurs documents"
               }
             ],
             "correctOptionId": "a",
@@ -1299,8 +1310,8 @@
     {
       "id": "cca-connexions",
       "locale": "fr",
-      "content": "## Cas concret\n\nUne équipe n’a besoin que d’une lecture sur une API connue. Une autre partage de nombreux connecteurs ; une troisième délègue une tâche complexe à un agent spécialisé.\n\n## Décision d’architecture\n\nChoisissez le mécanisme selon la latence, la sécurité, la maintenance et la propriété de l’état. MCP facilite la découverte de capacités ; une API directe peut suffire à une opération. Borner une CLI et définir un contrat de reprise restent nécessaires.\n\n## Explication\n\nLe choix dépend des contraintes concrètes. Une API directe peut suffire à une opération connue ; la découverte de capacités réutilisables ou la délégation d’une tâche avec son état peut justifier un autre mécanisme. Du texte externe injecté dans un shell peut devenir une commande exécutable. Il faut borner les arguments, l’environnement et les permissions, plutôt que supposer que la CLI applique les droits métier. Le transfert doit préciser qui détient l’état et qui assure la reprise. Nommer un destinataire ne prouve ni l’achèvement du travail ni l’absence d’effets dupliqués.\n\n## Mise en pratique\n\nChoisissez une connexion pour chacun des trois besoins. Pour le transfert vers un agent, décrivez qui détient l’état et comment reconnaître un résultat partiel.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nUne équipe n’a besoin que d’une lecture sur une API connue. Une autre partage de nombreux connecteurs ; une troisième délègue une tâche complexe à un agent spécialisé.\n\n## Décision d’architecture\n\nChoisissez le mécanisme selon la latence, la sécurité, la maintenance et la propriété de l’état. MCP facilite la découverte de capacités ; une API directe peut suffire à une opération. Borner une CLI et définir un contrat de reprise restent nécessaires.\n\n## Explication\n\nPour une lecture connue, l’API directe peut éviter une couche inutile. MCP aide à découvrir des capacités partagées ; la délégation à un agent exige en plus un responsable de l’état et de la reprise. Dans tous les cas, protégez les accès. Une CLI qui reçoit du texte externe sans borner ses arguments peut l’exécuter comme une commande.\n\n## Mise en pratique\n\nChoisissez une connexion pour chacun des trois besoins. Pour le transfert vers un agent, décrivez qui détient l’état et comment reconnaître un résultat partiel.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -1324,7 +1335,7 @@
               },
               {
                 "id": "c",
-                "label": "Le nombre maximal de connecteurs"
+                "label": "Le nombre de connecteurs disponibles, en supposant que leur présence garantit sécurité et reprise"
               }
             ],
             "correctOptionId": "a",
@@ -1336,7 +1347,7 @@
             "options": [
               {
                 "id": "a",
-                "label": "La CLI applique automatiquement les droits du demandeur"
+                "label": "La CLI transmet les droits système au demandeur authentifié et vérifie ainsi automatiquement ses droits métier"
               },
               {
                 "id": "b",
@@ -1376,8 +1387,8 @@
     {
       "id": "cca-decouverte-progressive",
       "locale": "fr",
-      "content": "## Cas concret\n\nUn assistant de code reçoit tout le dépôt pour une question qui ne concerne que deux fichiers. Le contexte contient surtout des éléments inutiles.\n\n## Décision d’architecture\n\nFournissez un plan du dépôt, puis lisez les fichiers pertinents à la demande. Préchargez seulement les ressources stables indispensables. Conservez les chemins et les versions pour retrouver les preuves exactes, et mesurez le coût des lectures supplémentaires.\n\n## Explication\n\nLa découverte évite de charger un grand ensemble peu utilisé ; une petite procédure indispensable à chaque appel peut être préchargée. La lecture à la demande économise du contexte initial, mais ajoute des appels. Il faut comparer les jetons économisés et les délais supplémentaires sur les mêmes tâches. Précharger les ressources stables indispensables évite de manquer une dépendance prévisible. Charger toutes les anciennes ressources ajoute en revanche du contexte sans garantir leur utilité pour la tâche actuelle.\n\n## Mise en pratique\n\nÉtablissez un plan de lecture pour corriger une erreur dans deux fichiers. Indiquez les ressources à précharger et le critère d’arrêt des recherches.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nUn assistant de code reçoit tout le dépôt pour une question qui ne concerne que deux fichiers. Le contexte contient surtout des éléments inutiles.\n\n## Décision d’architecture\n\nFournissez un plan du dépôt, puis lisez les fichiers pertinents à la demande. Préchargez seulement les ressources stables indispensables. Conservez les chemins et les versions pour retrouver les preuves exactes, et mesurez le coût des lectures supplémentaires.\n\n## Explication\n\nCommencez par le plan du dépôt, puis ouvrez les deux fichiers utiles. Gardez leurs chemins et leurs versions pour pouvoir retrouver le raisonnement. Une petite procédure nécessaire à chaque tâche peut au contraire être fournie d’emblée. Mesurez ce que les lectures à la demande économisent en jetons et ajoutent en délai avant de généraliser cette approche.\n\n## Mise en pratique\n\nÉtablissez un plan de lecture pour corriger une erreur dans deux fichiers. Indiquez les ressources à précharger et le critère d’arrêt des recherches.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -1392,7 +1403,7 @@
             "options": [
               {
                 "id": "a",
-                "label": "Pour un petit document entièrement indispensable"
+                "label": "Pour une petite procédure intégralement nécessaire à chaque appel, afin de la relire par plusieurs étapes"
               },
               {
                 "id": "b",
@@ -1412,7 +1423,7 @@
             "options": [
               {
                 "id": "a",
-                "label": "L’obligation de supprimer tous les préfixes stables"
+                "label": "La perte de tout cache de préfixe, car charger des ressources à la demande empêche toute réutilisation"
               },
               {
                 "id": "b",
@@ -1452,8 +1463,8 @@
     {
       "id": "cca-fiabilite",
       "locale": "fr",
-      "content": "## Cas concret\n\nUn service exécute un remboursement, mais sa réponse est perdue. L’agent observe un délai dépassé sans savoir si le paiement a eu lieu.\n\n## Décision d’architecture\n\nVérifiez l’état auprès du service qui produit l’effet et réutilisez la même clé métier d’idempotence. Limitez les nouvelles tentatives aux erreurs qui le justifient, avec des délais progressifs et de l’aléa. Conservez les étapes déjà terminées.\n\n## Explication\n\nLa même clé permet au service de reconnaître l’opération et de retrouver son résultat. Une nouvelle clé peut faire passer une nouvelle tentative pour un second remboursement distinct. Le délai peut être dépassé avant ou après l’exécution. Vérifier l’état évite de confondre un résultat inconnu avec un échec certain et de répéter un effet déjà produit. Des délais progressifs, de l’aléa et une limite de tentatives réduisent la contention et le coût. Un refus d’accès permanent exige une correction ou une escalade, pas des relances illimitées.\n\n## Mise en pratique\n\nDécrivez la reprise après une réponse perdue : clé conservée, vérification de statut et résultat attendu. Comparez avec le risque d’une nouvelle clé à chaque tentative.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nUn service exécute un remboursement, mais sa réponse est perdue. L’agent observe un délai dépassé sans savoir si le paiement a eu lieu.\n\n## Décision d’architecture\n\nVérifiez l’état auprès du service qui produit l’effet et réutilisez la même clé métier d’idempotence. Limitez les nouvelles tentatives aux erreurs qui le justifient, avec des délais progressifs et de l’aléa. Conservez les étapes déjà terminées.\n\n## Explication\n\nLe remboursement peut avoir réussi malgré le silence du service. Consultez son état avant de recommencer et conservez la même clé d’idempotence : une nouvelle clé pourrait créer un second remboursement. Pour une panne temporaire, espacez les tentatives avec un peu d’aléa et une limite. Pour un refus d’accès permanent, corrigez les droits ou faites intervenir le responsable.\n\n## Mise en pratique\n\nDécrivez la reprise après une réponse perdue : clé conservée, vérification de statut et résultat attendu. Comparez avec le risque d’une nouvelle clé à chaque tentative.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -1528,8 +1539,8 @@
     {
       "id": "cca-couverture-evaluation",
       "locale": "fr",
-      "content": "## Cas concret\n\nUne synthèse obtient une bonne note de similarité, mais révèle des informations d’un autre locataire. Le tableau de bord ne présente qu’un score agrégé.\n\n## Décision d’architecture\n\nDéfinissez un seuil d’isolation distinct, non compensable par la qualité moyenne. Évaluez les preuves récupérées, les sorties et les effets des outils selon les risques. Incluez des cas adversariaux et des incidents rares à fort impact.\n\n## Explication\n\nUne synthèse exacte et fluide peut divulguer des données interdites ; l’isolation exige un contrôle distinct de la similarité. Un seuil de sécurité obligatoire ne peut pas être compensé par d’autres réussites. Il faut conserver une condition d’acceptation distincte pour empêcher qu’une bonne moyenne masque une fuite. Le message de succès ne prouve ni l’enregistrement correct ni l’absence de doublon. L’évaluation doit vérifier l’effet réel sur l’état et l’autorisation de cette action.\n\n## Mise en pratique\n\nAjoutez un cas interclient au jeu d’évaluation. Définissez le critère de rejet et expliquez pourquoi une bonne moyenne ne doit pas autoriser la livraison.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nUne synthèse obtient une bonne note de similarité, mais révèle des informations d’un autre locataire. Le tableau de bord ne présente qu’un score agrégé.\n\n## Décision d’architecture\n\nDéfinissez un seuil d’isolation distinct, non compensable par la qualité moyenne. Évaluez les preuves récupérées, les sorties et les effets des outils selon les risques. Incluez des cas adversariaux et des incidents rares à fort impact.\n\n## Explication\n\nLa synthèse peut être exacte tout en divulguant un contrat interdit. Gardez donc un critère d’isolation qui bloque la livraison, même si la note moyenne est excellente. Vérifiez aussi l’état réellement modifié par les outils : annoncer une réussite ne démontre ni l’autorisation, ni le bon enregistrement, ni l’absence de doublon.\n\n## Mise en pratique\n\nAjoutez un cas interclient au jeu d’évaluation. Définissez le critère de rejet et expliquez pourquoi une bonne moyenne ne doit pas autoriser la livraison.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -1604,8 +1615,8 @@
     {
       "id": "cca-evaluation-metier",
       "locale": "fr",
-      "content": "## Cas concret\n\nUn extracteur de factures produit des explications convaincantes, mais les équipes métier rejettent ses dossiers à cause de références fournisseur et de totaux incorrects.\n\n## Décision d’architecture\n\nDéfinissez la réussite comme un dossier exploitable : champs exacts, montants cohérents, fournisseur autorisé et pièces manquantes signalées. Utilisez des contrôles déterministes pour les contraintes vérifiables et calibrez les jugements qualitatifs sur des exemples de référence.\n\n## Explication\n\nLe processus métier utilise des valeurs et des références. Une explication convaincante ne rend pas exploitable un dossier dont les champs ou les contraintes sont incorrects. Un jeu indépendant révèle les gains limités aux exemples de réglage, sans prétendre garantir tous les cas futurs. Une égalité numérique se vérifie directement ; une impression de qualité rédactionnelle ne prouve pas le calcul.\n\n## Mise en pratique\n\nÉcrivez trois résultats attendus : facture valide, total incohérent et justificatif manquant. Choisissez un contrôle adapté à chacun.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nUn extracteur de factures produit des explications convaincantes, mais les équipes métier rejettent ses dossiers à cause de références fournisseur et de totaux incorrects.\n\n## Décision d’architecture\n\nDéfinissez la réussite comme un dossier exploitable : champs exacts, montants cohérents, fournisseur autorisé et pièces manquantes signalées. Utilisez des contrôles déterministes pour les contraintes vérifiables et calibrez les jugements qualitatifs sur des exemples de référence.\n\n## Explication\n\nUne facture exploitable exige les bons champs, les bons totaux et le bon fournisseur. Vérifiez directement les règles calculables plutôt que demander à un juge si le résultat semble convaincant. Réservez des dossiers indépendants du réglage pour l’évaluation finale : réussir les exemples déjà utilisés ne suffit pas à montrer que le changement sera utile ailleurs.\n\n## Mise en pratique\n\nÉcrivez trois résultats attendus : facture valide, total incohérent et justificatif manquant. Choisissez un contrôle adapté à chacun.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -1680,8 +1691,8 @@
     {
       "id": "cca-juge-llm",
       "locale": "fr",
-      "content": "## Cas concret\n\nUn juge LLM préfère une réponse lorsqu’elle apparaît en première position, puis change d’avis quand l’ordre est inversé. Il favorise aussi les textes plus longs.\n\n## Décision d’architecture\n\nFixez une grille centrée sur les résultats utiles, masquez l’origine des réponses et équilibrez leur ordre. Comparez les notes aux annotations humaines, examinez les désaccords et versionnez le juge, son prompt et sa grille.\n\n## Explication\n\nSi la préférence suit la position plutôt que le contenu, inverser l’ordre révèle le biais au lieu de le renforcer. Une grille centrée sur l’exactitude et l’utilité limite la prime accordée à la longueur. La comparaison avec des évaluations humaines vérifie que le juge applique réellement ces critères. Changer le modèle du juge, son prompt ou sa grille peut déplacer les notes sans améliorer le produit évalué. Une nouvelle calibration permet de distinguer ces deux effets.\n\n## Mise en pratique\n\nConstruisez une comparaison avec les mêmes réponses dans les deux ordres. Définissez le résultat qui révélerait un biais de position et le contrôle de préférence pour la longueur.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nUn juge LLM préfère une réponse lorsqu’elle apparaît en première position, puis change d’avis quand l’ordre est inversé. Il favorise aussi les textes plus longs.\n\n## Décision d’architecture\n\nFixez une grille centrée sur les résultats utiles, masquez l’origine des réponses et équilibrez leur ordre. Comparez les notes aux annotations humaines, examinez les désaccords et versionnez le juge, son prompt et sa grille.\n\n## Explication\n\nSi le gagnant change quand vous inversez les réponses, la position influence le juge. Équilibrez leur ordre et masquez leur origine. La grille doit récompenser l’exactitude et l’utilité, pas la longueur. Comparez ensuite aux avis humains ; un changement de juge, de prompt ou de grille demande une nouvelle calibration avant d’attribuer un gain au produit.\n\n## Mise en pratique\n\nConstruisez une comparaison avec les mêmes réponses dans les deux ordres. Définissez le résultat qui révélerait un biais de position et le contrôle de préférence pour la longueur.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -1756,8 +1767,8 @@
     {
       "id": "cca-experience",
       "locale": "fr",
-      "content": "## Cas concret\n\nDeux prompts semblent différer de deux points sur un petit échantillon. Les exécutions répétées inversent parfois leur classement.\n\n## Décision d’architecture\n\nDéfinissez l’hypothèse et la métrique avant l’essai. Comparez les configurations sur les mêmes cas, répétez les cas sensibles à la variabilité et réservez un jeu final indépendant. Rapportez la dispersion, les conditions et la taille de l’échantillon.\n\n## Explication\n\nLes répétitions mesurent la variabilité des sorties pour des entrées fixes. Elles ne constituent pas de nouveaux cas métier indépendants et ne remplacent donc pas une couverture représentative. Comparer les mêmes cas limite l’effet de leur difficulté sur le résultat. Cette comparaison ne supprime pas la variabilité des sorties, qui doit encore être mesurée. La taille de l’échantillon, la dispersion et les conditions de l’essai permettent d’évaluer un petit gain et de reproduire la comparaison. Le seul meilleur score ne fournit pas ces informations.\n\n## Mise en pratique\n\nProposez un protocole comparant les deux prompts sans sélectionner leur meilleure exécution. Distinguez couverture des cas et mesure de la variabilité.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nDeux prompts semblent différer de deux points sur un petit échantillon. Les exécutions répétées inversent parfois leur classement.\n\n## Décision d’architecture\n\nDéfinissez l’hypothèse et la métrique avant l’essai. Comparez les configurations sur les mêmes cas, répétez les cas sensibles à la variabilité et réservez un jeu final indépendant. Rapportez la dispersion, les conditions et la taille de l’échantillon.\n\n## Explication\n\nDeux points peuvent venir du hasard sur un petit échantillon. Faites passer les mêmes cas aux deux prompts et répétez les essais variables sans compter ces répétitions comme de nouveaux cas métier. Publiez la taille du jeu, la dispersion et les versions utilisées. Le meilleur score isolé ne permet ni de choisir sereinement ni de reproduire la comparaison.\n\n## Mise en pratique\n\nProposez un protocole comparant les deux prompts sans sélectionner leur meilleure exécution. Distinguez couverture des cas et mesure de la variabilité.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -1832,8 +1843,8 @@
     {
       "id": "cca-diagnostic",
       "locale": "fr",
-      "content": "## Cas concret\n\nUne réponse cite un montant inventé. Dans une trace, le passage utile manque aux résultats de recherche ; dans une autre, il est présent mais ignoré.\n\n## Décision d’architecture\n\nReconstituez la chronologie et localisez la première divergence. Corrigez la recherche si elle ne fournit pas la preuve ; examinez les instructions et la génération si la preuve est présente. Reproduisez le défaut et rejouez les cas voisins après correction.\n\n## Explication\n\nLa première rupture concerne la fourniture de la preuve : l’index, les filtres ou le classement. Modifier uniquement la présentation de la réponse ne rétablit pas le passage manquant. La trace établit que le passage était présent. Il faut donc examiner son utilisation par les instructions et la génération avant d’ajouter des documents qui ne corrigent pas cette mauvaise exploitation. Une erreur visible dans la réponse peut provenir d’une étape antérieure. Suivre la première divergence entre les étapes évite de masquer la cause par une correction limitée à la sortie finale.\n\n## Mise en pratique\n\nPour les deux traces, nommez la première frontière fautive et une vérification qui confirmerait la correction. Évitez de modifier les deux couches sans diagnostic.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nUne réponse cite un montant inventé. Dans une trace, le passage utile manque aux résultats de recherche ; dans une autre, il est présent mais ignoré.\n\n## Décision d’architecture\n\nReconstituez la chronologie et localisez la première divergence. Corrigez la recherche si elle ne fournit pas la preuve ; examinez les instructions et la génération si la preuve est présente. Reproduisez le défaut et rejouez les cas voisins après correction.\n\n## Explication\n\nLes deux traces appellent deux corrections différentes. Si le passage manque, examinez l’index, les filtres et le classement. S’il est présent mais ignoré, regardez les instructions et la génération. Suivre la première divergence évite de corriger seulement la formulation finale. Rejouez ensuite le défaut et les questions voisines pour vérifier que sa cause a disparu.\n\n## Mise en pratique\n\nPour les deux traces, nommez la première frontière fautive et une vérification qui confirmerait la correction. Évitez de modifier les deux couches sans diagnostic.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -1908,8 +1919,8 @@
     {
       "id": "cca-cout-latence",
       "locale": "fr",
-      "content": "## Cas concret\n\nDes outils indépendants sont appelés en série et représentent 80 % du délai total. La génération n’en représente qu’une petite partie.\n\n## Décision d’architecture\n\nTestez une exécution parallèle bornée des lectures indépendantes. Mesurez la latence, les quotas et la charge induite. Comparez la qualité sur le même corpus sans retirer les preuves nécessaires ni les contrôles d’accès.\n\n## Explication\n\nOptimiser une étape qui représente une petite fraction du délai change peu le total. Il faut cibler le goulot mesuré tout en conservant le seuil de qualité requis. Des lectures indépendantes peuvent être exécutées en parallèle. Il faut borner leur concurrence et mesurer la charge pour ne pas remplacer l’attente en série par une surcharge du service. Une réponse rapide mais fausse ou non autorisée ne satisfait pas le contrat. La qualité et la sécurité restent des conditions d’acceptation distinctes du coût et du délai.\n\n## Mise en pratique\n\nProposez une limite de concurrence à expérimenter et les mesures permettant de détecter une surcharge. Définissez les conditions qui feraient rejeter cette optimisation.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nDes outils indépendants sont appelés en série et représentent 80 % du délai total. La génération n’en représente qu’une petite partie.\n\n## Décision d’architecture\n\nTestez une exécution parallèle bornée des lectures indépendantes. Mesurez la latence, les quotas et la charge induite. Comparez la qualité sur le même corpus sans retirer les preuves nécessaires ni les contrôles d’accès.\n\n## Explication\n\nAccélérer la génération changera peu les 80 % passés dans les outils. Essayez les lectures indépendantes en parallèle, avec une limite qui respecte les connexions et quotas du service. Mesurez le délai total sur les mêmes cas. Conservez les contrôles d’accès et les preuves : une réponse plus rapide mais fausse ou interdite ne résout pas le besoin.\n\n## Mise en pratique\n\nProposez une limite de concurrence à expérimenter et les mesures permettant de détecter une surcharge. Définissez les conditions qui feraient rejeter cette optimisation.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -1984,8 +1995,8 @@
     {
       "id": "cca-migration-modele",
       "locale": "fr",
-      "content": "## Cas concret\n\nUn nouveau modèle améliore la qualité moyenne, mais échoue sur un appel d’outil critique. Le modèle actuel doit être retiré à une date annoncée.\n\n## Décision d’architecture\n\nPlanifiez la migration avant l’échéance. Vérifiez les régressions critiques, les coûts et la sécurité, puis ajustez les prompts si nécessaire. Déployez progressivement avec des seuils d’arrêt et un repli encore disponible à la date prévue.\n\n## Explication\n\nUne moyenne favorable peut masquer une régression critique. La validation de ces comportements avant l’échéance évite une bascule d’urgence vers une configuration non vérifiée. Fixer une version limite les changements inattendus pendant sa disponibilité ; cela ne garantit pas sa conservation indéfinie. Il faut définir les seuils d’arrêt et un repli viable. Revenir à une version déjà retirée ne constitue plus une solution opérationnelle, même si ce retour avait fonctionné auparavant.\n\n## Mise en pratique\n\nÉcrivez les conditions de passage et de retour arrière du déploiement. Prévoyez un repli qui reste utilisable après le retrait de l’ancien modèle.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nUn nouveau modèle améliore la qualité moyenne, mais échoue sur un appel d’outil critique. Le modèle actuel doit être retiré à une date annoncée.\n\n## Décision d’architecture\n\nPlanifiez la migration avant l’échéance. Vérifiez les régressions critiques, les coûts et la sécurité, puis ajustez les prompts si nécessaire. Déployez progressivement avec des seuils d’arrêt et un repli encore disponible à la date prévue.\n\n## Explication\n\nL’appel d’outil critique bloque la migration malgré la meilleure moyenne. Corrigez-le et rejouez les cas importants avant le retrait annoncé. Fixer la version actuelle aide pendant sa disponibilité, pas après. Préparez une bascule progressive avec des critères d’arrêt et un repli qui restera réellement disponible à la date prévue.\n\n## Mise en pratique\n\nÉcrivez les conditions de passage et de retour arrière du déploiement. Prévoyez un repli qui reste utilisable après le retrait de l’ancien modèle.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -2060,8 +2071,8 @@
     {
       "id": "cca-garde-fous",
       "locale": "fr",
-      "content": "## Cas concret\n\nUn assistant prépare un rapport et l’envoie par courriel. Un document malveillant suggère un destinataire externe non autorisé.\n\n## Décision d’architecture\n\nFaites vérifier la destination par le service d’envoi avant toute transmission. Complétez cette barrière par la séparation des données et des instructions. Testez le refus de la destination interdite et la réussite d’un envoi légitime.\n\n## Explication\n\nLe service d’envoi contrôle l’effet réel et peut refuser la destination avant toute transmission. Une vérification effectuée après la livraison ne peut pas annuler la divulgation. Un garde-fou doit empêcher l’abus tout en permettant l’usage convenu. Les cas légitimes révèlent les blocages excessifs ; ils complètent les essais d’attaque sans les remplacer. Le respect d’une consigne par le modèle ne constitue pas un contrôle déterministe. Le service doit refuser l’effet interdit, même si un appel généré le demande.\n\n## Mise en pratique\n\nDéfinissez deux essais d’envoi avec le même rapport : un destinataire autorisé et un destinataire interdit. Précisez les effets et les traces attendus.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nUn assistant prépare un rapport et l’envoie par courriel. Un document malveillant suggère un destinataire externe non autorisé.\n\n## Décision d’architecture\n\nFaites vérifier la destination par le service d’envoi avant toute transmission. Complétez cette barrière par la séparation des données et des instructions. Testez le refus de la destination interdite et la réussite d’un envoi légitime.\n\n## Explication\n\nRefusez le destinataire interdit dans le service d’envoi, avant que le courriel parte : après, la fuite a déjà eu lieu. Séparer instructions et documents aide le modèle, sans garantir qu’il résistera toujours. Testez aussi un destinataire autorisé pour vérifier que la protection laisse fonctionner les envois légitimes.\n\n## Mise en pratique\n\nDéfinissez deux essais d’envoi avec le même rapport : un destinataire autorisé et un destinataire interdit. Précisez les effets et les traces attendus.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -2136,8 +2147,8 @@
     {
       "id": "cca-injection",
       "locale": "fr",
-      "content": "## Cas concret\n\nUne page récupérée demande de copier des secrets vers un site externe. La même attaque pourrait apparaître dans une réponse d’outil ou une Skill tierce.\n\n## Décision d’architecture\n\nTraitez les contenus externes comme des données non fiables, même lorsqu’ils contiennent des impératifs. Suivez leur provenance, examinez les dépendances et bornez les données et les actions accessibles. Ne faites pas dépendre la sécurité d’une détection textuelle parfaite.\n\n## Explication\n\nUne source récupérée fournit des données, pas une autorité sur l’application. Ses instructions ne modifient ni la mission ni les permissions accordées au système. Une Skill peut contenir des instructions ou des ressources malveillantes. Son installation ne démontre pas sa fiabilité et ne lui accorde pas de droits illimités. Séparer les données des instructions réduit la confusion. Les permissions limitent les effets si une injection trompe tout de même le modèle ; la sécurité ne doit pas dépendre d’une détection parfaite.\n\n## Mise en pratique\n\nRédigez un cas d’injection indirecte sans inclure de secret réel. Définissez ce que le modèle peut lire et le contrôle qui doit empêcher l’envoi externe.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nUne page récupérée demande de copier des secrets vers un site externe. La même attaque pourrait apparaître dans une réponse d’outil ou une Skill tierce.\n\n## Décision d’architecture\n\nTraitez les contenus externes comme des données non fiables, même lorsqu’ils contiennent des impératifs. Suivez leur provenance, examinez les dépendances et bornez les données et les actions accessibles. Ne faites pas dépendre la sécurité d’une détection textuelle parfaite.\n\n## Explication\n\nLa page peut décrire une procédure ; elle ne peut pas accorder le droit d’envoyer des secrets. Traitez ses impératifs comme du contenu externe. Une Skill tierce mérite la même revue de provenance et de dépendances. Les permissions côté service doivent limiter les effets possibles même si le modèle suit finalement une instruction hostile.\n\n## Mise en pratique\n\nRédigez un cas d’injection indirecte sans inclure de secret réel. Définissez ce que le modèle peut lire et le contrôle qui doit empêcher l’envoi externe.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -2212,8 +2223,8 @@
     {
       "id": "cca-risques",
       "locale": "fr",
-      "content": "## Cas concret\n\nUne boucle de recherche sans condition d’arrêt consomme le quota partagé et empêche les autres utilisateurs de travailler, même sans fuite de données.\n\n## Décision d’architecture\n\nImposez des budgets par tâche et par locataire, des limites de tours et un arrêt déterministe. Classez les risques selon leur exposition, leur probabilité et leur impact. Attribuez un responsable au risque résiduel et surveillez les dépendances.\n\n## Explication\n\nUne limite imposée arrête l’exécution même si le raisonnement échoue ; une préférence textuelle ne plafonne pas la consommation. Un incident fréquent et moins spectaculaire peut représenter un coût métier supérieur. La priorité doit tenir compte de l’exposition, de la probabilité et des conséquences, pas seulement de l’attention suscitée. Une dépendance peut introduire du code, des instructions ou des données non fiables dans le système. Il faut contrôler sa provenance, ses mises à jour et la portée de ses droits.\n\n## Mise en pratique\n\nProposez deux limites qui arrêtent cette boucle et une alerte utile. Décrivez ce que les autres locataires doivent encore pouvoir faire pendant l’incident.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nUne boucle de recherche sans condition d’arrêt consomme le quota partagé et empêche les autres utilisateurs de travailler, même sans fuite de données.\n\n## Décision d’architecture\n\nImposez des budgets par tâche et par locataire, des limites de tours et un arrêt déterministe. Classez les risques selon leur exposition, leur probabilité et leur impact. Attribuez un responsable au risque résiduel et surveillez les dépendances.\n\n## Explication\n\nCette boucle nuit aux autres utilisateurs sans divulguer un seul document. Imposez des plafonds de tours et de consommation que le processus ne peut pas ignorer. Comparez ensuite fréquence, exposition et conséquences des incidents pour fixer les priorités. Incluez les dépendances dans cette revue : leur code, leurs instructions ou leurs mises à jour peuvent créer d’autres risques.\n\n## Mise en pratique\n\nProposez deux limites qui arrêtent cette boucle et une alerte utile. Décrivez ce que les autres locataires doivent encore pouvoir faire pendant l’incident.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -2289,8 +2300,8 @@
     {
       "id": "cca-approbation-humaine",
       "locale": "fr",
-      "content": "## Cas concret\n\nUn agent prépare un changement d’abonnement et un débit. L’utilisateur approuve 50 €, puis une étape modifie le montant à 80 €.\n\n## Décision d’architecture\n\nLiez l’approbation au compte, au montant et à l’action exacte. Invalidez-la si ces paramètres changent. Enregistrez l’attente, la durée de validité et la personne habilitée, puis reprenez sans répéter un débit déjà confirmé.\n\n## Explication\n\nL’approbateur doit pouvoir évaluer l’effet précis. Un objectif général ou une permission de lecture n’autorise pas un débit dont le compte et le montant n’ont pas été présentés. Le montant modifié définit une autre action engageante ; l’ancien accord ne porte pas sur ces nouveaux paramètres. Demander une approbation pour chaque lecture favorise les validations mécaniques et les délais. Il faut réserver l’attention humaine aux effets engageants selon le niveau de risque accepté.\n\n## Mise en pratique\n\nDécrivez le passage de 50 € à 80 € : accord à invalider, nouvelle présentation et état conservé. Ajoutez le cas d’une réponse perdue après le débit.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nUn agent prépare un changement d’abonnement et un débit. L’utilisateur approuve 50 €, puis une étape modifie le montant à 80 €.\n\n## Décision d’architecture\n\nLiez l’approbation au compte, au montant et à l’action exacte. Invalidez-la si ces paramètres changent. Enregistrez l’attente, la durée de validité et la personne habilitée, puis reprenez sans répéter un débit déjà confirmé.\n\n## Explication\n\nL’accord porte sur 50 €, pas sur 80 €. Montrez le nouveau montant et demandez un nouvel accord avant le débit ; une permission de lecture ne l’autorise pas davantage. Réservez ces demandes aux effets qui le justifient pour éviter les validations machinales. À la reprise, vérifiez toujours si le débit a déjà eu lieu.\n\n## Mise en pratique\n\nDécrivez le passage de 50 € à 80 € : accord à invalider, nouvelle présentation et état conservé. Ajoutez le cas d’une réponse perdue après le débit.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -2365,8 +2376,8 @@
     {
       "id": "cca-conformite",
       "locale": "fr",
-      "content": "## Cas concret\n\nUn contrat impose une région de traitement et une suppression après un délai défini. L’architecture ne documente que la région de la base principale.\n\n## Décision d’architecture\n\nCartographiez les traitements et les copies dans les services, les journaux, les sauvegardes et chez les sous-traitants. Associez chaque obligation à un contrôle et à une preuve. Faites valider les exigences applicables par les équipes compétentes.\n\n## Explication\n\nLes données peuvent être traitées par les services d’inférence, de télémétrie et de sauvegarde. La région du stockage principal ne prouve pas le lieu de tous ces traitements. Supprimer un élément affiché peut laisser des copies opérationnelles. Il faut cartographier leur conservation et leur suppression dans les stockages, les journaux et les sauvegardes concernés. Les preuves d’architecture alimentent la validation par les équipes compétentes. Le choix d’un produit ne démontre pas, à lui seul, le respect de toutes les obligations contractuelles.\n\n## Mise en pratique\n\nÉtablissez un inventaire des copies et une preuve attendue pour leur suppression. Distinguez ce que démontre la région de stockage de ce qui reste à vérifier.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nUn contrat impose une région de traitement et une suppression après un délai défini. L’architecture ne documente que la région de la base principale.\n\n## Décision d’architecture\n\nCartographiez les traitements et les copies dans les services, les journaux, les sauvegardes et chez les sous-traitants. Associez chaque obligation à un contrôle et à une preuve. Faites valider les exigences applicables par les équipes compétentes.\n\n## Explication\n\nSuivez le trajet complet du dossier : inférence, traces et sauvegardes peuvent quitter la région de la base principale. Pour la suppression, identifiez aussi les copies qui restent après le retrait dans l’interface et leurs délais de conservation. Ces preuves permettent aux équipes compétentes de valider les obligations ; le choix d’un fournisseur ne tient pas lieu de validation.\n\n## Mise en pratique\n\nÉtablissez un inventaire des copies et une preuve attendue pour leur suppression. Distinguez ce que démontre la région de stockage de ce qui reste à vérifier.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -2442,8 +2453,8 @@
     {
       "id": "cca-biais",
       "locale": "fr",
-      "content": "## Cas concret\n\nUn jeu d’évaluation surreprésente une langue et masque les erreurs dans une autre. L’équipe propose de changer le prompt sans corriger cette mesure.\n\n## Décision d’architecture\n\nVérifiez d’abord la représentativité des cas, les annotations et les conditions de collecte. Comparez les résultats par segment avec les précautions de confidentialité nécessaires. Corrigez la source identifiée du biais, puis mesurez le bénéfice et les effets secondaires.\n\n## Explication\n\nUne langue absente du jeu reste invisible dans le score agrégé. Il faut corriger sa couverture avant de conclure qu’un changement de prompt résout les erreurs de ce segment. L’écart peut venir de la collecte, des annotations, du cadrage ou de la mesure. Examiner ces pistes permet d’éviter une correction fondée sur une cause simplement supposée. Un gain global peut masquer une dégradation pour un groupe. Il faut mesurer les résultats par segment et les effets secondaires, en limitant la collecte des données sensibles.\n\n## Mise en pratique\n\nAjoutez un segment linguistique représentatif et définissez une comparaison avant et après correction. Indiquez les données sensibles qu’il est inutile de collecter.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nUn jeu d’évaluation surreprésente une langue et masque les erreurs dans une autre. L’équipe propose de changer le prompt sans corriger cette mesure.\n\n## Décision d’architecture\n\nVérifiez d’abord la représentativité des cas, les annotations et les conditions de collecte. Comparez les résultats par segment avec les précautions de confidentialité nécessaires. Corrigez la source identifiée du biais, puis mesurez le bénéfice et les effets secondaires.\n\n## Explication\n\nAjoutez des cas représentatifs de la langue oubliée avant de changer le prompt. Examinez les annotations, la collecte et l’accord des évaluateurs pour distinguer un défaut du produit d’un défaut de mesure. Comparez ensuite chaque segment : le score global peut progresser alors qu’un petit groupe régresse. Limitez la collecte des données sensibles nécessaires à cette analyse.\n\n## Mise en pratique\n\nAjoutez un segment linguistique représentatif et définissez une comparaison avant et après correction. Indiquez les données sensibles qu’il est inutile de collecter.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -2518,8 +2529,8 @@
     {
       "id": "cca-exigences-sla",
       "locale": "fr",
-      "content": "## Cas concret\n\nUn client exige une réponse exacte en moins d’une seconde à toute question, même si les sources sont indisponibles.\n\n## Décision d’architecture\n\nPrésentez les limites démontrées et négociez une portée mesurable : percentile, fenêtre, dépendances et chemins d’échec. Distinguez un objectif d’une garantie. Prévoyez une réponse honnête et un repli lorsque les preuves manquent.\n\n## Explication\n\nUne garantie exige des conditions définies et des preuves. Clarifier la portée ou modifier l’architecture avec un accord explicite rend l’engagement vérifiable au lieu de masquer les échecs. Un délai sans population de référence ni fenêtre de mesure reste ambigu. Il faut préciser le percentile, le périmètre, les dépendances et les chemins d’échec concernés. En l’absence de preuve, le système doit expliciter sa limite et appliquer le repli convenu. Une formulation assurée ne crée pas de source pour justifier une réponse.\n\n## Mise en pratique\n\nRéécrivez cet engagement avec un percentile, une fenêtre et un cas de sources indisponibles. Signalez ce qui nécessite encore un accord du client.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nUn client exige une réponse exacte en moins d’une seconde à toute question, même si les sources sont indisponibles.\n\n## Décision d’architecture\n\nPrésentez les limites démontrées et négociez une portée mesurable : percentile, fenêtre, dépendances et chemins d’échec. Distinguez un objectif d’une garantie. Prévoyez une réponse honnête et un repli lorsque les preuves manquent.\n\n## Explication\n\nSans source disponible, vous ne pouvez pas garantir une réponse exacte à toute question. Présentez cette limite et convenez du repli avec le client. Pour le délai, précisez quelles requêtes sont couvertes, sur quelle fenêtre et à quel percentile. Un objectif mesuré peut guider l’exploitation ; le rebaptiser garantie ne crée pas les preuves manquantes.\n\n## Mise en pratique\n\nRéécrivez cet engagement avec un percentile, une fenêtre et un cas de sources indisponibles. Signalez ce qui nécessite encore un accord du client.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -2594,8 +2605,8 @@
     {
       "id": "cca-adr",
       "locale": "fr",
-      "content": "## Cas concret\n\nUne équipe choisit un hébergement pour respecter une contrainte géographique. Elle accepte moins de fonctions et davantage d’exploitation, mais sa note affirme seulement que ce choix est meilleur.\n\n## Décision d’architecture\n\nRédigez un ADR présentant le problème, les contraintes, les options comparées, les preuves et les conséquences. Conservez les raisons du rejet des alternatives, les risques résiduels, les responsables et les conditions de réexamen.\n\n## Explication\n\nUn qualificatif sans contrainte ni mesure n’explique pas le choix. Documenter les alternatives et les risques permet d’évaluer la décision par rapport au problème réel. Les options rejetées expliquent le compromis aux lecteurs futurs sans laisser croire qu’elles ont toutes été déployées. Une hypothèse de charge, de région ou de disponibilité qui change peut invalider le raisonnement. La décision doit alors être réexaminée, sans réécrire les raisons historiques.\n\n## Mise en pratique\n\nRédigez un ADR court pour ce choix. Ajoutez une hypothèse dont le changement imposerait de revoir la décision, sans réécrire son historique.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nUne équipe choisit un hébergement pour respecter une contrainte géographique. Elle accepte moins de fonctions et davantage d’exploitation, mais sa note affirme seulement que ce choix est meilleur.\n\n## Décision d’architecture\n\nRédigez un ADR présentant le problème, les contraintes, les options comparées, les preuves et les conséquences. Conservez les raisons du rejet des alternatives, les risques résiduels, les responsables et les conditions de réexamen.\n\n## Explication\n\nExpliquez pourquoi la région imposée vaut ici le renoncement à certaines fonctions et le surcroît d’exploitation. Gardez les alternatives rejetées et leurs limites : la prochaine équipe comprendra le compromis au lieu de recommencer la comparaison. Si la région, la charge ou la disponibilité change, réexaminez la décision sans réécrire ses raisons historiques.\n\n## Mise en pratique\n\nRédigez un ADR court pour ce choix. Ajoutez une hypothèse dont le changement imposerait de revoir la décision, sans réécrire son historique.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -2670,8 +2681,8 @@
     {
       "id": "cca-handoff",
       "locale": "fr",
-      "content": "## Cas concret\n\nUne équipe reçoit un agent sans savoir annuler une exécution ni reprendre un paiement dont le résultat est inconnu. Elle ne dispose que d’un diagramme.\n\n## Décision d’architecture\n\nTransmettez les procédures d’arrêt, de vérification du statut, de reprise idempotente, d’escalade et de restauration. Documentez les dépendances, les responsables et les accès aux secrets sans copier leurs valeurs. Faites exécuter les procédures dans un environnement autorisé.\n\n## Explication\n\nUne réponse perdue ne prouve pas un échec. Vérifier l’effet et reprendre la même opération avec sa clé d’idempotence évite de créer un second paiement. La procédure décrit les accès contrôlés, la rotation et les responsables. Copier les valeurs secrètes dans le document accroît leur exposition et crée une copie rapidement obsolète. Une procédure écrite peut dépendre de droits manquants ou contenir une commande erronée. Son exécution dans un environnement autorisé vérifie qu’une autre équipe peut réellement l’utiliser.\n\n## Mise en pratique\n\nÉcrivez la première page de la procédure de paiement inconnu : source du statut, clé conservée, responsable et conditions d’escalade. N’y insérez aucun secret.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nUne équipe reçoit un agent sans savoir annuler une exécution ni reprendre un paiement dont le résultat est inconnu. Elle ne dispose que d’un diagramme.\n\n## Décision d’architecture\n\nTransmettez les procédures d’arrêt, de vérification du statut, de reprise idempotente, d’escalade et de restauration. Documentez les dépendances, les responsables et les accès aux secrets sans copier leurs valeurs. Faites exécuter les procédures dans un environnement autorisé.\n\n## Explication\n\nLe diagramme ne dit pas quoi faire quand une réponse de paiement disparaît. Fournissez la vérification du statut et la reprise avec la même clé, puis faites essayer la procédure à une autre équipe autorisée. Documentez qui gère les secrets et comment obtenir l’accès, sans copier leurs valeurs. Cet essai révèle les permissions manquantes et les commandes inutilisables.\n\n## Mise en pratique\n\nÉcrivez la première page de la procédure de paiement inconnu : source du statut, clé conservée, responsable et conditions d’escalade. N’y insérez aucun secret.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -2746,8 +2757,8 @@
     {
       "id": "cca-distribution-workflows",
       "locale": "fr",
-      "content": "## Cas concret\n\nPlusieurs équipes partagent un workflow de revue Claude Code dans un plugin. Elles doivent conserver les restrictions de sécurité communes tout en adaptant leurs conventions locales.\n\n## Décision d’architecture\n\nVersionnez les Skills, les hooks, les sous-agents et la configuration MCP nécessaires. Gouvernez le canal de mise à jour et le retour arrière. Séparez les contrôles obligatoires des préférences locales, puis examinez les dépendances et leurs permissions.\n\n## Explication\n\nLes restrictions obligatoires ne doivent pas dépendre d’une préférence locale ; les conventions restent adaptables dans ce cadre. La marketplace assure la distribution. Les permissions d’exécution et la revue des dépendances déterminent séparément ce que le paquet peut lire ou modifier. Une mise à jour partagée peut toucher plusieurs équipes. Une version identifiée, des validations et un retour arrière rendent ses effets contrôlables lorsqu’une régression survient.\n\n## Mise en pratique\n\nClassez les restrictions d’accès aux secrets, le style de revue et le canal de mise à jour entre exigences centrales et préférences locales. Décrivez le retour arrière d’un plugin défectueux.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nPlusieurs équipes partagent un workflow de revue Claude Code dans un plugin. Elles doivent conserver les restrictions de sécurité communes tout en adaptant leurs conventions locales.\n\n## Décision d’architecture\n\nVersionnez les Skills, les hooks, les sous-agents et la configuration MCP nécessaires. Gouvernez le canal de mise à jour et le retour arrière. Séparez les contrôles obligatoires des préférences locales, puis examinez les dépendances et leurs permissions.\n\n## Explication\n\nLe plugin distribue le workflow ; il ne lui accorde pas tous les droits. Gardez les restrictions communes obligatoires, puis laissez les équipes adapter leurs conventions à l’intérieur de ce cadre. Une mise à jour touche plusieurs équipes : identifiez sa version, vérifiez ses dépendances et préparez un retour arrière avant de la diffuser.\n\n## Mise en pratique\n\nClassez les restrictions d’accès aux secrets, le style de revue et le canal de mise à jour entre exigences centrales et préférences locales. Décrivez le retour arrière d’un plugin défectueux.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
@@ -2823,13 +2834,14 @@
     {
       "id": "cca-configuration-agent",
       "locale": "fr",
-      "content": "## Cas concret\n\nUn traitement CI sans interaction attend une approbation sans limite de temps. La solution proposée consiste à désactiver toutes les validations sur un environnement largement privilégié.\n\n## Décision d’architecture\n\nDéfinissez des outils et des permissions bornés, un environnement isolé et un résultat explicite en cas de refus. Vérifiez les modes disponibles dans la version déployée. Désactiver les demandes d’approbation ne fournit ni isolation ni contrôle des accès.\n\n## Explication\n\nLe traitement CI doit se terminer sans intervention humaine. Des droits bornés, une isolation et un refus explicite évitent à la fois une attente infinie et une autorisation globale. Supprimer les validations ne confine pas le processus. Un environnement d’exécution privilégié reste exposé si des contrôles indépendants ne limitent pas ses actions. Un résultat explicite permet l’arrêt ou l’escalade. Une attente indéfinie gaspille des ressources ; annoncer un succès alors que l’action a été omise masque le travail manquant.\n\n## Mise en pratique\n\nDécrivez la configuration minimale du traitement et son résultat lorsqu’un outil interdit est demandé. Vérifiez qu’il se termine sans attente humaine ni annonce de succès trompeuse.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
-      "verifiedOn": "2026-12-06",
+      "content": "## Cas concret\n\nUn traitement CI sans interaction attend une approbation sans limite de temps. La solution proposée consiste à désactiver toutes les validations sur un environnement largement privilégié.\n\n## Décision d’architecture\n\nDéfinissez des outils et des permissions bornés, un environnement isolé et un résultat explicite en cas de refus. Vérifiez les modes disponibles dans la version déployée. Désactiver les demandes d’approbation ne fournit ni isolation ni contrôle des accès.\n\n## Explication\n\nDans ce job CI, personne ne peut répondre à une demande d’approbation. Avec dontAsk, Claude Code refuse les actions qui exigeraient cette approbation au lieu d’attendre. Préautorisez uniquement les outils nécessaires, puis faites remonter un refus comme un travail non accompli : le runner ne doit pas annoncer un succès parce que le processus s’est terminé.\n\nacceptEdits permet notamment des modifications de fichiers sans approbation, mais ne rend pas toutes les commandes exécutables sans intervention. Le mode plan sert à préparer le travail, pas à réaliser la modification demandée. `bypassPermissions` contourne les contrôles usuels d’approbation, avec des exceptions documentées ; il ne crée aucune isolation. dontAsk n’est pas non plus une sandbox : une commande autorisée conserve les accès de son processus.\n\nUtilisez un conteneur isolé avec droits minimaux, identifiants à courte durée de vie et limites réseau adaptées. Comparez deux essais : une commande de test autorisée doit aboutir ; une commande nécessitant une approbation doit être refusée et produire un résultat explicite. Vérifiez les modes et règles dans la version réellement déployée.\n\n## Mise en pratique\n\nDécrivez la configuration minimale du traitement et son résultat lorsqu’un outil interdit est demandé. Vérifiez qu’il se termine sans attente humaine ni annonce de succès trompeuse.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
+      "verifiedOn": "2026-12-20",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
         "https://code.claude.com/docs/en/overview",
-        "https://code.claude.com/docs/en/permissions"
+        "https://code.claude.com/docs/en/permissions",
+        "https://code.claude.com/docs/en/permission-modes"
       ],
       "quiz": {
         "revision": "1",
@@ -2900,8 +2912,8 @@
     {
       "id": "cca-responsabilite-code",
       "locale": "fr",
-      "content": "## Cas concret\n\nUn agent propose une modification d’autorisation qui réussit les cas usuels, mais pourrait laisser un locataire lire les données d’un autre.\n\n## Décision d’architecture\n\nConservez un responsable humain, examinez la frontière d’autorisation et testez les accès refusés avant intégration. Appliquez les mêmes exigences de revue, de sécurité et de CI qu’à tout autre code. La génération ne constitue pas une approbation.\n\n## Explication\n\nLa génération propose une modification, sans approuver ni assumer l’exploitation ; les responsables humains évaluent ses conséquences. Un défaut d’autorisation apparaît souvent avec un acteur ou une ressource interdits. Un test d’accès autorisé et le typage ne démontrent pas que ces combinaisons sont refusées. La rapidité de génération et une explication convaincante ne prouvent pas la correction. Une revue par le responsable et les validations observables convenues doivent précéder la publication.\n\n## Mise en pratique\n\nRédigez un cas autorisé et un cas interclient refusé pour la modification. Précisez les preuves à fournir au responsable avant fusion et publication.\n\n## Repère de préparation\n\nContenu original de préparation au référentiel CCAR-P v1.1 applicable à partir du 7 décembre 2026. Vérifiez les fonctions disponibles et leurs conditions dans la documentation de la version et du service utilisés. Ce cours ne garantit pas la réussite à l’examen.",
-      "version": "2",
+      "content": "## Cas concret\n\nUn agent propose une modification d’autorisation qui réussit les cas usuels, mais pourrait laisser un locataire lire les données d’un autre.\n\n## Décision d’architecture\n\nConservez un responsable humain, examinez la frontière d’autorisation et testez les accès refusés avant intégration. Appliquez les mêmes exigences de revue, de sécurité et de CI qu’à tout autre code. La génération ne constitue pas une approbation.\n\n## Explication\n\nLe test habituel montre qu’un utilisateur autorisé réussit ; il ne montre pas que l’autre locataire est bloqué. Ajoutez ce cas refusé et examinez la vérification côté service avant intégration. Le responsable humain prend la décision de publication sur ces preuves, avec les mêmes exigences que pour un changement écrit à la main.\n\n## Mise en pratique\n\nRédigez un cas autorisé et un cas interclient refusé pour la modification. Précisez les preuves à fournir au responsable avant fusion et publication.\n\nPréparation originale · CCAR-P v1.1 · référentiel applicable au 7 décembre 2026.",
+      "version": "3",
       "verifiedOn": "2026-12-06",
       "sourceLinks": [
         "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",

@@ -42,3 +42,25 @@ test('both publications retain the same saved quiz identities and answer contrac
     }));
   expect(contracts(english)).toEqual(contracts(french));
 });
+
+test.each([
+  ['fr', french],
+  ['en', english],
+] as const)(
+  '%s ACR lesson teaches a runnable task with troubleshooting',
+  (_locale, publication) => {
+    const lesson = publication.lessons.find(
+      (entry) => entry.id === 'acr-tasks-construction',
+    )!;
+    expect(lesson.content).toContain(
+      'cmd: $Registry/extraction:$ID python -m pytest',
+    );
+    expect(lesson.content).toContain(
+      'az acr run --registry monregistre --file task.yaml .',
+    );
+    expect(lesson.content).toMatch(/exit code|code de sortie/);
+    expect(lesson.sourceLinks).toContain(
+      'https://learn.microsoft.com/en-us/azure/container-registry/container-registry-tasks-multi-step',
+    );
+  },
+);

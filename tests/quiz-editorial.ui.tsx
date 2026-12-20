@@ -90,6 +90,10 @@ test('la publication française fournit des raisons propres aux 80 corrections e
         'app-configuration-parametres',
         'kql-latence-erreurs',
         'postgresql-rag-recherche-filtree',
+        'acr-tasks-construction',
+        'container-apps-revisions',
+        'cosmos-indexation-coherence-ru',
+        'service-bus-traitement-fiabilite',
       ].includes(lesson.id)
         ? '3'
         : '2',

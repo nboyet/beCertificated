@@ -56,6 +56,10 @@ test('Claude FR/EN publie 39 leçons originales sourcées et 117 questions aux i
       expect(question.correctOptionId).toBe(
         original.quiz?.questions[qIndex].correctOptionId,
       );
+      expect(lesson.content).not.toContain(question.explanation);
+      expect(original.content).not.toContain(
+        original.quiz!.questions[qIndex].explanation,
+      );
       expect(question.explanation.length).toBeGreaterThan(100);
       expect(question.explanation).not.toBe(
         original.quiz?.questions[qIndex].explanation,
@@ -63,3 +67,48 @@ test('Claude FR/EN publie 39 leçons originales sourcées et 117 questions aux i
     }
   }
 });
+
+for (const locale of ['fr', 'en']) {
+  test(`Claude ${locale} explique les arbitrages runtime, Skill, contexte et CI`, () => {
+    const { lessons }: { lessons: Lesson[] } = require(
+      `../public/courses/claude-architect.${locale}.json`,
+    );
+    const examples = {
+      'cca-deploiement-runtime': [
+        'Amazon Bedrock',
+        'Vertex AI',
+        'Microsoft Foundry',
+        'Claude Managed Agents',
+        'Messages API',
+        'headless',
+        'Agent SDK',
+      ],
+      'cca-cache-skills': ['SKILL.md', 'cache_read_input_tokens'],
+      'cca-cycle-contexte': [
+        'effort',
+        'clear_tool_uses_20250919',
+        'CLAUDE.md',
+        'memory',
+      ],
+      'cca-configuration-agent': [
+        'dontAsk',
+        'acceptEdits',
+        'bypassPermissions',
+      ],
+    };
+    for (const [id, terms] of Object.entries(examples)) {
+      const lesson = lessons.find((entry) => entry.id === id)!;
+      for (const term of terms) expect(lesson.content).toContain(term);
+      expect(lesson.version).toBe('3');
+    }
+    expect(
+      lessons.find(({ id }) => id === 'cca-configuration-agent')!.sourceLinks,
+    ).toContain('https://code.claude.com/docs/en/permission-modes');
+    for (const lesson of lessons) {
+      expect(lesson.content).not.toContain('## Preparation note');
+      expect(lesson.content).not.toContain('## Repère de préparation');
+      expect(lesson.content).toContain('CCAR-P v1.1');
+      expect(lesson.verifiedOn).toBeTruthy();
+    }
+  });
+}
