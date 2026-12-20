@@ -183,9 +183,8 @@ test('lecture en ligne sans téléchargement et échec HTTP suivi de réessai', 
   );
   const catalog = require('../src/infrastructure/learning/claude-architect-catalog.json');
   await fireEvent.press(await screen.findByText(catalog[0].title));
-  await waitFor(() =>
-    expect(screen.getAllByText(catalog[0].title).length).toBeGreaterThan(1),
-  );
+  expect(await screen.findByText(catalog[0].title)).toBeTruthy();
+  expect(screen.getByLabelText('Contenu de la leçon')).toBeTruthy();
   expect(screen.queryByText('CONNEXION NÉCESSAIRE')).toBeNull();
   expect(
     [...mockRecords.keys()].filter((key) => key.includes('course-download')),

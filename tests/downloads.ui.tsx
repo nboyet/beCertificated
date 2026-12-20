@@ -803,9 +803,11 @@ test.each([
       screen.getByRole('progressbar', { name: 'Progression : Conteneurs' }),
     ).toHaveAccessibilityValue({ min: 0, max: 8, now: passes ? 1 : 0 });
     if (passes) {
-      const row = screen.getByRole('button', { name: `${saved}, terminée` });
-      expect(StyleSheet.flatten(row.props.style).borderColor).toBe('#087A61');
-      expect(screen.getByText('✓  Terminée')).toBeTruthy();
+      expect(
+        screen.getByRole('button', { name: `${saved}, terminée` }),
+      ).toBeTruthy();
+      expect(screen.getByText('✓')).toBeTruthy();
+      expect(screen.getByText('Terminée')).toBeTruthy();
     } else
       expect(
         screen.queryByRole('button', { name: `${saved}, terminée` }),
@@ -1077,7 +1079,7 @@ test('parcours garde les leçons accessibles quand la progression échoue puis r
   ).toBeTruthy();
 });
 
-test('parcours signale la leçon terminée avec bordure verte coche et statut accessible', async () => {
+test('parcours signale la leçon terminée avec coche et statut accessible', async () => {
   mockRecords.set(
     '@beCertified/lesson-progress/v1/acr-images-tags',
     'completed',
@@ -1088,11 +1090,10 @@ test('parcours signale la leçon terminée avec bordure verte coche et statut ac
     await screen.findByText('Progression : 1/28 leçons terminées'),
   ).toBeTruthy();
   const row = screen.getByRole('button', { name: `${unsaved}, terminée` });
-  expect(StyleSheet.flatten(row.props.style)).toMatchObject({
-    borderColor: '#087A61',
-    borderWidth: 2,
-  });
-  expect(screen.getByText('✓  Terminée')).toBeTruthy();
+  expect(row).toBeTruthy();
+  expect(screen.queryByText('01')).toBeNull();
+  expect(screen.getByText('✓')).toBeTruthy();
+  expect(screen.getByText('Terminée')).toBeTruthy();
 });
 
 test('seuil inclus valide exactement une réponse correcte sur deux sans changer la publication', async () => {

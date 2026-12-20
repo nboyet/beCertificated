@@ -453,8 +453,15 @@ test('quiz réussi puis échoué recalcule parcours et nouvelle ouverture exige 
   const completed = page.getByRole('button', {
     name: /^Images et étiquettes.*terminée$/,
   });
-  await expect(completed).toHaveCSS('border-color', 'rgb(8, 122, 97)');
-  await expect(page.getByText('✓  Terminée', { exact: true })).toBeVisible();
+  await expect(completed).toHaveCSS('border-top-width', '0px');
+  await expect(completed.getByText('✓', { exact: true })).toBeVisible();
+  await expect(completed.getByText('01', { exact: true })).toHaveCount(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await completed.evaluate((element) =>
+    element.scrollIntoView({ block: 'center' }),
+  );
+  await page.screenshot({ path: '/tmp/becertified-completed-list-390.png' });
+  await expect(page.getByText('Terminée', { exact: true })).toBeVisible();
   await completed.click();
   await expect(
     page.getByRole('button', { name: 'Quiz', exact: true }),

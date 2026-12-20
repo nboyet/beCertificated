@@ -1,3 +1,5 @@
+import { useIsFocused } from 'expo-router';
+import { ReaderNavigation } from './reader-navigation';
 import { claudeCourse } from '@/infrastructure/learning/courses';
 import { previewLessons, englishClaudeLessons } from './lesson-preview';
 import { ai200FullMockQuestionsEn } from '@/infrastructure/learning/ai-200-full-mock.en';
@@ -5,7 +7,13 @@ import { ai200MockQuestionsEn } from '@/infrastructure/learning/ai-200-mock.en';
 import { useLanguage } from '@/i18n/language';
 import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import {
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentRef,
+} from 'react';
 import {
   AccessibilityInfo,
   findNodeHandle,
@@ -38,6 +46,8 @@ const SafeAreaView = withUniwind(NativeSafeAreaView);
 
 export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
   const { t, locale } = useLanguage();
+  const focused = useIsFocused();
+  const { setHidden } = useContext(ReaderNavigation);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const focusPending = useRef(false);
   const pageHeading = useRef<ComponentRef<typeof RNText>>(null);
@@ -73,6 +83,11 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
     rows,
     openSource,
   } = useLearningScreen(downloads, courseId);
+  useEffect(() => {
+    if (!focused) return;
+    setHidden(result !== null);
+    return () => setHidden(false);
+  }, [result, focused, setHidden]);
   const progress = useCourseProgress(
     coursePage && !downloads,
     result !== null,
@@ -147,9 +162,12 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
   return (
     <SafeAreaView
       className="flex-1 bg-background"
-      edges={['top', 'left', 'right']}
+      edges={
+        result ? ['top', 'left', 'right', 'bottom'] : ['top', 'left', 'right']
+      }
     >
       <ScrollView
+        style={result ? { display: 'none' } : undefined}
         ref={scroll}
         contentContainerClassName="items-center pb-[120px]"
       >
@@ -393,16 +411,6 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
               )}
             </>
           )}
-          {result && (
-            <LessonReaderModal
-              key={locale}
-              result={result}
-              closeReader={closeReader}
-              openSource={openSource}
-              sourceError={sourceError}
-              progressStore={lessonProgressStore}
-            />
-          )}
           {(downloads || coursePage) && (
             <View className="flex-row gap-[12px] items-center py-[24px]">
               <View className="w-[25px] h-[25px] rounded-[13px] border-[1px] border-[#A5B4A4] items-center justify-center">
@@ -415,6 +423,16 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
           )}
         </View>
       </ScrollView>
+      {result && (
+        <LessonReaderModal
+          key={locale}
+          result={result}
+          closeReader={closeReader}
+          openSource={openSource}
+          sourceError={sourceError}
+          progressStore={lessonProgressStore}
+        />
+      )}
     </SafeAreaView>
   );
 }

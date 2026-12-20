@@ -1,3 +1,5 @@
+import { useContext } from 'react';
+import { ReaderNavigation } from './learning/reader-navigation';
 import { useLanguage } from '@/i18n/language';
 import {
   Tabs,
@@ -17,13 +19,19 @@ import {
 
 export default function AppTabs() {
   const { t } = useLanguage();
+  const { hidden } = useContext(ReaderNavigation);
   const { width } = useWindowDimensions();
   return (
     <Tabs style={{ flex: 1 }}>
       {Platform.OS === 'web' && <title>beCertified</title>}
-      <TabSlot style={{ flex: 1, marginTop: width <= 740 ? 78 : 0 }} />
+      <TabSlot
+        style={{ flex: 1, marginTop: !hidden && width <= 740 ? 78 : 0 }}
+      />
       <TabList asChild>
-        <View role="tablist" style={styles.nav}>
+        <View
+          role="tablist"
+          style={hidden ? { ...styles.nav, display: 'none' } : styles.nav}
+        >
           <Text className="hidden min-[381px]:flex" style={styles.brand}>
             bC<Text style={{ color: '#B46D4E' }}>.</Text>
           </Text>

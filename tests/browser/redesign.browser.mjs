@@ -87,16 +87,34 @@ for (const locale of ['fr', 'en']) {
           exact: true,
         })
         .click();
-      await page
-        .getByRole('button', {
-          name: locale === 'fr' ? /^Images et étiquettes/ : /^Images and tags/,
-        })
-        .click();
+      const selectedLesson = page.getByRole('button', {
+        name: locale === 'fr' ? /^Images et étiquettes/ : /^Images and tags/,
+      });
+      await selectedLesson.scrollIntoViewIfNeeded();
+      const listOffset = await selectedLesson.evaluate((element) => {
+        let parent = element.parentElement;
+        while (parent && getComputedStyle(parent).overflowY !== 'auto')
+          parent = parent.parentElement;
+        if (!parent) throw new Error('Course list scroll container missing');
+        parent.scrollTop += element.getBoundingClientRect().top - 180;
+        return parent.scrollTop;
+      });
+      expect(listOffset).toBeGreaterThan(0);
+      const originalTop = (await selectedLesson.boundingBox()).y;
+      await selectedLesson.click();
       const reader = page.getByLabel(
         locale === 'fr' ? 'Contenu de la leçon' : 'Lesson content',
         { exact: true },
       );
       await expect(reader).toBeVisible();
+      await expect(page.getByRole('tablist')).toBeHidden();
+      await expect(page.locator('[aria-modal="true"]')).toHaveCount(0);
+      const readerTop = await reader.boundingBox();
+      expect(readerTop.y).toBeLessThan(160);
+      expect(readerTop.height).toBeGreaterThan(600);
+      await page.screenshot({
+        path: `/tmp/becertified-reader-top-${locale}-${width}.png`,
+      });
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -127,6 +145,37 @@ for (const locale of ['fr', 'en']) {
         path: `/tmp/becertified-redesign-reader-${locale}-${width}.png`,
         animations: 'disabled',
       });
+      await page
+        .getByRole('button', {
+          name: locale === 'fr' ? 'Mon compte' : 'My account',
+          exact: true,
+        })
+        .click();
+      await expect(page.getByRole('tablist')).toBeVisible();
+      await page
+        .getByRole('tab', {
+          name: locale === 'fr' ? 'Leçons' : 'Lessons',
+          exact: true,
+        })
+        .click();
+      await expect(reader).toBeVisible();
+      await expect(page.getByRole('tablist')).toBeHidden();
+      await page
+        .getByRole('button', {
+          name: locale === 'fr' ? 'Fermer la leçon' : 'Close lesson',
+          exact: true,
+        })
+        .click();
+      await expect(
+        page.getByRole('button', {
+          name: locale === 'fr' ? 'Conteneurs' : 'Containers',
+          exact: true,
+        }),
+      ).toHaveAttribute('aria-expanded', 'true');
+      await expect(page.getByRole('tablist')).toBeVisible();
+      expect(
+        Math.abs((await selectedLesson.boundingBox()).y - originalTop),
+      ).toBeLessThan(2);
     });
   }
 }

@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { initializeStudyNotifications } from '@/infrastructure/learning/study-reminders';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
+import { ReaderNavigationProvider } from '@/components/learning/reader-navigation';
 import AppTabs from '@/components/app-tabs';
 
 SplashScreen.preventAutoHideAsync();
@@ -17,7 +18,9 @@ export default function TabLayout() {
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <AnimatedSplashOverlay />
-      <AppTabs />
+      <ReaderNavigationProvider>
+        <AppTabs />
+      </ReaderNavigationProvider>
     </ThemeProvider>
   );
 }

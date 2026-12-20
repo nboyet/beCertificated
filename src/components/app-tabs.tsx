@@ -1,10 +1,14 @@
+import { useContext } from 'react';
+import { ReaderNavigation } from './learning/reader-navigation';
 import { useLanguage } from '@/i18n/language';
 import { NativeTabs } from 'expo-router/native-tabs';
 
 export default function AppTabs() {
   const { t } = useLanguage();
+  const { hidden } = useContext(ReaderNavigation);
   return (
     <NativeTabs
+      hidden={hidden}
       backgroundColor="#F7F9FC"
       indicatorColor="#E3EBFF"
       labelStyle={{ selected: { color: '#2459D3' } }}
