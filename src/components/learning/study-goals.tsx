@@ -1,3 +1,4 @@
+import { useCSSVariable } from 'uniwind';
 import { useEffect, useState } from 'react';
 import { AppState, Platform, Pressable, TextInput, View } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -14,6 +15,10 @@ import type {
 
 export function StudyGoals({ active = true }: { active?: boolean }) {
   const { locale } = useLanguage();
+  const foreground = String(useCSSVariable('--color-foreground'));
+  const border = String(useCSSVariable('--color-border'));
+  const secondary = String(useCSSVariable('--color-secondary'));
+
   const en = locale === 'en';
   const [study, setStudy] = useState<ReturnType<typeof readStudy> | null>(null);
   const [reminder, setReminder] = useState<string | null>(null);
@@ -125,7 +130,7 @@ export function StudyGoals({ active = true }: { active?: boolean }) {
   }
   return (
     <View className="gap-[12px]">
-      <Text accessibilityRole="header" className="font-bold text-[#17243D]">
+      <Text accessibilityRole="header" className="font-bold text-foreground">
         {en ? 'Daily study goal' : 'Objectif quotidien'}
       </Text>
       <Text>
@@ -140,7 +145,7 @@ export function StudyGoals({ active = true }: { active?: boolean }) {
             : 'Choisissez un objectif pour commencer le suivi du temps d’étude.'}
         </Text>
       )}
-      <View className="flex-row gap-[6px] rounded-[12px] bg-[#EDF1E9] p-[4px]">
+      <View className="flex-row gap-[6px] rounded-[12px] bg-secondary p-[4px]">
         {([5, 15, 30] as const).map((minutes) => (
           <Pressable
             key={minutes}
@@ -154,7 +159,7 @@ export function StudyGoals({ active = true }: { active?: boolean }) {
             className="flex-1 min-h-[44px] items-center justify-center rounded-[8px]"
             style={{
               backgroundColor:
-                study?.minutes === minutes ? '#D3E5D9' : 'transparent',
+                study?.minutes === minutes ? secondary : 'transparent',
             }}
           >
             <Text>
@@ -169,7 +174,7 @@ export function StudyGoals({ active = true }: { active?: boolean }) {
           {study.reached ? ' · +20 XP ✓' : ''}
         </Text>
       )}
-      <View className="border-t border-[#E0E6EF] pt-[20px] gap-[12px]">
+      <View className="border-t border-border pt-[20px] gap-[12px]">
         <Text accessibilityRole="header" className="font-bold">
           {en ? 'Reminders' : 'Rappels'}
         </Text>
@@ -193,17 +198,17 @@ export function StudyGoals({ active = true }: { active?: boolean }) {
               flexShrink: 0,
               minHeight: 44,
               borderWidth: 1,
-              borderColor: '#BCCDC3',
+              borderColor: border,
               borderRadius: 8,
               padding: 12,
-              color: '#17243D',
+              color: foreground,
             }}
           />
           <Pressable
             accessibilityRole="button"
             disabled={saving}
             onPress={() => void remind(time)}
-            className="min-h-[44px] justify-center rounded-[8px] bg-[#D3E5D9] px-[12px]"
+            className="min-h-[44px] justify-center rounded-[8px] bg-secondary px-[12px]"
           >
             <Text>{en ? 'Save reminder' : 'Sauvegarder le rappel'}</Text>
           </Pressable>

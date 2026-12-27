@@ -1,4 +1,9 @@
 export const learning = {
+  appearance: 'Apparence',
+  lightTheme: 'Clair',
+  darkTheme: 'Sombre',
+  themeSaveError: 'Impossible d’enregistrer le thème. Réessayez.',
+
   dailyStudyReview: 'Réviser une question',
   dailyStudyResume: (title: string) => `Reprendre : ${title}`,
   dailyStudyReadError:

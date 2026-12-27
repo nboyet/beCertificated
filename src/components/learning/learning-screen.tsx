@@ -41,6 +41,8 @@ import { ai200MockQuestions } from '@/infrastructure/learning/ai-200-mock';
 import { MockExam } from './mock-exam';
 import { DailyStudy } from './daily-study';
 import { QuestionReviews } from './question-reviews';
+import { ChessCard } from './chess-card';
+import { ChessScreen } from './chess-screen';
 
 const SafeAreaView = withUniwind(NativeSafeAreaView);
 
@@ -60,6 +62,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
     : previewLessons;
   const [coursePage, setCoursePage] = useState(false);
   const [reviewPage, setReviewPage] = useState(false);
+  const [chessPage, setChessPage] = useState(false);
   const [examPage, setExamPage] = useState<'short' | 'full' | null>(null);
   const { width } = useWindowDimensions();
   const [mounted, setMounted] = useState(false);
@@ -106,12 +109,18 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [coursePage, examPage, reviewPage]);
+  }, [coursePage, examPage, reviewPage, chessPage]);
   function showCourse(show: boolean) {
     focusPending.current = true;
     setCoursePage(show);
     scroll.current?.scrollTo({ y: 0, animated: false });
   }
+  if (chessPage && !downloads)
+    return (
+      <SafeAreaView className="flex-1 bg-background" edges={['top', 'left', 'right']}>
+        <ChessScreen close={() => { focusPending.current = true; setChessPage(false); }} />
+      </SafeAreaView>
+    );
   if (reviewPage)
     return (
       <SafeAreaView
@@ -185,8 +194,8 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                 compact && 'mb-[20px]',
               )}
             >
-              <Text className="text-[25px] font-extrabold tracking-[-1px] text-[#17243D]">
-                be<RNText className="text-[#2459D3]">Certified</RNText>
+              <Text className="text-[25px] font-extrabold tracking-[-1px] text-foreground">
+                be<RNText className="text-primary">Certified</RNText>
                 <RNText className="text-[#B46D4E]">.</RNText>
               </Text>
             </View>
@@ -202,7 +211,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                 ref={pageHeading}
                 tabIndex={-1}
                 accessibilityRole="header"
-                className="text-[43px] leading-[56px] pb-[4px] tracking-[-1.9px] font-extrabold text-[#17243D]"
+                className="text-[43px] leading-[56px] pb-[4px] tracking-[-1.9px] font-extrabold text-foreground"
               >
                 {downloads
                   ? t.downloads
@@ -213,7 +222,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                     : t.lessons}
               </Text>
               {downloads && (
-                <Text className="text-[15px] leading-[23px] text-[#58677D] mt-[14px]">
+                <Text className="text-[15px] leading-[23px] text-muted-foreground mt-[14px]">
                   {t.offlineLessonsDescription}
                 </Text>
               )}
@@ -251,13 +260,14 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
               />
             </View>
           )}
+          {!downloads && !coursePage && <ChessCard open={() => setChessPage(true)} />}
           {!downloads && !coursePage && (
             <Pressable
               accessibilityRole="button"
               onPress={() => setReviewPage(true)}
               className="min-h-[44px] justify-center"
             >
-              <Text className="text-[#2459D3] font-bold">{t.reviewTitle}</Text>
+              <Text className="text-primary font-bold">{t.reviewTitle}</Text>
             </Pressable>
           )}
           {coursePage && !downloads && (
@@ -295,7 +305,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                     className="h-[10px] rounded-full bg-secondary overflow-hidden"
                   >
                     <View
-                      className="h-full bg-[#2459D3]"
+                      className="h-full bg-primary"
                       style={{
                         width: `${rows.length ? (progress.completed.length / rows.length) * 100 : 0}%`,
                       }}
@@ -326,7 +336,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
               {downloads && (
                 <View className="flex-row items-center gap-[14px] mb-[20px]">
                   <View className="flex-1">
-                    <Text className="text-[10px] tracking-[1.8px] font-extrabold text-[#2459D3] mb-[10px]">
+                    <Text className="text-[10px] tracking-[1.8px] font-extrabold text-primary mb-[10px]">
                       {t.offlineBadge}
                     </Text>
                     <Text
@@ -338,7 +348,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                         : 'AI-200 · Azure'}
                     </Text>
                   </View>
-                  <Text className="text-[#53654F] border-[#D7DFCD] border-[1px] rounded-[8px] p-[10px] text-[11px] font-bold">
+                  <Text className="text-muted-foreground border-border border-[1px] rounded-[8px] p-[10px] text-[11px] font-bold">
                     AI-200
                   </Text>
                 </View>
@@ -381,9 +391,9 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                     accessibilityLabel={t.shortExam}
                     accessibilityHint={t.shortExamHint}
                     onPress={() => setExamPage('short')}
-                    className="min-h-[44px] justify-center items-center rounded-[9px] border border-[#2459D3] bg-secondary px-[16px] py-[12px]"
+                    className="min-h-[44px] justify-center items-center rounded-[9px] border border-primary bg-secondary px-[16px] py-[12px]"
                   >
-                    <Text className="text-[#2459D3] font-bold">
+                    <Text className="text-primary font-bold">
                       {t.shortExamButton}
                     </Text>
                   </Pressable>
@@ -392,9 +402,9 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                     accessibilityLabel={t.fullExam}
                     accessibilityHint={t.fullExamHint}
                     onPress={() => setExamPage('full')}
-                    className="min-h-[44px] justify-center items-center rounded-[9px] border border-[#2459D3] bg-secondary px-[16px] py-[12px]"
+                    className="min-h-[44px] justify-center items-center rounded-[9px] border border-primary bg-secondary px-[16px] py-[12px]"
                   >
-                    <Text className="text-[#2459D3] font-bold">
+                    <Text className="text-primary font-bold">
                       {t.fullExamButton}
                     </Text>
                   </Pressable>
@@ -403,7 +413,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                     onPress={() => setReviewPage(true)}
                     className="min-h-[44px] justify-center"
                   >
-                    <Text className="text-[#2459D3] font-bold">
+                    <Text className="text-primary font-bold">
                       {t.reviewTitle}
                     </Text>
                   </Pressable>
@@ -413,10 +423,10 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
           )}
           {(downloads || coursePage) && (
             <View className="flex-row gap-[12px] items-center py-[24px]">
-              <View className="w-[25px] h-[25px] rounded-[13px] border-[1px] border-[#A5B4A4] items-center justify-center">
-                <Text className="text-[#71856C] text-[13px]">i</Text>
+              <View className="w-[25px] h-[25px] rounded-[13px] border-[1px] border-border items-center justify-center">
+                <Text className="text-muted-foreground text-[13px]">i</Text>
               </View>
-              <Text className="flex-1 text-[#758071] text-[11px] leading-[18px]">
+              <Text className="flex-1 text-muted-foreground text-[11px] leading-[18px]">
                 {t.downloadGuidance}
               </Text>
             </View>

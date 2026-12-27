@@ -98,14 +98,14 @@ export function LessonReaderModal({
       className={
         quizVisible
           ? 'flex-1 justify-center items-center p-[10px] bg-[rgba(15,_26,_49,_0.55)]'
-          : 'flex-1 items-center bg-white'
+          : 'flex-1 items-center bg-card'
       }
     >
       <View
         className={
           quizVisible
-            ? 'bg-white rounded-[18px] p-[18px] w-[100%] max-w-[800px] max-h-[94%] gap-[12px]'
-            : 'flex-1 bg-white p-[20px] w-[100%] max-w-[800px] gap-[16px]'
+            ? 'bg-card rounded-[18px] p-[18px] w-[100%] max-w-[800px] max-h-[94%] gap-[12px]'
+            : 'flex-1 bg-card p-[20px] w-[100%] max-w-[800px] gap-[16px]'
         }
         accessibilityViewIsModal={quizVisible}
       >
@@ -125,7 +125,7 @@ export function LessonReaderModal({
             onPress={closeReader}
             className="min-h-[44px] justify-center"
           >
-            <Text className="text-[#52627B] text-[13px] font-semibold">
+            <Text className="text-muted-foreground text-[13px] font-semibold">
               {readingLesson
                 ? locale === 'fr'
                   ? '‹ Retour'
@@ -137,7 +137,7 @@ export function LessonReaderModal({
             ref={heading}
             tabIndex={-1}
             accessibilityRole="header"
-            className="text-[11px] tracking-[1.8px] font-extrabold text-[#2459D3]"
+            className="text-[11px] tracking-[1.8px] font-extrabold text-primary"
           >
             {result.status === 'opened'
               ? practiceVisible
@@ -153,7 +153,7 @@ export function LessonReaderModal({
             onPress={() => router.navigate('/account')}
             className="min-h-[44px] justify-center rounded-[8px] bg-secondary px-[10px]"
           >
-            <Text className="text-[13px] font-semibold text-[#52627B]">
+            <Text className="text-[13px] font-semibold text-muted-foreground">
               {t.account}
             </Text>
           </Pressable>
@@ -234,7 +234,7 @@ export function LessonReaderModal({
                   return code ? (
                     <View
                       key={index}
-                      className="gap-[6px] bg-[#EEF2F8] rounded-[8px] p-[12px]"
+                      className="gap-[6px] bg-secondary rounded-[8px] p-[12px]"
                     >
                       <Text className="text-[12px] font-bold">
                         {code[1] === 'bash'
@@ -248,7 +248,7 @@ export function LessonReaderModal({
                           selectable
                           accessibilityLabel={t.commands(code[1])}
                           style={{ fontFamily: Fonts.mono }}
-                          className="text-[#27364F] text-[13px] leading-[22px]"
+                          className="text-foreground text-[13px] leading-[22px]"
                         >
                           {code[2]}
                         </Text>
@@ -295,7 +295,7 @@ export function LessonReaderModal({
                               className={
                                 section
                                   ? 'mt-[20px] text-[20px] font-bold text-foreground'
-                                  : 'text-[#27364F] leading-[27px] text-[17px]'
+                                  : 'text-foreground leading-[27px] text-[17px]'
                               }
                             >
                               {(section?.[1] ?? paragraph)
@@ -345,7 +345,7 @@ export function LessonReaderModal({
                   onPress={() => setPracticeVisible(true)}
                   className="min-h-[44px] justify-center"
                 >
-                  <Text className="text-[#2459D3] font-bold">{t.practice}</Text>
+                  <Text className="text-primary font-bold">{t.practice}</Text>
                 </Pressable>
               ) : result.lesson.id === previewLessonId ||
                 result.lesson.id === 'kql-latence-erreurs' ||
@@ -360,7 +360,7 @@ export function LessonReaderModal({
                 />
               )}
               {!result.lesson.quiz && <Text>{t.quizUpdateGuidance}</Text>}
-              <View className="gap-[6px] border-t-[1px] border-[#E0E6EF] pt-[15px]">
+              <View className="gap-[6px] border-t-[1px] border-border pt-[15px]">
                 <Text className="text-muted-foreground text-[12px] leading-[19px]">
                   {t.versionVerified(
                     result.lesson.version,
@@ -377,7 +377,7 @@ export function LessonReaderModal({
                   onPress={() => setSourcesExpanded((expanded) => !expanded)}
                   className="min-h-[44px] justify-center"
                 >
-                  <Text className="text-[#2459D3] font-bold">
+                  <Text className="text-primary font-bold">
                     {t.sources} {sourcesExpanded ? '−' : '+'}
                   </Text>
                 </Pressable>
@@ -394,7 +394,7 @@ export function LessonReaderModal({
                       onPress={() => void openSource(link)}
                       className="min-h-[44px] justify-center"
                     >
-                      <Text className="text-[#2459D3] text-[13px] underline">
+                      <Text className="text-primary text-[13px] underline">
                         {link} ↗
                       </Text>
                     </Pressable>
@@ -410,7 +410,7 @@ export function LessonReaderModal({
               </View>
             </>
           ) : (
-            <Text className="text-[#27364F] leading-[27px] text-[17px]">
+            <Text className="text-foreground leading-[27px] text-[17px]">
               {t.connectToDownload}
             </Text>
           )}
@@ -425,13 +425,13 @@ export function LessonReaderModal({
               setAttemptStarted(true);
               setQuizVisible(true);
             }}
-            className="min-h-[44px] justify-center border-t-[1px] border-[#E0E6EF]"
+            className="min-h-[44px] justify-center border-t-[1px] border-border"
           >
             <Text
               className={
                 !reachedEnd || attemptStarted
                   ? 'text-muted-foreground font-bold'
-                  : 'text-[#2459D3] font-bold'
+                  : 'text-primary font-bold'
               }
             >
               {t.quiz}

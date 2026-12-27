@@ -1,1 +1,5 @@
-export { useColorScheme } from 'react-native';
+import { useDarkMode } from './use-dark-mode';
+
+export function useColorScheme() {
+  return useDarkMode() ? 'dark' : 'light';
+}

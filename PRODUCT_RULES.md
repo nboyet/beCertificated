@@ -1,5 +1,19 @@
 # Product rules
 
+## Échecs et mode sombre — demande du 2026-12-27
+
+Demandes utilisateur : catégorie Échecs visuelle sans lignes de notation, Londres selon les réponses adverses, jeux répétables pour repérer et améliorer les faiblesses, pédagogie inspirée de livres et de psychologie de l’apprentissage, mode sombre global. Implémentation directe autorisée sans nouvel aval.
+
+**Conception implémentée :** contenu original FR/EN embarqué, blancs joués, cinq leçons et 23 décisions : « Londres : sortir le fou avant les pions » (7), « Londres : le triangle sous pression » (4), « Londres : accepter l’échange des fous » (3), « Londres : préparer puis ouvrir le centre » (3), « Italienne : centre et développement » (6). Démonstration du coup et de la réponse noire lorsqu’une position suivante existe ; test tactile sans solution avant réponse, puis correction explicative. Suivi local par position : erreurs et réussites sur les premiers choix de chaque passage ; reprise ciblée lorsque erreurs > réussites, égalité exclue. Rejouer ouvre un nouveau passage. Aucun moteur de partie libre. XP, progression et téléchargements existants inchangés.
+
+Thème global clair/sombre dans Compte, sauvegardé localement, clair par défaut. Lecture de préférence refusée : repli silencieux, sans changement du thème courant ni écrasement ; écriture refusée : erreur visible, thème précédent conservé, nouvel essai par sélection. Suivi échecs illisible : erreur et rechargement ; sauvegarde refusée : résultat non sauvegardé signalé, ancien suivi conservé et réessai disponible.
+
+**Vérifications finales rapportées — 2026-12-27 :** 216 tests Jest, 19 Vitest, TypeScript, lint, contrôle du diff et exports Expo Android/iOS/web finaux réussis. Chrome : 27/27, traces configurées sur échec ; total 74,341 s, corps de tests cumulés 66,545 s, préparation/runner estimés à 7,796 s par différence.
+
+Deux dépassements précédents du délai de 60 s concernaient le retour au lecteur depuis Téléchargements via Compte ; parcours ensuite réussi isolément puis dans la suite complète. Cause inconnue. Avertissement d’hydratation Expo en développement toujours non résolu. Aucun APK généré, appareil ou déploiement vérifié. Résultats fournis consignés sans relance lors de cette mise à jour. Suite : retour utilisateur.
+
+Références descriptives conservées dans le document local `docs/13_echecs.md` ; `docs/*` ignoré localement.
+
 ## Status and authority
 
 This is the authoritative product specification. [AGENTS.md](AGENTS.md) defines the mandatory workflow. Requirements below are settled unless explicitly labelled proposed or unresolved. Open questions must remain open until agreed with the user; they must not become implicit implementation defaults.

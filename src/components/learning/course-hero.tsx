@@ -1,3 +1,4 @@
+import { useDarkMode } from '@/hooks/use-dark-mode';
 import { useLanguage } from '@/i18n/language';
 import { Text } from '@/components/ui/text';
 import { Pressable, View } from 'react-native';
@@ -12,8 +13,9 @@ export function CourseHero({
   title?: string;
 }) {
   const { t, locale } = useLanguage();
+  const dark = useDarkMode();
   const claude = !!title;
-  const ink = claude ? '#693D2D' : '#FFFFFF';
+  const ink = claude ? (dark ? '#F3C4AD' : '#693D2D') : '#FFFFFF';
   return (
     <Pressable
       accessibilityRole="button"
@@ -28,7 +30,7 @@ export function CourseHero({
       style={{
         flex: compact ? undefined : 1,
         minWidth: 0,
-        backgroundColor: claude ? '#F5E6DA' : '#2454D1',
+        backgroundColor: claude ? (dark ? '#3A2925' : '#F5E6DA') : '#2454D1',
         borderRadius: 22,
         overflow: 'hidden',
       }}

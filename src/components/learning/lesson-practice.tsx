@@ -1,3 +1,4 @@
+import { useCSSVariable } from 'uniwind';
 import { useLanguage } from '@/i18n/language';
 import { useId, useState } from 'react';
 import { Platform, Pressable, TextInput, View } from 'react-native';
@@ -13,6 +14,10 @@ export function LessonPractice({
   onReturn: () => void;
 }) {
   const { t } = useLanguage();
+  const foreground = String(useCSSVariable('--color-foreground'));
+  const border = String(useCSSVariable('--color-border'));
+  const primary = String(useCSSVariable('--color-primary'));
+
   const [reference, setReference] = useState('');
   const [selection, setSelection] = useState(() => new Map<string, string>());
   const [feedback, setFeedback] = useState<ReturnType<
@@ -54,13 +59,13 @@ export function LessonPractice({
         accessibilityLabel={
           Platform.OS === 'web' ? t.simulatedTagsDigests : undefined
         }
-        className="gap-[8px] bg-[#EEF2F8] p-[12px] rounded-[8px]"
+        className="gap-[8px] bg-secondary p-[12px] rounded-[8px]"
       >
         {practice.tags.map((item) =>
           Platform.OS === 'web' ? (
             <span
               key={item.tag}
-              style={{ overflowWrap: 'anywhere', color: '#27364F' }}
+              style={{ overflowWrap: 'anywhere', color: foreground }}
             >
               {item.tag} : {item.digest}
             </span>
@@ -77,7 +82,7 @@ export function LessonPractice({
             display: 'flex',
             flexDirection: 'column',
             gap: 8,
-            color: '#27364F',
+            color: foreground,
           }}
         >
           {t.imageReference}
@@ -90,7 +95,7 @@ export function LessonPractice({
             style={{
               minHeight: 44,
               padding: 10,
-              border: '1px solid #A5B4A4',
+              border: `1px solid ${border}`,
               borderRadius: 8,
               width: '100%',
               boxSizing: 'border-box',
@@ -108,7 +113,7 @@ export function LessonPractice({
             editable={!feedback}
             autoCapitalize="none"
             autoCorrect={false}
-            className="min-h-[44px] border-[1px] border-[#A5B4A4] rounded-[8px] p-[10px]"
+            className="min-h-[44px] border-[1px] border-border rounded-[8px] p-[10px]"
           />
         </View>
       )}
@@ -133,9 +138,9 @@ export function LessonPractice({
                     alignItems: 'center',
                     gap: 10,
                     borderRadius: 8,
-                    border: '1px solid #A5B4A4',
+                    border: `1px solid ${border}`,
                     padding: 10,
-                    color: '#27364F',
+                    color: foreground,
                   }}
                 >
                   <input
@@ -149,7 +154,7 @@ export function LessonPractice({
                         new Map(current).set(question.id, option.id),
                       )
                     }
-                    style={{ accentColor: '#2459D3', flexShrink: 0 }}
+                    style={{ accentColor: primary, flexShrink: 0 }}
                   />
                   <Text className="flex-1">{option.label}</Text>
                 </label>
@@ -165,9 +170,9 @@ export function LessonPractice({
                       new Map(current).set(question.id, option.id),
                     )
                   }
-                  className="min-h-[44px] flex-row items-center gap-[10px] rounded-[8px] border-[1px] border-[#A5B4A4] p-[10px]"
+                  className="min-h-[44px] flex-row items-center gap-[10px] rounded-[8px] border-[1px] border-border p-[10px]"
                 >
-                  <Text aria-hidden className="text-[#2459D3]">
+                  <Text aria-hidden className="text-primary">
                     {checked ? '◉' : '○'}
                   </Text>
                   <Text className="flex-1">{option.label}</Text>
@@ -186,7 +191,7 @@ export function LessonPractice({
         onPress={() => (feedback ? reset() : submit())}
         className="min-h-[44px] justify-center"
       >
-        <Text className="text-[#2459D3] font-bold">
+        <Text className="text-primary font-bold">
           {feedback ? t.restartPractice : t.submitAnswers}
         </Text>
       </Pressable>
@@ -200,9 +205,7 @@ export function LessonPractice({
         onPress={onReturn}
         className="min-h-[44px] justify-center"
       >
-        <Text className="text-[#2459D3] font-bold">
-          {t.returnToLessonButton}
-        </Text>
+        <Text className="text-primary font-bold">{t.returnToLessonButton}</Text>
       </Pressable>
       {Platform.OS === 'web' ? (
         <form

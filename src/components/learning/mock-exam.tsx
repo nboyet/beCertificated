@@ -1,3 +1,4 @@
+import { useCSSVariable } from 'uniwind';
 import { useLanguage } from '@/i18n/language';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
@@ -30,6 +31,9 @@ export function MockExam({
   close: () => void;
 }) {
   const { t, locale } = useLanguage();
+  const foreground = String(useCSSVariable('--color-foreground'));
+  const border = String(useCSSVariable('--color-border'));
+
   const durationMinutes = full ? 60 : 12;
   const [exam] = useState(() =>
     createMockExam(store, questions, Date.now, durationMinutes, locale),
@@ -91,7 +95,7 @@ export function MockExam({
     }
   }, [result]);
   const buttonClass =
-    'min-h-[44px] justify-center rounded-[8px] border-[1px] border-[#A5B4A4] p-[10px]';
+    'min-h-[44px] justify-center rounded-[8px] border-[1px] border-border p-[10px]';
   return (
     <View className="flex-1">
       {studyError && (
@@ -102,7 +106,7 @@ export function MockExam({
         </Text>
       )}
       {state.error && (
-        <View className="gap-[8px] bg-[#F3E5CB] p-[12px]">
+        <View className="gap-[8px] bg-secondary p-[12px]">
           <Text accessibilityRole="alert">{t.examStorageError}</Text>
           <Pressable
             accessibilityRole="button"
@@ -112,12 +116,12 @@ export function MockExam({
             onPress={() => void exam.retry()}
             className={buttonClass}
           >
-            <Text className="text-[#2459D3] font-bold">{t.retry}</Text>
+            <Text className="text-primary font-bold">{t.retry}</Text>
           </Pressable>
         </View>
       )}
       {state.attempt && !result && remaining !== null && (
-        <View className="items-center bg-[#FFFFFF] p-[12px]">
+        <View className="items-center bg-card p-[12px]">
           <Text className="text-[20px] font-bold">
             {t.timeRemaining(
               `${Math.floor(remaining / 60)}`.padStart(2, '0') +
@@ -142,7 +146,7 @@ export function MockExam({
             }}
             className="min-h-[44px] justify-center"
           >
-            <Text className="text-[#2459D3] font-bold">
+            <Text className="text-primary font-bold">
               {t.returnToCourseButton}
             </Text>
           </Pressable>
@@ -150,11 +154,11 @@ export function MockExam({
             ref={heading}
             tabIndex={-1}
             accessibilityRole="header"
-            className="text-[32px] font-extrabold text-[#17243D]"
+            className="text-[32px] font-extrabold text-foreground"
           >
             {full ? t.fullExamTitle : t.shortExamTitle}
           </Text>
-          <Text className="text-[15px] leading-[23px] text-[#58677D]">
+          <Text className="text-[15px] leading-[23px] text-muted-foreground">
             {full ? t.fullExamDescription : t.shortExamDescription}
           </Text>
           {!state.loaded && !state.error && <Text>{t.examLoading}</Text>}
@@ -190,11 +194,9 @@ export function MockExam({
                 }}
                 className={buttonClass}
               >
-                <Text className="text-[#2459D3] font-bold">
-                  {t.startUntimed}
-                </Text>
+                <Text className="text-primary font-bold">{t.startUntimed}</Text>
               </Pressable>
-              <View className="rounded-[8px] bg-[#F3E5CB] p-[12px] gap-[6px]">
+              <View className="rounded-[8px] bg-secondary p-[12px] gap-[6px]">
                 <Text>{t.timerContinues}</Text>
                 <Text className="text-[12px]">
                   {t.duration(durationMinutes)}
@@ -211,7 +213,7 @@ export function MockExam({
                 }}
                 className={buttonClass}
               >
-                <Text className="text-[#2459D3] font-bold">{t.startTimed}</Text>
+                <Text className="text-primary font-bold">{t.startTimed}</Text>
               </Pressable>
             </View>
           )}
@@ -221,7 +223,7 @@ export function MockExam({
               {questions.map((question, index) => (
                 <View
                   key={question.id}
-                  className="gap-[10px] rounded-[12px] bg-[#FFFFFF] p-[18px]"
+                  className="gap-[10px] rounded-[12px] bg-card p-[18px]"
                 >
                   <Text className="font-bold text-[18px]">
                     {t.examQuestion(index + 1, question.prompt)}
@@ -291,9 +293,9 @@ export function MockExam({
                             alignItems: 'center',
                             gap: 10,
                             borderRadius: 8,
-                            border: '1px solid #A5B4A4',
+                            border: `1px solid ${border}`,
                             padding: 10,
-                            color: '#27364F',
+                            color: foreground,
                             background: 'transparent',
                             textAlign: 'left',
                           }}
@@ -309,7 +311,7 @@ export function MockExam({
                           accessibilityState={{ checked, disabled }}
                           disabled={disabled}
                           onPress={() => void exam.answer(index, option.id)}
-                          className="min-h-[44px] flex-row items-center gap-[10px] rounded-[8px] border-[1px] border-[#A5B4A4] p-[10px]"
+                          className="min-h-[44px] flex-row items-center gap-[10px] rounded-[8px] border-[1px] border-border p-[10px]"
                         >
                           <Text aria-hidden>{checked ? '◉' : '○'}</Text>
                           <Text className="flex-1">{option.label}</Text>
@@ -327,7 +329,7 @@ export function MockExam({
                 onPress={() => void exam.finish()}
                 className={buttonClass}
               >
-                <Text className="text-[#2459D3] font-bold">{t.finishExam}</Text>
+                <Text className="text-primary font-bold">{t.finishExam}</Text>
               </Pressable>
             </>
           )}
@@ -342,7 +344,7 @@ export function MockExam({
               {questions.map((question, index) => (
                 <View
                   key={question.id}
-                  className="gap-[8px] rounded-[12px] bg-[#FFFFFF] p-[18px]"
+                  className="gap-[8px] rounded-[12px] bg-card p-[18px]"
                 >
                   <Text className="font-bold">
                     {t.examQuestion(index + 1, question.prompt)}

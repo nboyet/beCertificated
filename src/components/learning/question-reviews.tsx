@@ -116,7 +116,7 @@ export function QuestionReviews({
               disabled={busy || answer !== null}
               accessibilityState={{ disabled: busy || answer !== null }}
               onPress={() => void submit(option.id)}
-              className="min-h-[44px] justify-center rounded-[8px] border-[1px] border-[#A5B4A4] p-[10px]"
+              className="min-h-[44px] justify-center rounded-[8px] border-[1px] border-border p-[10px]"
             >
               <Text>{option.label}</Text>
             </Pressable>

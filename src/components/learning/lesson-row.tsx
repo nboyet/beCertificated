@@ -39,17 +39,14 @@ export function LessonRow({
       accessibilityState={{ disabled: locked }}
       disabled={locked}
       onPress={() => void open(lesson.id, lesson.locale)}
-      className="flex-row items-center gap-[14px] py-[23px] border-b-[1px] border-[#E6EAF1] active:opacity-[0.65]"
+      className="flex-row items-center gap-[14px] py-[23px] border-b-[1px] border-border active:opacity-[0.65]"
     >
-      <View
-        style={lesson.completed ? { backgroundColor: '#E5F4ED' } : undefined}
-        className="w-[36px] h-[36px] rounded-full bg-[#EEF2F8] items-center justify-center"
-      >
+      <View className="w-[36px] h-[36px] rounded-full bg-secondary items-center justify-center">
         <Text
           className={
             lesson.completed
-              ? 'text-[20px] font-bold text-[#087A61]'
-              : 'text-[13px] text-[#52627B]'
+              ? 'text-[20px] font-bold text-success'
+              : 'text-[13px] text-muted-foreground'
           }
         >
           {lesson.completed ? '✓' : String(index + 1).padStart(2, '0')}
@@ -66,7 +63,7 @@ export function LessonRow({
               : t.lessonLanguage(lesson.locale)}
           </Text>
           {lesson.completed && (
-            <Text className="text-[#087A61] text-[11px] font-semibold">
+            <Text className="text-success text-[11px] font-semibold">
               {t.completedBadge}
             </Text>
           )}
@@ -74,7 +71,7 @@ export function LessonRow({
             <Text
               className={
                 downloaded
-                  ? 'text-[#52627B] text-[11px] font-semibold'
+                  ? 'text-muted-foreground text-[11px] font-semibold'
                   : 'text-muted-foreground text-[12px] leading-[19px]'
               }
             >
@@ -83,7 +80,7 @@ export function LessonRow({
           )}
         </View>
       </View>
-      {!locked && <Text className="text-[23px] text-[#2459D3] p-[5px]">›</Text>}
+      {!locked && <Text className="text-[23px] text-primary p-[5px]">›</Text>}
     </Pressable>
   );
 }

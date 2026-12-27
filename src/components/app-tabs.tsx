@@ -1,17 +1,28 @@
+import { useCSSVariable } from 'uniwind';
 import { useContext } from 'react';
 import { ReaderNavigation } from './learning/reader-navigation';
 import { useLanguage } from '@/i18n/language';
 import { NativeTabs } from 'expo-router/native-tabs';
 
 export default function AppTabs() {
+  const background = String(useCSSVariable('--color-background'));
+  const secondary = String(useCSSVariable('--color-secondary'));
+  const primary = String(useCSSVariable('--color-primary'));
+  const muted_foreground = String(useCSSVariable('--color-muted-foreground'));
+
   const { t } = useLanguage();
   const { hidden } = useContext(ReaderNavigation);
   return (
     <NativeTabs
       hidden={hidden}
-      backgroundColor="#F7F9FC"
-      indicatorColor="#E3EBFF"
-      labelStyle={{ selected: { color: '#2459D3' } }}
+      backgroundColor={background}
+      indicatorColor={secondary}
+      tintColor={primary}
+      iconColor={{ default: muted_foreground, selected: primary }}
+      labelStyle={{
+        default: { color: muted_foreground },
+        selected: { color: primary },
+      }}
     >
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>{t.lessons}</NativeTabs.Trigger.Label>

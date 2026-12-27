@@ -1,3 +1,4 @@
+import { useCSSVariable } from 'uniwind';
 import { useLanguage } from '@/i18n/language';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
@@ -33,6 +34,9 @@ export function LessonQuiz({
   onSavingChange: (saving: boolean) => void;
 }) {
   const { t, locale } = useLanguage();
+  const foreground = String(useCSSVariable('--color-foreground'));
+  const border = String(useCSSVariable('--color-border'));
+
   const [answers, setAnswers] = useState<string[]>([]);
   const [index, setIndex] = useState(0);
   const [result, setResult] = useState<LessonQuizResult | null>(null);
@@ -91,9 +95,7 @@ export function LessonQuiz({
         onPress={onReturn}
         className="min-h-[44px] justify-center"
       >
-        <Text className="text-[#2459D3] font-bold">
-          {t.returnToLessonButton}
-        </Text>
+        <Text className="text-primary font-bold">{t.returnToLessonButton}</Text>
       </Pressable>
       <Text
         ref={heading}
@@ -132,14 +134,14 @@ export function LessonQuiz({
                     alignItems: 'center',
                     gap: 10,
                     borderRadius: 8,
-                    border: '1px solid #A5B4A4',
+                    border: `1px solid ${border}`,
                     padding: 10,
-                    color: '#27364F',
+                    color: foreground,
                     background: 'transparent',
                     textAlign: 'left',
                   }}
                 >
-                  <Text aria-hidden className="text-[#2459D3]">
+                  <Text aria-hidden className="text-primary">
                     {answer === option.id ? '◉' : '○'}
                   </Text>
                   <Text className="flex-1">{option.label}</Text>
@@ -161,9 +163,9 @@ export function LessonQuiz({
                         : current,
                     )
                   }
-                  className="min-h-[44px] flex-row items-center gap-[10px] rounded-[8px] border-[1px] border-[#A5B4A4] p-[10px]"
+                  className="min-h-[44px] flex-row items-center gap-[10px] rounded-[8px] border-[1px] border-border p-[10px]"
                 >
-                  <Text aria-hidden className="text-[#2459D3]">
+                  <Text aria-hidden className="text-primary">
                     {answer === option.id ? '◉' : '○'}
                   </Text>
                   <Text className="flex-1">{option.label}</Text>
@@ -193,7 +195,7 @@ export function LessonQuiz({
             }}
             className="min-h-[44px] justify-center"
           >
-            <Text className="text-[#2459D3] font-bold">{t.next}</Text>
+            <Text className="text-primary font-bold">{t.next}</Text>
           </Pressable>
         </>
       ) : (
@@ -215,7 +217,7 @@ export function LessonQuiz({
                 onPress={() => void saveResult()}
                 className="min-h-[44px] justify-center"
               >
-                <Text className="text-[#2459D3] font-bold">
+                <Text className="text-primary font-bold">
                   {t.retryResultSave}
                 </Text>
               </Pressable>

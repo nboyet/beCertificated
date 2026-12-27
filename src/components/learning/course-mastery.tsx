@@ -22,17 +22,19 @@ export function CourseMastery({ mastery }: { mastery: Mastery }) {
           max: mastery.total || 1,
           now: mastery.validated,
         }}
-        className="h-[8px] rounded-full bg-[#E1E9DD] overflow-hidden"
+        className="h-[8px] rounded-full bg-secondary overflow-hidden"
       >
         <View
+          className="bg-primary"
           style={{
             width: `${mastery.percent ?? 0}%`,
             height: '100%',
-            backgroundColor: '#2459D3',
           }}
         />
       </View>
-      <Text className="text-[12px] text-[#58677D]">{t.masteryDisclaimer}</Text>
+      <Text className="text-[12px] text-muted-foreground">
+        {t.masteryDisclaimer}
+      </Text>
     </View>
   );
 }

@@ -2,7 +2,8 @@ import '../../global.css';
 
 import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { useDarkMode } from '@/hooks/use-dark-mode';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { initializeStudyNotifications } from '@/infrastructure/learning/study-reminders';
 
@@ -14,9 +15,10 @@ SplashScreen.preventAutoHideAsync();
 
 export default function TabLayout() {
   useEffect(initializeStudyNotifications, []);
-  const colorScheme = useColorScheme();
+  const dark = useDarkMode();
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={dark ? DarkTheme : DefaultTheme}>
+      <StatusBar style={dark ? 'light' : 'dark'} />
       <AnimatedSplashOverlay />
       <ReaderNavigationProvider>
         <AppTabs />

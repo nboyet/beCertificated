@@ -1,10 +1,10 @@
+import { useDarkMode } from '@/hooks/use-dark-mode';
+import { useCSSVariable } from 'uniwind';
 import { Pressable, View } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { useLanguage } from '@/i18n/language';
 import type { ProfileColors as Profile } from '@/application/learning/read-profile-colors.use-case';
 import type { ProfileColor } from '@/domain/learning/entities/learning-progress';
-
-const colors = { neutral: '#536563', blue: '#175CD3', gold: '#856000' };
 
 export function ProfileColors({
   profile,
@@ -17,7 +17,14 @@ export function ProfileColors({
   error: boolean;
   equip: (color: ProfileColor) => Promise<void>;
 }) {
+  const dark = useDarkMode();
+  const colors = dark
+    ? { neutral: '#B0BFD5', blue: '#91B6FF', gold: '#F3D178' }
+    : { neutral: '#536563', blue: '#175CD3', gold: '#856000' };
   const { t } = useLanguage();
+  const border = String(useCSSVariable('--color-border'));
+  const secondary = String(useCSSVariable('--color-secondary'));
+
   return (
     <View className="gap-[8px]">
       <Text
@@ -44,9 +51,9 @@ export function ProfileColors({
               className="min-h-[44px] justify-center rounded-[8px] border px-[12px]"
               style={{
                 borderColor:
-                  profile.selected === color ? colors[color] : '#E0E6EF',
+                  profile.selected === color ? colors[color] : border,
                 backgroundColor:
-                  profile.selected === color ? '#EDF1E9' : 'transparent',
+                  profile.selected === color ? secondary : 'transparent',
                 opacity: unlocked ? 1 : 0.6,
               }}
             >

@@ -1,3 +1,4 @@
+import { Uniwind } from 'uniwind';
 import { lessonProgressStore } from '../src/infrastructure/learning/lesson-progress-store';
 import { act } from 'expo-router/testing-library';
 import { router } from 'expo-router';
@@ -12,6 +13,7 @@ import {
 import Lessons from '../src/app/index';
 import Downloads from '../src/app/explore';
 let mockReadFailure = false;
+let mockThemeWriteFailure = false;
 const mockRecords = new Map<string, string>();
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
@@ -22,6 +24,8 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
       return mockRecords.get(key) ?? null;
     },
     setItem: async (key: string, value: string) => {
+      if (mockThemeWriteFailure && key.includes('/theme/'))
+        throw new Error('Storage unavailable');
       mockRecords.set(key, value);
     },
     removeItem: async (key: string) => {
@@ -32,6 +36,7 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 beforeEach(() => {
   mockRecords.clear();
   mockReadFailure = false;
+  mockThemeWriteFailure = false;
   globalThis.fetch = async () => {
     throw new Error('Offline');
   };
@@ -106,4 +111,71 @@ test('retour au compte actualise temps étude et un échec propose réessai sans
     }),
   );
   expect(await screen.findByLabelText('Total : 0 XP')).toBeTruthy();
+});
+
+test('apparence claire initiale puis sombre persistante sans modifier progression ni langue', async () => {
+  await lessonProgressStore.finalizeQuiz('acr-images-tags', true);
+  await account();
+  expect(
+    await screen.findByRole('button', { name: 'Clair', selected: true }),
+  ).toBeTruthy();
+  const progress = [...mockRecords].filter(([key]) =>
+    key.includes('lesson-progress'),
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Sombre' }));
+  expect(
+    await screen.findByRole('button', { name: 'Sombre', selected: true }),
+  ).toBeTruthy();
+  expect(Uniwind.currentTheme).toBe('dark');
+  expect(mockRecords.get('@beCertified/theme/v1')).toBe('dark');
+  await cleanup();
+  await account();
+  expect(
+    await screen.findByRole('button', { name: 'Sombre', selected: true }),
+  ).toBeTruthy();
+  expect(Uniwind.currentTheme).toBe('dark');
+  expect(mockRecords.get('@beCertified/theme/v1')).toBe('dark');
+  expect(await screen.findByLabelText('Total : 10 XP')).toBeTruthy();
+  expect(
+    [...mockRecords].filter(([key]) => key.includes('lesson-progress')),
+  ).toEqual(progress);
+  await fireEvent.press(screen.getByRole('button', { name: /^Langue/ }));
+  await fireEvent.press(screen.getByRole('button', { name: 'English' }));
+  expect(
+    await screen.findByRole('button', { name: 'Dark', selected: true }),
+  ).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Light' }));
+  await cleanup();
+  await account();
+  expect(
+    await screen.findByRole('button', { name: 'Light', selected: true }),
+  ).toBeTruthy();
+});
+test('échec de sauvegarde du thème conserve clair et permet nouvel essai', async () => {
+  await account();
+  await screen.findByRole('button', { name: 'Clair' });
+  mockThemeWriteFailure = true;
+  await fireEvent.press(screen.getByRole('button', { name: 'Sombre' }));
+  expect(
+    await screen.findByText('Impossible d’enregistrer le thème. Réessayez.'),
+  ).toBeTruthy();
+  expect(
+    screen.getByRole('button', { name: 'Clair', selected: true }),
+  ).toBeTruthy();
+  mockThemeWriteFailure = false;
+  await fireEvent.press(screen.getByRole('button', { name: 'Sombre' }));
+  expect(
+    await screen.findByRole('button', { name: 'Sombre', selected: true }),
+  ).toBeTruthy();
+  expect(Uniwind.currentTheme).toBe('dark');
+  expect(mockRecords.get('@beCertified/theme/v1')).toBe('dark');
+});
+
+test('préférence sombre enregistrée restaure thème global après ouverture hors ligne', async () => {
+  mockRecords.set('@beCertified/theme/v1', 'dark');
+  await account();
+  expect(
+    await screen.findByRole('button', { name: 'Sombre', selected: true }),
+  ).toBeTruthy();
+  expect(Uniwind.currentTheme).toBe('dark');
 });

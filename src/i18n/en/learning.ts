@@ -1,6 +1,10 @@
 import type { LearningTranslations } from '../fr/learning';
 
 export const learning: LearningTranslations = {
+  appearance: 'Appearance',
+  lightTheme: 'Light',
+  darkTheme: 'Dark',
+  themeSaveError: 'Unable to save the theme. Try again.',
   dailyStudyReview: 'Review one question',
   dailyStudyResume: (title: string) => `Resume: ${title}`,
   dailyStudyReadError: 'Unable to read your next activity. Try again.',

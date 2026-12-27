@@ -1,3 +1,4 @@
+import { useDarkMode } from '@/hooks/use-dark-mode';
 import { useIsFocused } from 'expo-router';
 import {
   ScrollView,
@@ -6,16 +7,21 @@ import {
   useWindowDimensions,
   Platform,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView as NativeSafeAreaView } from 'react-native-safe-area-context';
+import { withUniwind } from 'uniwind';
 import { Text } from '@/components/ui/text';
 import { LanguageSelector, useLanguage } from '@/i18n/language';
 import { lessonProgressStore } from '@/infrastructure/learning/lesson-progress-store';
 import { useCourseProgress } from './use-course-progress';
 import { CourseMastery } from './course-mastery';
 import { ProfileColors } from './profile-colors';
+import { ThemeSelector } from '@/components/theme-selector';
 import { StudyGoals } from './study-goals';
 
+const SafeAreaView = withUniwind(NativeSafeAreaView);
+
 export function AccountScreen() {
+  const dark = useDarkMode();
   const { t, locale } = useLanguage();
   const { width } = useWindowDimensions();
   const active = useIsFocused();
@@ -23,13 +29,19 @@ export function AccountScreen() {
   const en = locale === 'en';
   const accent =
     progress.profile?.selected === 'blue'
-      ? '#175CD3'
+      ? dark
+        ? '#91B6FF'
+        : '#175CD3'
       : progress.profile?.selected === 'gold'
-        ? '#856000'
-        : '#2459D3';
+        ? dark
+          ? '#F3D178'
+          : '#856000'
+        : dark
+          ? '#91B6FF'
+          : '#2459D3';
   return (
     <SafeAreaView
-      style={{ flex: 1, backgroundColor: '#F7F9FC' }}
+      className="flex-1 bg-background"
       edges={['top', 'left', 'right']}
     >
       <ScrollView
@@ -46,7 +58,7 @@ export function AccountScreen() {
             <Text
               accessibilityRole="header"
               aria-level={1}
-              className="text-[36px] leading-[44px] font-extrabold tracking-[-1px] text-[#17243D]"
+              className="text-[36px] leading-[44px] font-extrabold tracking-[-1px] text-foreground"
             >
               {t.account}
             </Text>
@@ -73,8 +85,8 @@ export function AccountScreen() {
                 <Text>{t.progressLoading}</Text>
               ) : (
                 <>
-                  <View className="rounded-[22px] bg-[#EEF2F8] p-[24px] gap-[16px]">
-                    <Text className="text-[13px] font-bold text-[#52627B]">
+                  <View className="rounded-[22px] bg-secondary p-[24px] gap-[16px]">
+                    <Text className="text-[13px] font-bold text-muted-foreground">
                       {en ? 'EXPERIENCE' : 'EXPÉRIENCE'}
                     </Text>
                     <Text
@@ -93,7 +105,7 @@ export function AccountScreen() {
                         max: progress.xp.next,
                         now: progress.xp.total,
                       }}
-                      className="h-[8px] rounded-full bg-[#D8E1EF] overflow-hidden"
+                      className="h-[8px] rounded-full bg-secondary overflow-hidden"
                     >
                       <View
                         style={{
@@ -103,15 +115,15 @@ export function AccountScreen() {
                         }}
                       />
                     </View>
-                    <Text className="text-[14px] text-[#52627B]">
+                    <Text className="text-[14px] text-muted-foreground">
                       {t.xpNext(progress.xp.next)}
                     </Text>
                   </View>
                   {progress.mastery && (
-                    <View className="rounded-[20px] border border-[#E0E6EF] bg-[#FFFFFF] p-[24px] gap-[16px]">
+                    <View className="rounded-[20px] border border-border bg-card p-[24px] gap-[16px]">
                       <Text
                         accessibilityRole="header"
-                        className="text-[20px] font-bold text-[#17243D]"
+                        className="text-[20px] font-bold text-foreground"
                       >
                         AI-200
                       </Text>
@@ -123,20 +135,23 @@ export function AccountScreen() {
             </View>
             <View
               style={width > 800 ? { flex: 1, minWidth: 0 } : undefined}
-              className="rounded-[20px] bg-[#FFFFFF] border border-[#E0E6EF] p-[24px] gap-[28px]"
+              className="rounded-[20px] bg-card border border-border p-[24px] gap-[28px]"
             >
               <Text
                 accessibilityRole="header"
-                className="text-[22px] font-bold text-[#17243D]"
+                className="text-[22px] font-bold text-foreground"
               >
                 {en ? 'Settings' : 'Réglages'}
               </Text>
               <StudyGoals active={active} />
-              <View className="border-t border-[#E0E6EF] pt-[16px]">
+              <View className="border-t border-border pt-[16px]">
                 <LanguageSelector />
               </View>
+              <View className="border-t border-border pt-[16px]">
+                <ThemeSelector />
+              </View>
               {progress.profile && (
-                <View className="border-t border-[#E0E6EF] pt-[20px] gap-[12px]">
+                <View className="border-t border-border pt-[20px] gap-[12px]">
                   <Text accessibilityRole="header" className="font-bold">
                     {en ? 'Profile color' : 'Couleur du profil'}
                   </Text>

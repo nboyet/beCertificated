@@ -93,10 +93,10 @@ export function DailyStudy({
         next && (
           <Pressable
             accessibilityRole="button"
-            className="min-h-[48px] justify-center rounded-[8px] bg-[#2459D3] p-[16px]"
+            className="min-h-[48px] justify-center rounded-[8px] bg-primary p-[16px]"
             onPress={() => (next === 'review' ? review() : open(next.id))}
           >
-            <Text className="text-white font-bold">
+            <Text className="text-primary-foreground font-bold">
               {next === 'review'
                 ? t.dailyStudyReview
                 : t.dailyStudyResume(next.title)}
