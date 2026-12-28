@@ -1,61 +1,41 @@
-# Mandatory working agreement
+# Working agreement
 
-## Authority
+[PRODUCT_RULES.md](PRODUCT_RULES.md) is the authoritative product specification; this file is the workflow. Explicit user instructions take precedence. Surface conflicts and ask instead of silently changing requirements.
 
-Read this file and [PRODUCT_RULES.md](PRODUCT_RULES.md) before proposing or changing behavior. PRODUCT_RULES.md is the authoritative product specification; this file defines the mandatory workflow. README.md is an overview, not an alternative specification. Explicit user instructions take precedence. Surface conflicts and obtain clarification instead of silently changing requirements.
+## Read as little as possible
 
-Unresolved decisions in PRODUCT_RULES.md are not defaults or permission to choose. Do not invent product policy, select a framework, or settle an open decision without the user's agreement. Record agreed decisions in the specification before implementing dependent behavior.
+- Answer from context first. Otherwise search (`grep -n`), then read only the matching lines. Stop as soon as the question is answered.
+- Never read these whole; list headings with `grep -n '^#' <file>`, then read the one relevant section: `PRODUCT_RULES.md` (120 KB), `DESIGN.md`, `docs/*.md`.
+- Before changing behavior, read the PRODUCT_RULES.md section(s) covering it, plus `Unresolved decisions register`. A question or a non-behavior change does not require the specification.
+- `docs/UC_TO_DO.md` indexes the use cases: open it only for backlog or next-step questions. `docs/historique-sessions.md` is an archive: only for questions about history.
+- Skip `node_modules/`, `dist/`, `.expo/`, `test-results/`, `pnpm-lock.yaml`. Do not re-read a file already in context.
+- Run the targeted test first and the full suites once at the end; keep only failures and totals from the output.
 
-## Use-case first, test-first, every time
+## Use-case first, test-first, for every behavior change
 
-The user prefers automated tests, especially unit tests. The user performs physical-device testing; do not request or schedule it as agent work. Report actual automated coverage and any unverified device behavior without claiming device acceptance.
+Includes fixes and refactors that change behavior.
 
-1. Collaborate with the user to write the use case first: actor, goal, preconditions, trigger, expected outcome, relevant alternate/error paths, and agreed boundaries. Keep unsettled details explicitly open.
-2. Collaborate with the user to write and agree the tests for that use case before implementation. Agree observable examples, expected results, and relevant failures, including offline and synchronization behavior where applicable. Do not substitute an agent-authored test list for this collaboration.
-3. Resolve only the decisions needed for that use case with the user. Before implementing behavior, have the agreed tests executable and demonstrate that they fail for the intended missing behavior. If the test environment does not yet exist, first agree its technology and setup scope; no silent scaffold or framework choice.
-4. Implement the smallest change that satisfies the agreed use case and tests. Run those tests, preserve existing behavior, and refactor only while they remain passing.
-5. Report changed paths, checks and results, and unresolved limitations. Update these documents when agreed requirements change.
+1. Write the use case with the user: actor, goal, preconditions, trigger, outcome, alternate/error paths, boundaries. Keep unsettled details explicitly open.
+2. Agree the tests with the user: observable examples, expected results, failures, including offline and synchronization where applicable. An agent-authored test list does not replace this collaboration.
+3. Resolve with the user only the decisions this use case needs, and record them in PRODUCT_RULES.md. Make the tests executable and show them failing for the intended missing behavior before implementing. Agree technology and setup scope before creating any test environment.
+4. Implement the smallest change that passes. Refactor only while tests stay green.
+5. Report changed paths, checks and results, and unresolved limitations.
 
-This sequence is mandatory for every behavior change, including fixes, refactors that change behavior, and later features. Never implement first and add tests afterward. If an agreed use case or tests are missing, continue the collaboration rather than implementing assumptions.
+Never implement first and add tests afterward. If the use case or tests are not agreed, continue the collaboration. Unresolved decisions are not permission to choose: do not invent product policy or select a framework.
 
-## Session documentation
+The user prefers automated tests, especially unit tests, and does physical-device testing personally: never request or schedule it, and never claim device acceptance.
 
-Every final response must tell the user the next steps.
+## Architecture and conventions
 
-At the end of every session, update the relevant use-case documents to reflect actual agreed decisions, progress, checks and outstanding work. When appropriate, move finalized items to `docs/finalized/` and retain links from the active index. Never invent decisions or mark unverified work complete. PRODUCT_RULES.md remains authoritative.
+- Domain rules and use cases stay reusable across mobile interfaces and curricula. Interfaces live at the domain/application boundary; infrastructure and UI depend inward. Framework, storage, network, authentication, notifications and billing stay outside domain rules. No new framework or implementation structure without agreement.
+- Preserve validation, error handling, accessibility, privacy and security. Offline operations and retried synchronization must not duplicate progress, XP or review consumption.
+- Preserve the implemented **Open a downloaded lesson** and **Save a course offline** contracts, their bilingual regression examples, and persistent-download recovery.
+- One primary responsibility per `.use-case.ts` file. Functional style is welcome, no base classes: explain the choice and pass dependencies explicitly. Entities in `entities/`, value objects in `value-objects/`, as readonly Zod-inferred types; runtime validation policy remains open. Reader interfaces and result types stay at the application boundary.
+- Tests: ZOMBIES as relevant, observable outputs, keyed in-memory fakes. Never interaction assertions such as `toHaveBeenCalledWith`.
+- End-to-end tests: fast, complete user flows, only for what needs a real browser or device (navigation, persistence across restart, rendering, clipboard). Do not repeat application or component cases. Report setup time separately from execution time.
 
-## Architecture constraints
+## End of session
 
-Keep domain rules and application use cases reusable across mobile interfaces and curricula. Define interfaces at the domain/application boundary; infrastructure and UI depend inward and supply implementations. Keep framework, storage, network, authentication, notifications, and billing details outside domain rules. Do not introduce a framework or implementation structure before agreement.
-
-Preserve validation, error handling, accessibility, privacy, and security. Include relevant failure behavior in the agreed use cases and tests. Offline operations and retried synchronization must not duplicate progress, XP, or review consumption.
-
-## Implementation conventions
-
-Keep one primary responsibility per use case in a `.use-case.ts` file. Functional implementations are welcome; no base classes or framework are required. When using functional programming, explain the choice and how dependencies are passed explicitly. Put domain entities in `entities/` and relevant value objects in `value-objects/`, using readonly Zod-inferred types. Schemas describe the agreed shapes; runtime validation policy remains open. Keep application reader interfaces and result types at the application boundary.
-
-Use ZOMBIES to guide observable examples as relevant to the agreed contract. Prioritize observable outputs with keyed in-memory fakes and returned outcomes. Never use interaction assertions such as `toHaveBeenCalledWith`.
-
-Keep end-to-end tests fast and organized around complete user flows. Use them for behavior requiring a real browser or device, such as navigation, persistence across restart, rendering, and clipboard interactions. Do not repeat cases already covered by application or component tests, including failure matrices, text, and metadata assertions. Report setup time separately from test execution time.
-
-## Immediate next step
-
-Session du 2026-11-30 — [maîtrise et cosmétiques livrés](docs/10_xp-et-maitrise.md#maîtrise-et-cosmétiques--accord-prospectif-du-2026-11-30), selon [PRODUCT_RULES.md](PRODUCT_RULES.md#maîtrise-et-cosmétiques--accord-prospectif-du-2026-11-30). Validations distinctes persistées, ratio et pourcentage indicatifs (0/0 indisponible), acquis conservé après échec ; aucun ancien `completed` ou `finalizedQuizzes` ambigu utilisé comme preuve. Couleurs neutre/bleu/doré à 0/100/200 XP sauvegardés, choix explicite persisté sans dépense ni équipement automatique. XP existants, accès aux leçons et anciennes données préservés. RED avant implémentation : 8 tests application/stockage, puis 5 frontières exactes, puis 2 UI. GREEN : 119 Jest, dont 22 application XP/maîtrise/couleurs (14 nouveaux tests) et 2 nouveaux parcours UI ; 11 Vitest ; TypeScript ; exports Expo Android/iOS/web. Revue indépendante achevée, aucun défaut concret retenu. Régression navigateur : 11 parcours réussis, dont couleur et maîtrise retrouvées après redémarrage du profil Chrome avec requêtes de contenu bloquées ; total commande 27,5 s, exécution cumulée 21,758 s, préparation/runner ≈5,7 s par différence (estimation). Liens locaux et `git diff --check` vérifiés. Aucun démarrage entièrement sans réseau, appareil physique ou déploiement validé. Prochaine étape : retour utilisateur sur l’incrément ; tests physiques à l’initiative de l’utilisateur. Les paragraphes suivants restent historiques.
-
-Session du 2026-11-30 — [XP livrés](docs/10_xp-et-maitrise.md#cas-dusage-et-tests-acceptés--2026-11-30), selon [PRODUCT_RULES.md](PRODUCT_RULES.md#xp-et-maîtrise--accord-partiel-du-2026-11-30). XP implémentés test-first selon le contrat accepté : +10 au premier quiz finalisé, +50 une seule fois par cours entièrement terminé ; total, gain et prochain palier visibles, sauvegarde hors ligne et reprise après échec sans doublon. Clé de stockage précédente préservée ; rétroactivité des cours prouvés, anciens quiz sans preuve de finalisation non crédités. Aucun score de maîtrise ajouté ; validation et accès aux leçons inchangés. RED : 8 tests application puis 2 tests UI observés en échec avant implémentation. GREEN : 103 tests Jest, dont 8 tests application XP et 2 parcours UI XP ; 11 tests Vitest ; TypeScript ; exports Expo Android/iOS/web réussis. Régression navigateur : 10 parcours Playwright réussis en 56,1 s au total (exécution des tests ≈25,7 s ; préparation/runner ≈30,4 s, estimation), sans parcours navigateur XP spécifique revendiqué. Aucun appareil physique vérifié. Les paragraphes suivants décrivent les étapes historiques avant livraison.
-
-Session du 2026-11-30 — cas d’usage et tests [XP](docs/10_xp-et-maitrise.md#cas-dusage-et-tests-acceptés--2026-11-30) acceptés, consignés dans [PRODUCT_RULES.md](PRODUCT_RULES.md#xp-et-maîtrise--accord-partiel-du-2026-11-30) : paliers tous les 100 XP sans récompense ; premier quiz finalisé hors ligne +10 même échoué, reprise/nouvelle tentative +0 ; toutes les leçons d’un cours terminées +50 une seule fois ; total et prochain palier conservés au redémarrage hors ligne ; échec de sauvegarde conserve l’état sauvegardé précédent, nouvel essai réussi sans doublon ; rétroactivité seulement sur preuve enregistrée. Progression existante préservée sans score de maîtrise ; validation et accès inchangés. Cet accord complète les étapes historiques ci-dessous. Documentation uniquement : exemples à rendre exécutables et à observer en échec avant implémentation, aucun résultat de test XP revendiqué.
-
-Session du 2026-11-30 — complément [XP et maîtrise](docs/10_xp-et-maitrise.md) consigné dans [PRODUCT_RULES.md](PRODUCT_RULES.md#xp-et-maîtrise--accord-partiel-du-2026-11-30) : 10 XP à la première finalisation d’un quiz quel que soit le score, aucune attribution aux tentatives suivantes ; 50 XP une seule fois par cours intégralement terminé. Rétroactivité uniquement si les données sauvegardées prouvent l’événement. Total, gain immédiat et prochain palier de XP visibles ; seuils/récompenses ouverts. Progression leçons terminées / total sans prétention de mesure de maîtrise ; toutes les leçons accessibles. Ce complément résout les montants, la condition de score et la politique de rétroactivité de l’accord initial ci-dessous. Scénarios/tests détaillés, hors ligne et échecs de sauvegarde toujours à convenir ; documentation uniquement, aucune implémentation ni vérification de comportement.
-
-Session du 2026-11-30 — accord partiel [XP et maîtrise](docs/10_xp-et-maitrise.md) consigné dans [PRODUCT_RULES.md](PRODUCT_RULES.md#xp-et-maîtrise--accord-partiel-du-2026-11-30) : XP pour chaque quiz finalisé une seule fois même refait, et chaque cours entièrement terminé ; barre de maîtrise envisagée, sans définition définitive ; toutes les leçons restent accessibles. Montants, score éventuellement nécessaire, rétroactivité, calcul exact, scénarios et tests restent ouverts. Documentation uniquement, aucun comportement implémenté ni résultat de test revendiqué pour cet accord.
-
-Session du 2026-11-30 — objectifs d’étude/rappels et XP/maîtrise ajoutés aux priorités de collaboration dans [l’index](docs/UC_TO_DO.md), [objectifs et rappels](docs/09_objectifs-et-rappels.md) et [XP et maîtrise](docs/10_xp-et-maitrise.md), sans ordre relatif convenu. Aucun nouveau cas d’usage, test ou choix d’implémentation convenu ; décisions ouvertes, autres éléments du backlog et périmètre de livraison de PRODUCT_RULES.md préservés.
-
-Session du 2026-11-29 — incrément FR/EN implémenté et revu, corrections appliquées : français au premier lancement sans préférence enregistrée ; le changement de langue conserve progression, téléchargements et validations existantes. Interface, contenu pédagogique anglais et parcours UI intégrés. Vérifications réussies : 11 tests application, 93 tests UI, TypeScript et exports Android/iOS/web. Les exports précèdent le dernier ajustement de l’en-tête web ; le test navigateur ciblé à 390 px a réussi après correction. Contrat et preuves RED initiales dans [PRODUCT_RULES.md](PRODUCT_RULES.md#frenchenglish-selection--agreed-scope-pending-decisions) et [docs/01_quiz.md](docs/01_quiz.md#langues-fren--périmètre-accepté-décisions-ouvertes). Redémarrage à froid/hors ligne sur appareil réel et déploiement non vérifiés ; préserver les autres éléments du backlog.
-
-Session du 2026-11-29 : scénario amélioré du quiz App Configuration implémenté test-first, version de leçon 2 et révision de quiz 2. Mise à jour explicite uniquement ; ancienne copie conservée en cas d’échec et validation existante préservée. Contrat et résultats dans [PRODUCT_RULES.md](PRODUCT_RULES.md#improve-the-app-configuration-quiz--agreed-scenario-and-publication) et [docs/01_quiz.md](docs/01_quiz.md). Vérifications réussies : 78 tests UI, 11 tests application, TypeScript, exports Android/iOS/web. Migration générale des futures révisions toujours ouverte ; aucun contrôle physique ni déploiement distant pour cette modification.
-
-The **Open a downloaded lesson** and **Save a course offline** contracts are implemented with bilingual synthetic regression examples. Preserve those contracts and existing persistent-download recovery behavior.
-
-The agreed next increment in PRODUCT_RULES.md is a French-only personal release for one local learner without an account, with full published access and one real static ACR images-and-tags lesson downloaded only by explicit course action. Execute the agreed fresh-offline and download/restart-offline examples test-first; report actual checks before claiming acceptance. Local progress, quizzes, hands-on practice, and a timed mock are next collaboration topics. Accounts, synchronization, monetization, and English delivery are deferred, not prerequisites for this increment.
+- Every final response states the next steps.
+- If decisions, progress or outstanding work changed, update the relevant use-case document in `docs/` briefly; move finalized items to `docs/finalized/` and keep links from the index. Never invent decisions or mark unverified work complete.
+- Never add session logs to this file: it is loaded into every conversation.
