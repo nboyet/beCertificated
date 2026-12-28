@@ -58,7 +58,7 @@ export function AccountScreen() {
             <Text
               accessibilityRole="header"
               aria-level={1}
-              className="text-[36px] leading-[44px] font-extrabold tracking-[-1px] text-foreground"
+              className="text-[32px] leading-[42px] font-bold tracking-[-0.8px] text-foreground"
             >
               {t.account}
             </Text>
@@ -85,7 +85,7 @@ export function AccountScreen() {
                 <Text>{t.progressLoading}</Text>
               ) : (
                 <>
-                  <View className="rounded-[22px] bg-secondary p-[24px] gap-[16px]">
+                  <View className="rounded-[24px] border border-border bg-card p-[24px] gap-[16px]">
                     <Text className="text-[13px] font-bold text-muted-foreground">
                       {en ? 'EXPERIENCE' : 'EXPÉRIENCE'}
                     </Text>
@@ -120,7 +120,7 @@ export function AccountScreen() {
                     </Text>
                   </View>
                   {progress.mastery && (
-                    <View className="rounded-[20px] border border-border bg-card p-[24px] gap-[16px]">
+                    <View className="rounded-[24px] border border-border bg-card p-[24px] gap-[16px]">
                       <Text
                         accessibilityRole="header"
                         className="text-[20px] font-bold text-foreground"
@@ -135,7 +135,7 @@ export function AccountScreen() {
             </View>
             <View
               style={width > 800 ? { flex: 1, minWidth: 0 } : undefined}
-              className="rounded-[20px] bg-card border border-border p-[24px] gap-[28px]"
+              className="rounded-[24px] bg-card border border-border p-[24px] gap-[28px]"
             >
               <Text
                 accessibilityRole="header"

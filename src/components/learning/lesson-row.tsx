@@ -39,48 +39,44 @@ export function LessonRow({
       accessibilityState={{ disabled: locked }}
       disabled={locked}
       onPress={() => void open(lesson.id, lesson.locale)}
-      className="flex-row items-center gap-[14px] py-[23px] border-b-[1px] border-border active:opacity-[0.65]"
+      className="flex-row items-center gap-[14px] min-h-[64px] py-[12px] active:opacity-[0.65]"
     >
-      <View className="w-[36px] h-[36px] rounded-full bg-secondary items-center justify-center">
+      <View className="w-[32px] h-[32px] rounded-full bg-secondary items-center justify-center">
         <Text
           className={
             lesson.completed
-              ? 'text-[20px] font-bold text-success'
+              ? 'text-[17px] font-bold text-success'
               : 'text-[13px] text-muted-foreground'
           }
         >
-          {lesson.completed ? '✓' : String(index + 1).padStart(2, '0')}
+          {lesson.completed ? '✓' : index + 1}
         </Text>
       </View>
-      <View className="flex-1 gap-[5px]">
+      <View className="flex-1 gap-[2px]">
         <Text className="text-foreground text-[16px] font-semibold leading-[22px]">
           {lesson.title}
         </Text>
         <View className="flex-row flex-wrap items-center gap-x-[10px] gap-y-[3px]">
-          <Text className="text-muted-foreground text-[12px] leading-[19px]">
-            {locked
-              ? 'Locked · sample access state'
-              : t.lessonLanguage(lesson.locale)}
-          </Text>
+          {locked && (
+            <Text className="text-muted-foreground text-[12px] leading-[19px]">
+              Locked · sample access state
+            </Text>
+          )}
           {lesson.completed && (
-            <Text className="text-success text-[11px] font-semibold">
+            <Text className="text-success text-[12px] font-semibold">
               {t.completedBadge}
             </Text>
           )}
-          {!locked && (
-            <Text
-              className={
-                downloaded
-                  ? 'text-muted-foreground text-[11px] font-semibold'
-                  : 'text-muted-foreground text-[12px] leading-[19px]'
-              }
-            >
-              {downloaded ? t.offlineAvailableBadge : t.notDownloadedOnDevice}
+          {!locked && downloaded && (
+            <Text className="text-muted-foreground text-[12px]">
+              {t.offlineAvailableBadge}
             </Text>
           )}
         </View>
       </View>
-      {!locked && <Text className="text-[23px] text-primary p-[5px]">›</Text>}
+      {!locked && (
+        <Text className="text-[22px] text-muted-foreground px-[4px]">›</Text>
+      )}
     </Pressable>
   );
 }

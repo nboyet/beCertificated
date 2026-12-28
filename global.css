@@ -6,41 +6,41 @@
   :root {
     @variant light {
       --color-success: #087a61;
-      --color-background: #f7f9fc;
-      --color-foreground: #17243d;
+      --color-background: #f6f6f3;
+      --color-foreground: #1c1d22;
       --color-card: #ffffff;
-      --color-card-foreground: #17243d;
-      --color-border: #e0e6ef;
-      --color-primary: #2459d3;
+      --color-card-foreground: #1c1d22;
+      --color-border: #e6e5df;
+      --color-primary: #2f5be0;
       --color-primary-foreground: #ffffff;
-      --color-secondary: #eef2f8;
-      --color-secondary-foreground: #52627b;
-      --color-muted-foreground: #58677d;
-      --color-accent: #eef2f8;
-      --color-accent-foreground: #17243d;
+      --color-secondary: #eeede8;
+      --color-secondary-foreground: #53545c;
+      --color-muted-foreground: #5f6068;
+      --color-accent: #eeede8;
+      --color-accent-foreground: #1c1d22;
       --color-destructive: #b91c1c;
-      --color-input: #ced7e5;
-      --color-muted: #eef2f8;
-      --color-ring: #2459d3;
+      --color-input: #d3d2cb;
+      --color-muted: #eeede8;
+      --color-ring: #2f5be0;
     }
     @variant dark {
       --color-success: #6ed6b3;
-      --color-background: #101827;
-      --color-foreground: #e8eef8;
-      --color-card: #192438;
-      --color-card-foreground: #e8eef8;
-      --color-border: #3a4960;
-      --color-primary: #91b6ff;
-      --color-primary-foreground: #101827;
-      --color-secondary: #253249;
-      --color-secondary-foreground: #bcc9dd;
-      --color-muted-foreground: #b0bfd5;
-      --color-accent: #253249;
-      --color-accent-foreground: #e8eef8;
+      --color-background: #131417;
+      --color-foreground: #f0f0ec;
+      --color-card: #1d1f24;
+      --color-card-foreground: #f0f0ec;
+      --color-border: #33363d;
+      --color-primary: #9db8ff;
+      --color-primary-foreground: #131417;
+      --color-secondary: #2a2d34;
+      --color-secondary-foreground: #c6c7cc;
+      --color-muted-foreground: #b0b1b8;
+      --color-accent: #2a2d34;
+      --color-accent-foreground: #f0f0ec;
       --color-destructive: #fca5a5;
-      --color-input: #50617a;
-      --color-muted: #253249;
-      --color-ring: #91b6ff;
+      --color-input: #4a4e57;
+      --color-muted: #2a2d34;
+      --color-ring: #9db8ff;
     }
   }
 }

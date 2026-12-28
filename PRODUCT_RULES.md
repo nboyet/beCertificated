@@ -14,6 +14,13 @@ Deux dépassements précédents du délai de 60 s concernaient le retour au lect
 
 Références descriptives conservées dans le document local `docs/13_echecs.md` ; `docs/*` ignoré localement.
 
+### Refonte visuelle et pédagogique — demande du 2026-12-28
+
+Demande utilisateur : auditer et moderniser le design, corriger le rendu et le fond des leçons d’échecs, rendre toutes les leçons plus faciles à comprendre et à étudier. Correction directe demandée, avec plan d’action établi par l’agent. Ce qui suit remplace la liste des leçons d’échecs du 2026-12-27 ; suivi, comptage, reprise ciblée et règles XP inchangés.
+
+- **Design :** principes et audit dans [DESIGN.md](DESIGN.md#audit-et-plan-du-2026-12-28).
+
+
 ## Status and authority
 
 This is the authoritative product specification. [AGENTS.md](AGENTS.md) defines the mandatory workflow. Requirements below are settled unless explicitly labelled proposed or unresolved. Open questions must remain open until agreed with the user; they must not become implicit implementation defaults.

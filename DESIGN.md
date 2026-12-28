@@ -43,6 +43,20 @@ Preserve these authoritative contracts:
 - [Reader gate](PRODUCT_RULES.md#read-then-validate-the-french-acr-lesson--agreed-replacement-contract) and [mastery/colours](PRODUCT_RULES.md#maîtrise-et-cosmétiques--accord-prospectif-du-2026-11-30): preserve reading, scoring and persistence rules. Separately label lesson progress, XP and mastery.
 - [Short mock](PRODUCT_RULES.md#french-offline-ai-200-mock--agreed-use-case-and-tests), [full mock](PRODUCT_RULES.md#full-french-offline-mock--implemented-automated-acceptance-passed) and [review](PRODUCT_RULES.md#targeted-offline-review--accepted-increment-2026-12-01): independent attempts and existing saved outcomes. Eight questions offer untimed or 12 minutes, 40 offer untimed or 60 minutes. Timed clocks continue while closed.
 
+## Audit et plan du 2026-12-28
+
+| Constat | Correction appliquée |
+| --- | --- |
+| Navigation web sans style après rendu serveur, onglet actif invisible | Couleurs par variables CSS, onglet actif plein |
+| Cartes d’accueil trop hautes, échecs hors écran | Trois cartes compactes et comparables, avec progression |
+| « Non téléchargée » répété, cadres partout | Seuls les états utiles sont affichés, séparation par l’espace |
+| Retour placé sous le titre | Retour au-dessus du titre |
+| Plateau amateur, coup difficile à suivre | Pièces classiques, flèche, cases d’arrivée possibles, bouton sous le plateau |
+| Leçons denses, listes et tableaux en texte brut | Vraies listes et tableaux, encadrés, réponse à dévoiler |
+| Quiz : résultat peu visible | Marque ✓ ou ✕, bordure et explication dans une carte |
+
+Principes : une action principale par écran ; une bordure seulement si elle porte une information ; le texte décrit la prochaine action (« Lisez jusqu’au bout pour ouvrir le quiz »). Limite connue : la police « Spline Sans » est déclarée mais n’est pas chargée sur le web, qui utilise la police système.
+
 ## Audit from browser evidence
 
 Evidence: local Expo production export, Chrome at 390×844, [capture archive](/tmp/becertified-design-evidence). Observations cover home, course, ACR reader, quiz, exercise, downloads and mock start. These are browser findings. No physical native acceptance, full accessibility audit or performance score is claimed. Independent screenshot-only visual estimate: 6.8/10 overall, with Design 6.8, Usability 7.2, Creativity 6.0 and Content 7.0 at 40/30/20/10 weighting. This adapted estimate has no Awwwards affiliation and assigns no native or technical score.

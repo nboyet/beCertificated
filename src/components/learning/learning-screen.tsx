@@ -1,7 +1,11 @@
 import { useIsFocused } from 'expo-router';
 import { ReaderNavigation } from './reader-navigation';
 import { claudeCourse } from '@/infrastructure/learning/courses';
-import { previewLessons, englishClaudeLessons } from './lesson-preview';
+import {
+  allPreviewLessons,
+  previewLessons,
+  englishClaudeLessons,
+} from './lesson-preview';
 import { ai200FullMockQuestionsEn } from '@/infrastructure/learning/ai-200-full-mock.en';
 import { ai200MockQuestionsEn } from '@/infrastructure/learning/ai-200-mock.en';
 import { useLanguage } from '@/i18n/language';
@@ -97,6 +101,19 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
     lessonProgressStore,
     courseLessons,
   );
+  const home = useCourseProgress(
+    !coursePage && !downloads,
+    result !== null,
+    lessonProgressStore,
+    allPreviewLessons,
+  );
+  const homeProgress = (lessons: readonly { id: string }[]) =>
+    home.completed
+      ? {
+          done: lessons.filter(({ id }) => home.completed!.includes(id)).length,
+          total: lessons.length,
+        }
+      : undefined;
   useEffect(() => {
     if (!focusPending.current) return;
     focusPending.current = false;
@@ -117,8 +134,16 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
   }
   if (chessPage && !downloads)
     return (
-      <SafeAreaView className="flex-1 bg-background" edges={['top', 'left', 'right']}>
-        <ChessScreen close={() => { focusPending.current = true; setChessPage(false); }} />
+      <SafeAreaView
+        className="flex-1 bg-background"
+        edges={['top', 'left', 'right']}
+      >
+        <ChessScreen
+          close={() => {
+            focusPending.current = true;
+            setChessPage(false);
+          }}
+        />
       </SafeAreaView>
     );
   if (reviewPage)
@@ -184,7 +209,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
           className={cn(
             'w-[100%] max-w-[1120px] px-[32px] pt-[104px]',
             compact && 'px-[20px] pt-[28px]',
-            coursePage && !downloads && 'max-w-[960px] pt-[24px]',
+            coursePage && !downloads && 'max-w-[860px]',
           )}
         >
           {Platform.OS !== 'web' && (
@@ -200,10 +225,20 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
               </Text>
             </View>
           )}
+          {coursePage && !downloads && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t.back}
+              onPress={() => showCourse(false)}
+              className="min-h-[44px] justify-center self-start"
+            >
+              <Text className="font-semibold text-primary">{t.backButton}</Text>
+            </Pressable>
+          )}
           <View
             className={cn(
-              'flex-row items-end flex-wrap gap-[20px] mb-[30px]',
-              compact && 'mb-[20px]',
+              'flex-row items-end flex-wrap gap-[20px] mb-[24px]',
+              compact && 'mb-[16px]',
             )}
           >
             <View className="flex-1 min-w-[230px]">
@@ -211,7 +246,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                 ref={pageHeading}
                 tabIndex={-1}
                 accessibilityRole="header"
-                className="text-[43px] leading-[56px] pb-[4px] tracking-[-1.9px] font-extrabold text-foreground"
+                className="text-[32px] leading-[42px] pb-[2px] tracking-[-0.8px] font-bold text-foreground"
               >
                 {downloads
                   ? t.downloads
@@ -241,10 +276,11 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
           )}
           {!downloads && !coursePage && (
             <View
-              className={cn('gap-[24px] mb-[24px]', !compact && 'flex-row')}
+              className={cn('gap-[14px] mb-[20px]', !compact && 'flex-row')}
             >
               <CourseHero
                 compact={compact}
+                progress={homeProgress(previewLessons)}
                 open={() => {
                   setCourseId('ai-200');
                   showCourse(true);
@@ -253,14 +289,15 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
               <CourseHero
                 compact={compact}
                 title={claudeCourse.title}
+                progress={homeProgress(claudeCourse.lessons)}
                 open={() => {
                   setCourseId(claudeCourse.id);
                   showCourse(true);
                 }}
               />
+              <ChessCard compact={compact} open={() => setChessPage(true)} />
             </View>
           )}
-          {!downloads && !coursePage && <ChessCard open={() => setChessPage(true)} />}
           {!downloads && !coursePage && (
             <Pressable
               accessibilityRole="button"
@@ -272,14 +309,6 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
           )}
           {coursePage && !downloads && (
             <View className="gap-[12px] mb-[20px]">
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t.back}
-                onPress={() => showCourse(false)}
-                className="min-h-[44px] justify-center"
-              >
-                <Text>{t.backButton}</Text>
-              </Pressable>
               {progress.completed !== null ? (
                 <View className="gap-[8px]">
                   <Text accessibilityLiveRegion="polite">
@@ -391,7 +420,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                     accessibilityLabel={t.shortExam}
                     accessibilityHint={t.shortExamHint}
                     onPress={() => setExamPage('short')}
-                    className="min-h-[44px] justify-center items-center rounded-[9px] border border-primary bg-secondary px-[16px] py-[12px]"
+                    className="min-h-[44px] justify-center items-center rounded-[14px] border border-border bg-card px-[16px] py-[12px]"
                   >
                     <Text className="text-primary font-bold">
                       {t.shortExamButton}
@@ -402,7 +431,7 @@ export function LearningScreen({ downloads = false }: { downloads?: boolean }) {
                     accessibilityLabel={t.fullExam}
                     accessibilityHint={t.fullExamHint}
                     onPress={() => setExamPage('full')}
-                    className="min-h-[44px] justify-center items-center rounded-[9px] border border-primary bg-secondary px-[16px] py-[12px]"
+                    className="min-h-[44px] justify-center items-center rounded-[14px] border border-border bg-card px-[16px] py-[12px]"
                   >
                     <Text className="text-primary font-bold">
                       {t.fullExamButton}

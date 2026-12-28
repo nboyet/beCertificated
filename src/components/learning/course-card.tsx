@@ -46,8 +46,8 @@ export function CourseCard({
   const { t, locale } = useLanguage();
   const [expanded, setExpanded] = useState<string[]>([]);
   return (
-    <Card className="gap-0 bg-card border-border border-[1px] rounded-[18px] px-[22px] py-0 shadow-none">
-      <View className="flex-row flex-wrap items-center gap-[18px] py-[24px]">
+    <Card className="gap-0 bg-card border-border border-[1px] rounded-[24px] px-[18px] py-0 shadow-none">
+      <View className="flex-row flex-wrap items-center gap-[18px] pt-[20px] pb-[14px]">
         <View className="flex-1 gap-[8px]">
           <Text className="text-foreground text-[18px] font-bold">
             {downloads ? t.savedLessons : t.courseLessons}
@@ -146,12 +146,18 @@ export function CourseCard({
                   }
                   className="min-h-[44px] flex-row items-center justify-between"
                 >
-                  <Text className="font-bold text-[18px]">{title}</Text>
-                  <Text>{isExpanded ? '⌃' : '⌄'}</Text>
+                  <Text className="flex-1 font-semibold text-[17px]">
+                    {title}
+                  </Text>
+                  <Text className="text-[18px] text-muted-foreground">
+                    {isExpanded ? '⌃' : '⌄'}
+                  </Text>
                 </Pressable>
                 {progressAvailable ? (
                   <>
-                    <Text>{t.progress(completed, sectionLessons.length)}</Text>
+                    <Text className="text-[13px] text-muted-foreground">
+                      {t.progress(completed, sectionLessons.length)}
+                    </Text>
                     <View
                       accessible
                       accessibilityRole="progressbar"
@@ -164,7 +170,7 @@ export function CourseCard({
                       aria-valuemin={0}
                       aria-valuemax={sectionLessons.length}
                       aria-valuenow={completed}
-                      className="h-[8px] rounded-full bg-secondary overflow-hidden"
+                      className="h-[6px] rounded-full bg-secondary overflow-hidden"
                     >
                       <View
                         className="h-full bg-primary"
@@ -327,9 +333,9 @@ function CourseSaveButton({
         locale === 'fr' ? 'français' : 'English',
       )}
       accessibilityState={{ disabled: saving || loading, busy: saving }}
-      className="h-auto py-0 sm:h-auto bg-secondary px-[14px] min-h-[44px] justify-center rounded-[9px]"
+      className="h-auto py-0 sm:h-auto bg-secondary px-[14px] min-h-[44px] justify-center rounded-[14px]"
     >
-      <Text className="text-[12px] text-secondary-foreground font-bold">
+      <Text className="text-[14px] text-secondary-foreground font-semibold">
         {saving
           ? t.downloading
           : courseSaved

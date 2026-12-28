@@ -1,4 +1,3 @@
-import { useCSSVariable } from 'uniwind';
 import { useContext } from 'react';
 import { ReaderNavigation } from './learning/reader-navigation';
 import { useLanguage } from '@/i18n/language';
@@ -19,15 +18,11 @@ import {
 } from 'react-native';
 
 export default function AppTabs() {
-  const background = String(useCSSVariable('--color-background'));
-  const card = String(useCSSVariable('--color-card'));
-  const foreground = String(useCSSVariable('--color-foreground'));
-
   const { t } = useLanguage();
   const { hidden } = useContext(ReaderNavigation);
   const { width } = useWindowDimensions();
   return (
-    <Tabs style={{ flex: 1, backgroundColor: background }}>
+    <Tabs style={{ flex: 1, backgroundColor: 'var(--color-background)' }}>
       {Platform.OS === 'web' && <title>beCertified</title>}
       <TabSlot
         style={{ flex: 1, marginTop: !hidden && width <= 740 ? 78 : 0 }}
@@ -37,13 +32,13 @@ export default function AppTabs() {
           role="tablist"
           style={{
             ...styles.nav,
-            backgroundColor: card,
+            backgroundColor: 'var(--color-card)',
             ...(hidden ? { display: 'none' } : {}),
           }}
         >
           <Text
             className="hidden min-[381px]:flex"
-            style={[styles.brand, { color: foreground }]}
+            style={[styles.brand, { color: 'var(--color-foreground)' }]}
           >
             bC<Text style={{ color: '#B46D4E' }}>.</Text>
           </Text>
@@ -68,9 +63,6 @@ function TabButton({
   ref: _ref,
   ...props
 }: TabTriggerSlotProps) {
-  const primary = String(useCSSVariable('--color-primary'));
-  const ink = String(useCSSVariable('--color-primary-foreground'));
-  const muted = String(useCSSVariable('--color-muted-foreground'));
   return (
     <Pressable
       {...props}
@@ -78,10 +70,19 @@ function TabButton({
       accessibilityState={{ selected: isFocused }}
       style={[
         styles.tab,
-        { backgroundColor: isFocused ? primary : 'transparent' },
+        { backgroundColor: isFocused ? 'var(--color-primary)' : 'transparent' },
       ]}
     >
-      <Text style={[styles.label, { color: isFocused ? ink : muted }]}>
+      <Text
+        style={[
+          styles.label,
+          {
+            color: isFocused
+              ? 'var(--color-primary-foreground)'
+              : 'var(--color-muted-foreground)',
+          },
+        ]}
+      >
         {children}
       </Text>
     </Pressable>
@@ -95,9 +96,9 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    borderRadius: 17,
-    padding: 7,
+    gap: 2,
+    borderRadius: 999,
+    padding: 5,
     maxWidth: '95%',
     shadowColor: '#17243D',
     shadowOpacity: 0.1,
@@ -107,13 +108,13 @@ const styles = StyleSheet.create({
   brand: {
     fontWeight: '800',
     fontSize: 22,
-    paddingHorizontal: 7,
+    paddingHorizontal: 10,
   },
   tab: {
     minHeight: 44,
-    paddingHorizontal: 10,
+    paddingHorizontal: 11,
     justifyContent: 'center',
-    borderRadius: 11,
+    borderRadius: 999,
   },
-  label: { fontSize: 11, fontWeight: '600' },
+  label: { fontSize: 12, fontWeight: '600' },
 });
