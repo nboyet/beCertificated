@@ -48,6 +48,24 @@ function reaches(
   return true;
 }
 
+function attacked(board: string, square: number) {
+  return [...board].some(
+    (piece, from) =>
+      /^[kqrbnp]$/.test(piece) && reaches(board, from, square, true),
+  );
+}
+
+export function playChessMove(board: string, from: number, to: number): string {
+  const moved = board.split('');
+  moved[to] = moved[from];
+  moved[from] = '.';
+  if (/^[Kk]$/.test(board[from]) && to - from === 2) {
+    moved[to - 1] = moved[to + 1];
+    moved[to + 1] = '.';
+  }
+  return moved.join('');
+}
+
 export function evaluateChessMove(
   board: string,
   from: number,
@@ -65,19 +83,15 @@ export function evaluateChessMove(
     /^[KQRBNPk]$/.test(board[to])
   )
     return false;
-  // shortcut: no castling, promotion or en passant in these exercises; add move history before offering them.
+  // shortcut: no promotion, en passant, queenside castling or castling-right history; add move history before offering them.
   if (board[from] === 'P' && to < 8) return false;
+  if (from === 60 && to === 62 && board[from] === 'K')
+    return (
+      board.slice(60) === 'K..R' &&
+      ![60, 61, 62].some((square) => attacked(board, square))
+    );
   if (!reaches(board, from, to)) return false;
-  const moved = board.split('');
-  moved[to] = moved[from];
-  moved[from] = '.';
-  const next = moved.join('');
+  const next = playChessMove(board, from, to);
   const king = next.indexOf('K');
-  return (
-    king >= 0 &&
-    !moved.some(
-      (piece, square) =>
-        /^[kqrbnp]$/.test(piece) && reaches(next, square, king, true),
-    )
-  );
+  return king >= 0 && !attacked(next, king);
 }

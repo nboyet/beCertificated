@@ -18,8 +18,10 @@ Références descriptives conservées dans le document local `docs/13_echecs.md`
 
 Demande utilisateur : auditer et moderniser le design, corriger le rendu et le fond des leçons d’échecs, rendre toutes les leçons plus faciles à comprendre et à étudier. Correction directe demandée, avec plan d’action établi par l’agent. Ce qui suit remplace la liste des leçons d’échecs du 2026-12-27 ; suivi, comptage, reprise ciblée et règles XP inchangés.
 
+- **Échecs :** cinq leçons FR/EN, 33 décisions : installation du Londres (9), dame noire en b6 (4), échange de fous proposé en d6 (5), attaque du roi roqué (6), Italienne jusqu’au petit roque (9). Chaque position pose une question, explique le coup puis la réponse noire ; chaque leçon finit par trois points à retenir. Les positions sont calculées depuis les coups. Le petit roque est pris en charge ; grand roque, promotion et prise en passant ne le sont pas. Les suivis des anciennes positions restent stockés mais ne s’appliquent plus aux nouvelles.
 - **Design :** principes et audit dans [DESIGN.md](DESIGN.md#audit-et-plan-du-2026-12-28).
 
+Sources et limites des échecs : `docs/13_echecs.md` (local). Aucune vidéo de Blitzstream n’a pu être vérifiée.
 
 ## Status and authority
 

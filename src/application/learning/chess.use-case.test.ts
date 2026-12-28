@@ -1,11 +1,15 @@
 import { expect, test } from 'vitest';
 import { chessLessons } from './chess.use-case';
+import {
+  evaluateChessMove,
+  playChessMove,
+} from './evaluate-chess-move.use-case';
 
 const start =
   'rnbqkbnrpppppppp................................PPPPPPPPRNBQKBNR';
 const lines = [
   {
-    id: 'london-classic',
+    id: 'london-setup',
     setup: [],
     moves: [
       'd2d4',
@@ -18,23 +22,37 @@ const lines = [
       'c7c5',
       'c2c3',
       'b8c6',
-      'f1d3',
-      'f8d6',
       'b1d2',
+      'f8d6',
+      'f4g3',
+      'e8g8',
+      'f1d3',
+      'b7b6',
+      'e1g1',
     ],
   },
   {
-    id: 'london-pressure',
+    id: 'london-queen-pressure',
     setup: ['d2d4', 'd7d5', 'c1f4', 'g8f6', 'e2e3', 'c7c5'],
-    moves: ['c2c3', 'b8c6', 'b1d2', 'e7e6', 'g1f3', 'f8d6', 'f1d3'],
+    moves: ['c2c3', 'b8c6', 'b1d2', 'd8b6', 'd1b3', 'c5c4', 'b3c2'],
   },
   {
-    id: 'london-exchange',
+    id: 'london-bishop-tension',
     setup: ['d2d4', 'd7d5', 'c1f4', 'g8f6', 'e2e3', 'e7e6', 'g1f3', 'f8d6'],
-    moves: ['f4d6', 'd8d6', 'f1d3', 'c7c5', 'b1d2'],
+    moves: [
+      'f4g3',
+      'd6g3',
+      'h2g3',
+      'b8d7',
+      'b1d2',
+      'e8g8',
+      'f1d3',
+      'c7c5',
+      'f3e5',
+    ],
   },
   {
-    id: 'london-center',
+    id: 'london-kingside-attack',
     setup: [
       'd2d4',
       'd7d5',
@@ -43,18 +61,30 @@ const lines = [
       'e2e3',
       'e7e6',
       'g1f3',
-      'f8e7',
-      'f1d3',
       'c7c5',
       'c2c3',
       'b8c6',
       'b1d2',
-      'a7a6',
+      'f8e7',
+      'f1d3',
+      'e8g8',
     ],
-    moves: ['e3e4', 'd5e4', 'd2e4', 'f6e4', 'd3e4'],
+    moves: [
+      'f3e5',
+      'c6e5',
+      'd4e5',
+      'f6d7',
+      'h2h4',
+      'c5c4',
+      'd3h7',
+      'g8h7',
+      'd1h5',
+      'h7g8',
+      'd2f3',
+    ],
   },
   {
-    id: 'italian-development',
+    id: 'italian-castling',
     setup: [],
     moves: [
       'e2e4',
@@ -67,7 +97,13 @@ const lines = [
       'g8f6',
       'd2d3',
       'd7d6',
-      'b1d2',
+      'e1g1',
+      'e8g8',
+      'f1e1',
+      'a7a6',
+      'a2a4',
+      'c5a7',
+      'h2h3',
     ],
   },
 ] as const;
@@ -109,6 +145,14 @@ function play(board: string, move: string, white: boolean) {
   const to = index(move.slice(2));
   const piece = board[from];
   const target = board[to];
+  if (move === (white ? 'e1g1' : 'e8g8') && piece.toLowerCase() === 'k') {
+    expect(board.slice(from, from + 4)).toBe(white ? 'K..R' : 'k..r');
+    for (const square of [from, from + 1, to])
+      for (let enemy = 0; enemy < 64; enemy++)
+        if ((white ? /[kqrbnp]/ : /[KQRBNP]/).test(board[enemy]))
+          expect(attacks(board, enemy, square), move).toBe(false);
+    return `${board.slice(0, from)}.${white ? 'RK' : 'rk'}.${board.slice(from + 4)}`;
+  }
   expect(piece).toMatch(white ? /^[KQRBNP]$/ : /^[kqrbnp]$/);
   expect(target).toMatch(white ? /^[.qrbnp]$/ : /^[.QRBNP]$/);
   if (piece.toLowerCase() === 'p' && target === '.') {
@@ -167,6 +211,8 @@ test.each(['fr', 'en'] as const)(
             from: index(move.slice(0, 2)),
             to: index(move.slice(2)),
           });
+          expect(step.reply !== undefined).toBe(turn + 1 < line.moves.length);
+          expect(evaluateChessMove(step.board, step.from, step.to)).toBe(true);
           expect(step.board).toMatch(/^[.KQRBNPkqrbnp]{64}$/);
           expect([...step.board].filter((piece) => piece === 'K')).toHaveLength(
             1,
@@ -188,6 +234,9 @@ test('translations preserve identities, positions and moves while localizing all
   french.forEach((lesson, i) => {
     expect(english[i].id).toBe(lesson.id);
     expect(english[i].title).not.toBe(lesson.title);
+    expect(lesson.recap).toHaveLength(3);
+    expect(english[i].recap).toHaveLength(3);
+    expect(english[i].goal).not.toBe(lesson.goal);
     lesson.steps.forEach((step, j) => {
       const translated = english[i].steps[j];
       expect([translated.board, translated.from, translated.to]).toEqual([
@@ -202,6 +251,7 @@ test('translations preserve identities, positions and moves while localizing all
         step.why,
         translated.prompt,
         translated.why,
+        ...(step.reply ? [step.reply, translated.reply!] : []),
       ]) {
         expect(text.trim().length).toBeGreaterThan(10);
         expect(text).not.toMatch(/\b[a-h][1-8]\b|\b[KRQBN][a-h][1-8]\b|O-O/);
@@ -210,4 +260,19 @@ test('translations preserve identities, positions and moves while localizing all
       expect(translated.prompt.length).toBeLessThan(110);
     });
   });
+});
+
+test('castling moves both pieces and is refused through check, when blocked or without the rook', () => {
+  const clear = `....k...${'.'.repeat(48)}....K..R`;
+  expect(evaluateChessMove(clear, 60, 62)).toBe(true);
+  expect(playChessMove(clear, 60, 62)).toBe(
+    `....k...${'.'.repeat(48)}.....RK.`,
+  );
+  for (const board of [
+    `....kr..${'.'.repeat(48)}....K..R`,
+    `....r..k${'.'.repeat(48)}....K..R`,
+    `....k...${'.'.repeat(48)}....KB.R`,
+    `....k...${'.'.repeat(48)}....K...`,
+  ])
+    expect(evaluateChessMove(board, 60, 62)).toBe(false);
 });

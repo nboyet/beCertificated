@@ -87,6 +87,8 @@ test('démo montre source et cible puis coup blanc et réponse noire séparémen
     screen.getByTestId('chess-square-27').props.accessibilityLabel,
   ).toContain('pion noir');
   expect(screen.getByText('Réponse noire', { exact: true })).toBeTruthy();
+  expect(screen.getByText(london.steps[0].reply!)).toBeTruthy();
+  expect(screen.queryByText(london.steps[0].why)).toBeNull();
 });
 
 test('test sans indices corrige puis persiste erreurs et réussite au premier essai après remontage', async () => {
@@ -272,6 +274,8 @@ test.each(chessLessons('fr'))(
         );
       }
     }
+    for (const idea of lesson.recap)
+      expect(screen.getByText(idea)).toBeTruthy();
   },
 );
 

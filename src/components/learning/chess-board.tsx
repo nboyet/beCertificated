@@ -27,8 +27,65 @@ export function ChessPiece({ piece, size }: { piece: string; size: number }) {
   );
 }
 
+const colors = {
+  light: '#eceed6',
+  dark: '#739552',
+  lightMark: '#f4f284',
+  darkMark: '#bccb3f',
+  arrow: '#e8912d',
+};
+
+function Arrow({ from, to, size }: { from: number; to: number; size: number }) {
+  const cell = size / 8;
+  const dx = ((to % 8) - (from % 8)) * cell;
+  const dy = (Math.floor(to / 8) - Math.floor(from / 8)) * cell;
+  const length = Math.hypot(dx, dy) - cell * 0.2;
+  const head = cell * 0.36;
+  return (
+    <View
+      accessible={false}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{
+        position: 'absolute',
+        pointerEvents: 'none',
+        left: ((from % 8) + 0.5) * cell + dx / 2 - length / 2,
+        top: (Math.floor(from / 8) + 0.5) * cell + dy / 2 - head,
+        width: length,
+        height: head * 2,
+        flexDirection: 'row',
+        alignItems: 'center',
+        opacity: 0.85,
+        transform: [{ rotate: `${Math.atan2(dy, dx)}rad` }],
+      }}
+    >
+      <View
+        style={{
+          flex: 1,
+          height: cell * 0.16,
+          borderRadius: 99,
+          marginRight: -2,
+          backgroundColor: colors.arrow,
+        }}
+      />
+      <View
+        style={{
+          borderTopWidth: head,
+          borderBottomWidth: head,
+          borderLeftWidth: head * 1.2,
+          borderTopColor: 'transparent',
+          borderBottomColor: 'transparent',
+          borderLeftColor: colors.arrow,
+        }}
+      />
+    </View>
+  );
+}
+
 export function ChessBoard({
   board,
+  arrow,
+  targets = [],
   highlights,
   selected,
   interactive,
@@ -36,6 +93,8 @@ export function ChessBoard({
   locale,
 }: {
   board: string;
+  arrow?: { from: number; to: number } | null;
+  targets?: readonly number[];
   highlights: readonly number[];
   selected: number | null;
   interactive: boolean;
@@ -58,11 +117,10 @@ export function ChessBoard({
   return (
     <View
       style={{
-        width: '100%',
-        maxWidth: 440,
+        width: size,
+        height: size,
         alignSelf: 'center',
-        aspectRatio: 1,
-        borderRadius: 16,
+        borderRadius: 12,
         overflow: 'hidden',
       }}
     >
@@ -101,33 +159,39 @@ export function ChessBoard({
                   flex: 1,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backgroundColor: marked
-                    ? '#e5c28a'
-                    : (row + column) % 2
-                      ? '#91aa98'
-                      : '#f4efdf',
-                  borderWidth: marked || selected === index ? 3 : 0,
-                  borderColor: selected === index ? '#174b3a' : '#854318',
+                  backgroundColor:
+                    marked || selected === index
+                      ? (row + column) % 2
+                        ? colors.darkMark
+                        : colors.lightMark
+                      : (row + column) % 2
+                        ? colors.dark
+                        : colors.light,
                 }}
               >
-                {marked && piece === '.' && (
+                {targets.includes(index) && (
                   <View
                     style={{
-                      width: '32%',
+                      position: 'absolute',
+                      width: piece === '.' ? '30%' : '92%',
                       aspectRatio: 1,
                       borderRadius: 99,
-                      backgroundColor: '#854318',
+                      backgroundColor:
+                        piece === '.' ? 'rgba(20, 30, 10, 0.28)' : undefined,
+                      borderWidth: piece === '.' ? 0 : 3,
+                      borderColor: 'rgba(20, 30, 10, 0.28)',
                     }}
                   />
                 )}
                 {piece !== '.' && (
-                  <ChessPiece piece={piece} size={size / 8 - 7} />
+                  <ChessPiece piece={piece} size={(size / 8) * 0.94} />
                 )}
               </Pressable>
             );
           })}
         </View>
       ))}
+      {arrow && <Arrow {...arrow} size={size} />}
     </View>
   );
 }
