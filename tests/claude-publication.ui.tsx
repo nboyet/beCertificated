@@ -99,7 +99,7 @@ for (const locale of ['fr', 'en']) {
     for (const [id, terms] of Object.entries(examples)) {
       const lesson = lessons.find((entry) => entry.id === id)!;
       for (const term of terms) expect(lesson.content).toContain(term);
-      expect(lesson.version).toBe('3');
+      expect(lesson.version).toBe('4');
     }
     expect(
       lessons.find(({ id }) => id === 'cca-configuration-agent')!.sourceLinks,

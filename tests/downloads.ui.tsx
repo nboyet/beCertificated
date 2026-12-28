@@ -281,7 +281,7 @@ test('téléchargement explicite puis redémarrage hors ligne conserve contenu f
     ).toBe(true);
   }
   expect(screen.getByText('Identifiant : acr-images-tags')).toBeTruthy();
-  expect(screen.getByText('Version 7 · Vérifié le 2026-11-28')).toBeTruthy();
+  expect(screen.getByText('Version 8 · Vérifié le 2026-11-28')).toBeTruthy();
   expect(
     screen.getByRole('button', { name: 'Sources', expanded: false }),
   ).toBeTruthy();
@@ -453,14 +453,14 @@ test.each([
             '@beCertified/course-download/v1/acr-images-tags/fr',
           )!,
         ).version,
-      ).toBe('7'),
+      ).toBe('8'),
     );
     await cleanup();
     mockOnline = false;
     await openRoute('/explore');
     await press(saved);
     expect(
-      await screen.findByText('Version 7 · Vérifié le 2026-11-28'),
+      await screen.findByText('Version 8 · Vérifié le 2026-11-28'),
     ).toBeTruthy();
     expect(screen.getByText('Identifiant : acr-images-tags')).toBeTruthy();
     await press('Sources');
@@ -920,7 +920,7 @@ test('ancienne version sans quiz reste lisible après mise à jour échouée pui
       JSON.parse(
         mockRecords.get('@beCertified/course-download/v1/acr-images-tags/fr')!,
       ).version,
-    ).toBe('7'),
+    ).toBe('8'),
   );
   mockOnline = false;
   await cleanup();
@@ -1216,14 +1216,14 @@ test.each(['réseau', 'stockage'])(
       'Cours disponible hors ligne. Mettre à jour le cours en français',
     );
     await waitFor(() =>
-      expect(JSON.parse(mockRecords.get(key)!).version).toBe('7'),
+      expect(JSON.parse(mockRecords.get(key)!).version).toBe('8'),
     );
     await cleanup();
     mockOnline = false;
     await openRoute('/explore');
     await press(saved);
     expect(
-      await screen.findByText(`Version 7 · Vérifié le ${previous.verifiedOn}`),
+      await screen.findByText(`Version 8 · Vérifié le ${previous.verifiedOn}`),
     ).toBeTruthy();
     expect(
       screen.getByText(
@@ -1263,7 +1263,7 @@ test('mise à jour de même identité préserve validation existante et autre le
       JSON.parse(
         mockRecords.get('@beCertified/course-download/v1/acr-images-tags/fr')!,
       ).version,
-    ).toBe('7'),
+    ).toBe('8'),
   );
   await cleanup();
   mockOnline = false;
@@ -1273,7 +1273,7 @@ test('mise à jour de même identité préserve validation existante et autre le
     await screen.findByText('Progression : 1/28 leçons terminées'),
   ).toBeTruthy();
   await press(`${saved}, terminée`);
-  expect(screen.getByText('Version 7 · Vérifié le 2026-11-28')).toBeTruthy();
+  expect(screen.getByText('Version 8 · Vérifié le 2026-11-28')).toBeTruthy();
   expect(await lessonProgressStore.read('acr-images-tags')).toBe(true);
   expect(mockRecords.get('@beCertified/lesson-progress/v1/autre-lecon')).toBe(
     'completed',
@@ -1787,7 +1787,7 @@ test('App Configuration conserve ancienne copie et validation après échec puis
     'Cours disponible hors ligne. Mettre à jour le cours en français',
   );
   await waitFor(() =>
-    expect(JSON.parse(mockRecords.get(appConfigurationKey)!).version).toBe('3'),
+    expect(JSON.parse(mockRecords.get(appConfigurationKey)!).version).toBe('4'),
   );
   expect(JSON.parse(mockRecords.get(appConfigurationKey)!).quiz.revision).toBe(
     '2',
@@ -1941,7 +1941,7 @@ test('KQL ancien téléchargement reste lisible après mise à jour refusée pui
   mockOnline = false;
   expect(await previewDownloads.read(legacy.id, 'fr')).toMatchObject({
     status: 'complete',
-    lesson: { version: '3', kqlPractice: { records: expect.any(Array) } },
+    lesson: { version: '4', kqlPractice: { records: expect.any(Array) } },
   });
 });
 
@@ -2098,14 +2098,14 @@ test('pgvector mise à jour du cours refusée conserve ancienne copie puis rées
     'Cours disponible hors ligne. Mettre à jour le cours en français',
   );
   await waitFor(() =>
-    expect(JSON.parse(mockRecords.get(key)!).version).toBe('3'),
+    expect(JSON.parse(mockRecords.get(key)!).version).toBe('4'),
   );
   await cleanup();
   mockOnline = false;
   await openRoute('/explore');
   await press(label);
   expect(
-    await screen.findByText(`Version 3 · Vérifié le ${lesson.verifiedOn}`),
+    await screen.findByText(`Version 4 · Vérifié le ${lesson.verifiedOn}`),
   ).toBeTruthy();
   await press('S’entraîner');
   await fireEvent.press(
@@ -2139,7 +2139,7 @@ test.each(['fr', 'en'] as const)(
     const saved = await previewDownloads.read(legacy.id, locale);
     expect(saved).toMatchObject({
       status: 'complete',
-      lesson: { version: locale === 'fr' ? '3' : '2' },
+      lesson: { version: locale === 'fr' ? '4' : '3' },
     });
     if (saved.status !== 'complete') throw new Error('Missing saved lesson');
     const before = [...mockRecords];

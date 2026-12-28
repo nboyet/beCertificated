@@ -69,6 +69,7 @@ function validLesson(value: unknown, stored = false): Lesson | undefined {
     .flatMap((block) => block.split(/\n\n/u))
     .filter((paragraph) => paragraph === '[[screenshot]]').length;
   const acr = lesson.id === previewLessonId;
+  const since = (version: number) => Number(lesson.version) >= version;
   const predictableFences = lesson.content
     .split(lessonCodeBlocks)
     .every((block, index) =>
@@ -82,22 +83,18 @@ function validLesson(value: unknown, stored = false): Lesson | undefined {
     (acr || predictableFences) &&
     (stored ||
       lesson.id !== 'postgresql-rag-recherche-filtree' ||
-      lesson.version !== (lesson.locale === 'fr' ? '3' : '2') ||
+      !since(lesson.locale === 'fr' ? 3 : 2) ||
       lesson.pgvectorPractice !== undefined) &&
     (lesson.id !== 'kql-latence-erreurs' ||
-      lesson.version !== (lesson.locale === 'fr' ? '3' : '2') ||
+      !since(lesson.locale === 'fr' ? 3 : 2) ||
       lesson.kqlPractice !== undefined) &&
-    (!acr ||
-      !['2', '3', '4', '5', '6', '7'].includes(lesson.version) ||
-      completeExamples) &&
-    ((acr && !['3', '4', '5', '6', '7'].includes(lesson.version)) ||
+    (!acr || !since(2) || completeExamples) &&
+    ((acr && !since(3)) ||
       (lesson.quiz !== undefined && lesson.quiz.questions.length === 3)) &&
-    (!acr ||
-      !['4', '5', '6', '7'].includes(lesson.version) ||
-      lesson.practice !== undefined) &&
+    (!acr || !since(4) || lesson.practice !== undefined) &&
     (!lesson.screenshot || approvedScreenshot(lesson.screenshot.pngBase64)) &&
     (!acr ||
-      !['6', '7'].includes(lesson.version) ||
+      !since(6) ||
       (lesson.screenshot !== undefined && screenshotMarkers === 1)) &&
     lesson.version.trim().length > 0 &&
     /^\d{4}-\d{2}-\d{2}$/.test(lesson.verifiedOn) &&

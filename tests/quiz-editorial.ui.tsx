@@ -95,8 +95,8 @@ test('la publication française fournit des raisons propres aux 80 corrections e
         'cosmos-indexation-coherence-ru',
         'service-bus-traitement-fiabilite',
       ].includes(lesson.id)
-        ? '3'
-        : '2',
+        ? '4'
+        : '3',
     );
     expect(lesson.quiz?.revision).toBe(
       lesson.id === 'app-configuration-parametres' ? '2' : '1',

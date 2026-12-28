@@ -1,14 +1,12 @@
 import { router, useIsFocused } from 'expo-router';
 import { useLanguage } from '@/i18n/language';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Fonts } from '@/constants/theme';
 import { Text } from '@/components/ui/text';
 import {
   AccessibilityInfo,
   BackHandler,
   findNodeHandle,
   Modal,
-  Image,
   Platform,
   Pressable,
   ScrollView,
@@ -22,7 +20,7 @@ import { PgvectorPractice } from './pgvector-practice';
 import { KqlPractice } from './kql-practice';
 import { LessonQuiz } from './lesson-quiz';
 import { LessonCompletion } from './lesson-completion';
-import { lessonCodeBlocks } from './lesson-content';
+import { LessonBody } from './lesson-body';
 import { useStudyTime } from './use-study-time';
 import {
   previewLessonId,
@@ -160,7 +158,7 @@ export function LessonReaderModal({
         </View>
         <ScrollView
           ref={scroll}
-          contentContainerClassName="gap-[12px]"
+          contentContainerClassName="gap-[16px] pb-[24px]"
           accessibilityLabel={readingLesson ? t.lessonContent : undefined}
           onLayout={(event) => {
             if (!readingLesson) return;
@@ -216,7 +214,7 @@ export function LessonReaderModal({
             <>
               <Text
                 accessibilityRole="header"
-                className="text-[24px] tracking-[-0.6px] font-bold text-foreground"
+                className="text-[28px] leading-[36px] tracking-[-0.6px] font-bold text-foreground"
               >
                 {
                   (locale === 'en'
@@ -225,117 +223,7 @@ export function LessonReaderModal({
                   ).find((lesson) => lesson.id === result.lesson.id)?.title
                 }
               </Text>
-              {result.lesson.content
-                .split(lessonCodeBlocks)
-                .map((block, index) => {
-                  const code = /^```([a-z][a-z0-9-]*)\n([\s\S]*?)\n```$/u.exec(
-                    block,
-                  );
-                  return code ? (
-                    <View
-                      key={index}
-                      className="gap-[6px] bg-secondary rounded-[8px] p-[12px]"
-                    >
-                      <Text className="text-[12px] font-bold">
-                        {code[1] === 'bash'
-                          ? 'Bash'
-                          : code[1] === 'powershell'
-                            ? 'PowerShell'
-                            : code[1]}
-                      </Text>
-                      <ScrollView horizontal>
-                        <Text
-                          selectable
-                          accessibilityLabel={t.commands(code[1])}
-                          style={{ fontFamily: Fonts.mono }}
-                          className="text-foreground text-[13px] leading-[22px]"
-                        >
-                          {code[2]}
-                        </Text>
-                      </ScrollView>
-                    </View>
-                  ) : (
-                    <View key={index} className="gap-[12px]">
-                      {block
-                        .split(/\n\n/u)
-                        .filter((part) => part.trim())
-                        .map((paragraph, paragraphIndex) => {
-                          if (paragraph === '[[screenshot]]')
-                            return result.lesson.screenshot ? (
-                              <View key={paragraphIndex} className="gap-[8px]">
-                                <Image
-                                  accessible={Platform.OS !== 'web'}
-                                  source={{
-                                    uri: `data:image/png;base64,${result.lesson.screenshot.pngBase64}`,
-                                  }}
-                                  accessibilityRole={
-                                    Platform.OS === 'web' ? undefined : 'image'
-                                  }
-                                  accessibilityLabel={
-                                    result.lesson.screenshot.alt
-                                  }
-                                  resizeMode="contain"
-                                  style={{
-                                    width: '100%',
-                                    aspectRatio: 1306 / 1076,
-                                  }}
-                                />
-                                <Text className="text-muted-foreground text-[12px] leading-[19px]">
-                                  {result.lesson.screenshot.caption}
-                                </Text>
-                              </View>
-                            ) : null;
-                          const section = /^## (.+)$/u.exec(paragraph);
-                          return (
-                            <Text
-                              key={paragraphIndex}
-                              selectable
-                              accessibilityRole={section ? 'header' : undefined}
-                              aria-level={section ? '2' : undefined}
-                              className={
-                                section
-                                  ? 'mt-[20px] text-[20px] font-bold text-foreground'
-                                  : 'text-foreground leading-[27px] text-[17px]'
-                              }
-                            >
-                              {(section?.[1] ?? paragraph)
-                                .split(
-                                  /(`[^`\n]+`|\*\*[^*\n]+\*\*|\*[^*\n]+\*)/u,
-                                )
-                                .map((part, partIndex) =>
-                                  part.startsWith('`') && part.endsWith('`') ? (
-                                    <Text
-                                      key={partIndex}
-                                      style={{ fontFamily: Fonts.mono }}
-                                    >
-                                      {part.slice(1, -1)}
-                                    </Text>
-                                  ) : part.startsWith('**') &&
-                                    part.endsWith('**') ? (
-                                    <Text
-                                      key={partIndex}
-                                      style={{ fontWeight: 'bold' }}
-                                    >
-                                      {part.slice(2, -2)}
-                                    </Text>
-                                  ) : part.startsWith('*') &&
-                                    part.endsWith('*') ? (
-                                    <Text
-                                      key={partIndex}
-                                      style={{ fontStyle: 'italic' }}
-                                    >
-                                      {part.slice(1, -1)}
-                                    </Text>
-                                  ) : (
-                                    part
-                                  ),
-                                )}
-                            </Text>
-                          );
-                        })}
-                    </View>
-                  );
-                })}
+              <LessonBody lesson={result.lesson} />
               {result.lesson.practice ||
               result.lesson.kqlPractice ||
               result.lesson.pgvectorPractice ? (
@@ -343,7 +231,7 @@ export function LessonReaderModal({
                   accessibilityRole="button"
                   accessibilityLabel={t.practice}
                   onPress={() => setPracticeVisible(true)}
-                  className="min-h-[44px] justify-center"
+                  className="min-h-[48px] items-center justify-center rounded-[14px] border border-primary px-[16px]"
                 >
                   <Text className="text-primary font-bold">{t.practice}</Text>
                 </Pressable>
@@ -425,16 +313,20 @@ export function LessonReaderModal({
               setAttemptStarted(true);
               setQuizVisible(true);
             }}
-            className="min-h-[44px] justify-center border-t-[1px] border-border"
+            className={`min-h-[48px] items-center justify-center rounded-[16px] px-[16px] ${!reachedEnd || attemptStarted ? 'bg-secondary' : 'bg-primary'}`}
           >
             <Text
               className={
                 !reachedEnd || attemptStarted
-                  ? 'text-muted-foreground font-bold'
-                  : 'text-primary font-bold'
+                  ? 'text-muted-foreground font-semibold'
+                  : 'text-primary-foreground font-semibold'
               }
             >
-              {t.quiz}
+              {reachedEnd || attemptStarted
+                ? t.quiz
+                : locale === 'fr'
+                  ? 'Lisez jusqu’au bout pour ouvrir le quiz'
+                  : 'Read to the end to open the quiz'}
             </Text>
           </Pressable>
         )}
