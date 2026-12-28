@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "becertified",
-    "slug": "becertified",
+    "slug": "be-certified",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -39,6 +39,17 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "9d9eef61-d9b1-41c7-b2bd-0965997d44e6"
+      }
+    },
+    "owner": "nboyets-team"
   }
 }

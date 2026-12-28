@@ -71,7 +71,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky",
-    "build": "expo export --platform all --max-workers 2"
+    "build": "expo export --platform all --max-workers 2",
+    "build:apk": "eas build --platform android --profile preview"
   },
   "private": true,
   "packageManager": "pnpm@12.6.0"
